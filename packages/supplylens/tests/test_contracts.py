@@ -1,4 +1,5 @@
 """Smoke tests for the language-neutral JSON contract files."""
+
 from __future__ import annotations
 
 import json
