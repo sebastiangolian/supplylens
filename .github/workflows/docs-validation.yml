@@ -1,0 +1,56 @@
+name: SupplyLens documentation validation
+
+on:
+  push:
+    branches:
+      - docs/supplylens-product-architecture
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  documentation:
+    name: Validate product and architecture documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate required documents, sections and cross-document consistency
+        run: python scripts/validate_docs.py
+
+      - name: Lint Markdown
+        run: npx --yes markdownlint-cli2@0.17.2 README.md "research/*.md" "docs/**/*.md"
+
+      - name: Install pinned Mermaid parser
+        run: npm install --no-save --no-package-lock mermaid@11.4.2
+
+      - name: Validate Mermaid diagram syntax
+        run: node scripts/validate_mermaid.mjs
+
+      - name: Check local and external documentation links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md "research/*.md" "docs/**/*.md"
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
