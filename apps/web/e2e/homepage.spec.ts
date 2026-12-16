@@ -76,7 +76,7 @@ test("renders the product homepage with valid metadata and landmarks", async ({
 
 test(
   "primary navigation reaches every product section and the playground",
-    async ({ page }) => {
+  async ({ page }) => {
     await page.goto("./");
 
     const destinations = [
@@ -131,7 +131,7 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
 
 test(
   "mobile navigation opens and follows the selected section",
-    async ({ page }) => {
+  async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("./");
 
@@ -147,7 +147,7 @@ test(
 
 test(
   "the product journey opens the local playground and runs an example",
-    async ({ page }) => {
+  async ({ page }) => {
     await page.goto("./");
 
     await page.getByRole("link", { name: /Try the local playground/ }).click();
