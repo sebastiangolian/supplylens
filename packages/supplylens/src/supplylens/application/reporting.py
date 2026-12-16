@@ -141,11 +141,19 @@ def build_assessment_report(
             "Limitations must be an immutable tuple of non-empty strings.",
         )
     if not isinstance(unperformed_checks, tuple) or any(
-        not isinstance(item, VerificationCheck) for item in unperformed_checks
+        not isinstance(item, VerificationCheck)
+        or item.status
+        not in {
+            Status.NOT_APPLICABLE,
+            Status.UNKNOWN,
+            Status.MISSING,
+            Status.UNSUPPORTED,
+        }
+        for item in unperformed_checks
     ):
         raise DomainError(
             ErrorCode.INVALID_VALUE,
-            "Unperformed checks must be an immutable tuple of VerificationCheck values.",
+            "Unperformed checks must be immutable and use a non-success status.",
         )
 
     digests = sorted(assessment.subject.digests, key=lambda item: item.algorithm)
@@ -235,6 +243,8 @@ def digest_to_contract(
     digest: Digest, *, contract_version: str = DIGEST_SCHEMA_VERSION
 ) -> dict[str, str]:
     """Project a digest into the stable digest-v1 contract."""
+    if not isinstance(digest, Digest):
+        raise DomainError(ErrorCode.INVALID_VALUE, "Expected a Digest value.")
     if contract_version != DIGEST_SCHEMA_VERSION:
         raise DomainError(
             ErrorCode.INVALID_VALUE,
@@ -272,7 +282,25 @@ def canonical_json(report: Mapping[str, object]) -> str:
 
 def serialize_assessment_report(
     assessment: Assessment,
-    **options: object,
+    *,
+    contract_version: str = REPORT_SCHEMA_VERSION,
+    execution_mode: ExecutionMode = ExecutionMode.BROWSER_DEMO,
+    cryptographic_verification: CryptographicVerification = (
+        CryptographicVerification.NOT_PERFORMED
+    ),
+    tool_version: str = __version__,
+    limitations: tuple[str, ...] = (),
+    unperformed_checks: tuple[VerificationCheck, ...] = (),
 ) -> str:
     """Build and canonically serialize an assessment-report-v1 document."""
-    return canonical_json(build_assessment_report(assessment, **options))  # type: ignore[arg-type]
+    return canonical_json(
+        build_assessment_report(
+            assessment,
+            contract_version=contract_version,
+            execution_mode=execution_mode,
+            cryptographic_verification=cryptographic_verification,
+            tool_version=tool_version,
+            limitations=limitations,
+            unperformed_checks=unperformed_checks,
+        )
+    )
