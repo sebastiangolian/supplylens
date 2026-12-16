@@ -179,7 +179,7 @@ test("scenario import is keyboard operable and invalid files preserve the worksp
   });
 
   await expect(page.getByRole("alert")).toContainText(
-    "Scenario configuration must contain only",
+    "Scenario file must contain only",
   );
   await expect(artifactName).toHaveValue("keep-current-workspace.bin");
   await expect(importButton).toBeVisible();
