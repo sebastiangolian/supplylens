@@ -1,4 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  createScenarioConfiguration,
+  parseScenarioConfiguration,
+  serializeScenarioConfiguration,
+  MAX_SCENARIO_FILE_BYTES,
+} from "./scenario-configuration";
 import { createScenarioDocuments, type Scenario } from "./scenarios";
 import {
   assessBrowserInputWithTrace,
@@ -115,6 +121,8 @@ export function PlaygroundWorkspace() {
   const [selectedTraceSequence, setSelectedTraceSequence] = useState(1);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [transferMessage, setTransferMessage] = useState("");
+  const scenarioImportInputRef = useRef<HTMLInputElement>(null);
   const assessmentRunId = useRef(0);
   const scenarioLoadId = useRef(0);
 
@@ -284,6 +292,74 @@ export function PlaygroundWorkspace() {
     };
   }, [evaluateCurrentInput, scenarioRevision]);
 
+  async function exportScenarioConfiguration() {
+    try {
+      const artifactBytes = artifactFile
+        ? new Uint8Array(await artifactFile.arrayBuffer())
+        : new TextEncoder().encode(artifactText);
+      const configuration = createScenarioConfiguration({
+        artifactName,
+        artifactBytes,
+        artifactEncoding: artifactFile ? "base64" : "utf-8",
+        artifactText: artifactFile ? undefined : artifactText,
+        sbomText,
+        provenanceText,
+        policySource,
+      });
+      const blob = new Blob([serializeScenarioConfiguration(configuration)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "supplylens-scenario-v1.json";
+      anchor.style.display = "none";
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      setTransferMessage("Scenario configuration exported as JSON.");
+    } catch (caught) {
+      setTransferMessage(
+        caught instanceof Error ? caught.message : "Scenario export failed.",
+      );
+    }
+  }
+
+  async function importScenarioConfiguration(file: File) {
+    try {
+      if (file.size > MAX_SCENARIO_FILE_BYTES) {
+        throw new Error("Scenario file exceeds the 38 MB import limit.");
+      }
+      const parsed = parseScenarioConfiguration(await file.text());
+      const importedFile =
+        parsed.artifactEncoding === "base64"
+          ? new File([parsed.artifactBytes], parsed.artifactName, {
+              type: "application/octet-stream",
+            })
+          : null;
+      const importedArtifactText =
+        parsed.artifactText ??
+        new TextDecoder("utf-8", { fatal: true }).decode(parsed.artifactBytes);
+
+      // All parsing and validation completes before any workspace state changes.
+      setArtifactName(parsed.artifactName);
+      setArtifactText(importedArtifactText);
+      setArtifactFile(importedFile);
+      setFileInputKey((key) => key + 1);
+      setSbomText(parsed.sbomText);
+      setProvenanceText(parsed.provenanceText);
+      setPolicySource(parsed.policySource);
+      invalidateReport();
+      setScenarioRevision((revision) => revision + 1);
+      setTransferMessage("Scenario configuration imported. Reassessing locally…");
+    } catch (caught) {
+      setTransferMessage(
+        caught instanceof Error ? caught.message : "Scenario import failed.",
+      );
+    }
+  }
+
   function downloadReport() {
     if (!report) return;
     const blob = new Blob([JSON.stringify(report, null, 2)], {
@@ -386,8 +462,39 @@ export function PlaygroundWorkspace() {
             >
               Reset to defaults
             </button>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => void exportScenarioConfiguration()}
+            >
+              Export scenario JSON
+            </button>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => scenarioImportInputRef.current?.click()}
+            >
+              Import scenario JSON
+            </button>
+            <input
+              ref={scenarioImportInputRef}
+              className="sr-only"
+              type="file"
+              accept=".json,application/json"
+              aria-label="Choose a SupplyLens scenario JSON file"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void importScenarioConfiguration(file);
+                event.target.value = "";
+              }}
+            />
           </div>
 
+          {transferMessage && (
+            <p className="field-hint" role="status" aria-live="polite">
+              {transferMessage}
+            </p>
+          )}
           <label className="playground-field">
             <span>Artifact name</span>
             <input
