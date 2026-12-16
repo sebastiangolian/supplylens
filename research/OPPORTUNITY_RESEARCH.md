@@ -45,9 +45,9 @@ Evidence labels used below:
 
 | ID | Source | Publication / version | Relevance |
 |---|---|---|---|
-| S1 | [SLSA Provenance v1.2](https://slsa.dev/spec/v1.2/provenance) | Approved v1.2; accessed 2026-12-16 | Provenance model and terminology |
-| S2 | [SLSA Build Provenance](https://slsa.dev/spec/v1.2/build-provenance) | Approved v1.2; accessed 2026-12-16 | Standard attestation predicate |
-| S3 | [SLSA Build Requirements](https://slsa.dev/spec/v1.2/build-requirements) | Approved v1.2; accessed 2026-12-16 | Integrity, completeness and authenticity requirements |
+| S1 | [SLSA Provenance v1.2](https://github.com/slsa-framework/slsa/blob/releases/v1.2/spec/provenance.md) | Approved v1.2; accessed 2026-12-16 | Provenance model and terminology |
+| S2 | [SLSA Build Provenance](https://github.com/slsa-framework/slsa/blob/releases/v1.2/spec/build-provenance.md) | Approved v1.2; accessed 2026-12-16 | Standard attestation predicate |
+| S3 | [SLSA Build Requirements](https://github.com/slsa-framework/slsa/blob/releases/v1.2/spec/build-requirements.md) | Approved v1.2; accessed 2026-12-16 | Integrity, completeness and authenticity requirements |
 | S4 | [Sigstore: Verifying Signatures](https://docs.sigstore.dev/cosign/verifying/verify/) | Official docs; accessed 2026-12-16 | Signature and attestation verification |
 | S5 | [Sigstore Cosign Quickstart](https://docs.sigstore.dev/quickstart/quickstart-cosign/) | Official docs; accessed 2026-12-16 | Blob/container signing and verification workflow |
 | S6 | [in-toto Attestation Framework](https://github.com/in-toto/attestation/blob/main/spec/README.md) | Spec v1.2 shown by project; accessed 2026-12-16 | Attestation data model |
