@@ -147,43 +147,169 @@
       }
     },
     "rule": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "requirement"
-      ],
-      "properties": {
-        "id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "requirement": {
-          "enum": [
-            "evidence.required",
-            "digest.match",
-            "schema.valid",
-            "provenance.present",
-            "issuer.identity"
-          ]
-        },
-        "required": {
-          "type": "boolean"
-        },
-        "parameters": {
+      "oneOf": [
+        {
           "type": "object",
-          "maxProperties": 8,
-          "propertyNames": {
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "additionalProperties": {
-            "type": "string",
-            "maxLength": 512
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "requirement"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requirement": {
+              "const": "evidence.required"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "sbom",
+                    "provenance",
+                    "signature_bundle"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "requirement"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requirement": {
+              "const": "schema.valid"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "sbom",
+                    "provenance",
+                    "signature_bundle"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "requirement"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requirement": {
+              "const": "digest.match"
+            },
+            "parameters": {
+              "type": "object",
+              "maxProperties": 0,
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "requirement"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requirement": {
+              "const": "provenance.present"
+            },
+            "parameters": {
+              "type": "object",
+              "maxProperties": 0,
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "requirement"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "requirement": {
+              "const": "issuer.identity"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "issuer"
+              ],
+              "properties": {
+                "issuer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            }
           }
         }
-      }
+      ]
     }
   }
 }
