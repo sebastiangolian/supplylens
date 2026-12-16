@@ -503,3 +503,68 @@ footer { align-items: center; }
   #playground { padding-top: 48px; }
   footer { margin-top: 54px; }
 }
+
+
+/* Technical explainer */
+.technology-section { padding: 104px 0 94px; border-top: 1px solid #e1e8e1; }
+.technology-heading { margin-bottom: 32px; }
+.architecture-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.architecture-card { display: flex; min-width: 0; flex-direction: column; padding: 23px; border: 1px solid #dce5dd; border-radius: 11px; background: #fff; }
+.architecture-kicker { color: #819087; font-size: .62rem; font-weight: 800; letter-spacing: .11em; }
+.architecture-brand { display: flex; align-items: center; gap: 12px; margin: 22px 0 16px; }
+.architecture-symbol { display: grid; width: 43px; height: 43px; flex: 0 0 auto; place-items: center; border-radius: 9px; background: #e6f1e9; color: #176b52; font-size: .9rem; font-weight: 800; }
+.architecture-symbol.python { background: #edf0fb; color: #53669c; }
+.architecture-symbol.json { background: #f3edfb; color: #8062a6; font-size: 1.15rem; }
+.architecture-brand h3 { margin: 0; color: #26382e; font-size: 1rem; }
+.architecture-brand p { margin: 4px 0 0; color: #87948b; font-size: .7rem; }
+.architecture-card > p { margin: 0; color: #68786e; font-size: .82rem; line-height: 1.7; }
+.architecture-card ul { display: grid; gap: 9px; margin: 17px 0 22px; padding-left: 18px; color: #53665b; font-size: .78rem; line-height: 1.55; }
+.architecture-tag { align-self: flex-start; margin-top: auto; padding: 6px 9px; border-radius: 5px; background: #edf4ee; color: #28775c; font-size: .65rem; font-weight: 750; }
+.analysis-flow { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: clamp(28px, 6vw, 75px); margin-top: 76px; padding: 38px; border: 1px solid #dce5dd; border-radius: 13px; background: #fff; }
+.flow-intro h3, .technology-rationale h3, .verification-heading h3 { margin: 0; color: #23372d; font-size: clamp(1.45rem, 2.5vw, 2rem); letter-spacing: -.05em; line-height: 1.15; }
+.flow-intro > p:last-child { max-width: 320px; color: #718078; font-size: .85rem; line-height: 1.7; }
+.flow-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.flow-list li { display: grid; grid-template-columns: 35px minmax(0, 1fr); gap: 13px; padding: 0 0 21px; }
+.flow-list li:last-child { padding-bottom: 0; }
+.flow-list li > span { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #c9dccd; border-radius: 50%; color: #28775c; font-size: .67rem; font-weight: 800; }
+.flow-list strong { color: #2b3e33; font-size: .88rem; }
+.flow-list p { margin: 5px 0 0; color: #718078; font-size: .8rem; line-height: 1.65; }
+.evidence-explainer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+.evidence-explainer article { padding: 25px; border-radius: 10px; background: #eaf1eb; }
+.evidence-pill { display: inline-block; padding: 5px 8px; border-radius: 5px; font-size: .62rem; font-weight: 850; letter-spacing: .08em; }
+.sbom-pill { background: #e0e9ff; color: #5069a5; }
+.provenance-pill { background: #eee5fa; color: #8062a6; }
+.evidence-explainer h3 { margin: 15px 0 8px; color: #283a30; font-size: 1.05rem; }
+.evidence-explainer p { margin: 0; color: #66776c; font-size: .82rem; line-height: 1.7; }
+.technology-rationale { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); gap: 30px; margin-top: 64px; padding: 30px 0; border-top: 1px solid #dce5dd; border-bottom: 1px solid #dce5dd; }
+.technology-rationale h3 { font-size: 1.45rem; }
+.technology-rationale div p { margin: 11px 0 0; color: #68786e; font-size: .87rem; line-height: 1.8; }
+.technology-rationale strong { color: #315d4b; }
+.verification-boundary { margin-top: 72px; }
+.verification-heading { max-width: 700px; margin-bottom: 25px; }
+.verification-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.verification-item { min-width: 0; padding: 22px; border: 1px solid #dce5dd; border-radius: 10px; background: #fff; }
+.verification-state { display: inline-block; margin-bottom: 18px; font-size: .6rem; font-weight: 850; letter-spacing: .09em; }
+.is-real .verification-state { color: #28775c; }
+.is-demo .verification-state { color: #8a6b30; }
+.is-unavailable .verification-state { color: #a34c3d; }
+.verification-item h4 { margin: 0 0 9px; color: #293b31; font-size: .98rem; }
+.verification-item p { margin: 0; color: #6b7a71; font-size: .8rem; line-height: 1.7; }
+.is-real { border-top: 3px solid #70aa83; }
+.is-demo { border-top: 3px solid #d0ad68; }
+.is-unavailable { border-top: 3px solid #cf897b; }
+.verification-footnote { margin: 17px 0 0; padding: 14px 17px; border-left: 3px solid #8eaa96; background: #edf3ee; color: #53675a; font-size: .8rem; line-height: 1.65; }
+@media (max-width: 900px) {
+  .architecture-grid, .verification-grid { grid-template-columns: 1fr; }
+  .architecture-card { min-height: 0; }
+  .analysis-flow { grid-template-columns: 1fr; }
+  .flow-intro > p:last-child { max-width: 620px; }
+}
+@media (max-width: 720px) {
+  .technology-section { padding: 76px 0 68px; }
+  .architecture-grid, .evidence-explainer { grid-template-columns: 1fr; }
+  .analysis-flow { margin-top: 48px; padding: 23px 18px; }
+  .technology-rationale { grid-template-columns: 1fr; gap: 10px; margin-top: 48px; }
+  .verification-boundary { margin-top: 52px; }
+  .verification-grid { gap: 10px; }
+}
