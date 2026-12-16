@@ -32,9 +32,7 @@ export default function App() {
     <main className="shell">
       <nav className="topbar" aria-label="Main navigation">
         <a className="wordmark" href="./" aria-label={`${productName} home`}>
-          <span className="mark" aria-hidden="true">
-            S
-          </span>
+          <span className="mark" aria-hidden="true">S</span>
           <span>{productName}</span>
         </a>
         <span className="status">
@@ -49,8 +47,8 @@ export default function App() {
           <span>Understand the gaps.</span>
         </h1>
         <p className="intro">
-          Make software artifact trust decisions explainable. Connect build
-          provenance, SBOMs and verification results around one exact artifact.
+          Make software artifact trust decisions explainable. Connect build provenance,
+          SBOMs and verification results around one exact artifact.
         </p>
         <div className="hero-actions">
           <a className="primary-link" href="#assessment">
