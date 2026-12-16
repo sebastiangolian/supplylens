@@ -211,12 +211,12 @@ export function parseEvidence(
     supported = supported && Array.isArray(packages) && Array.isArray(described) && described.length > 0;
     if (supported) {
       const ids = new Set(packages.filter(isRecord).map((item) => item.SPDXID));
-      supported = described.every((item) => typeof item === "string" && ids.has(item));
+      supported = described.length === 1 && described.every((item) => typeof item === "string" && ids.has(item));
     }
   } else if (parsed.bomFormat === "CycloneDX") {
     format = "cyclonedx";
     version = String(parsed.specVersion ?? "");
-    supported = version === "1.5" && isRecord(parsed.metadata) && isRecord(parsed.metadata.component);
+    supported = ["1.5", "1.6"].includes(version) && isRecord(parsed.metadata) && isRecord(parsed.metadata.component);
   } else if (
     parsed._type === "https://in-toto.io/Statement/v1" &&
     parsed.predicateType === "https://slsa.dev/provenance/v1"
@@ -224,17 +224,17 @@ export function parseEvidence(
     format = "slsa-provenance";
     version = "v1";
     kind = "provenance";
-    supported = Array.isArray(parsed.subject) && isRecord(parsed.predicate);
+    supported = Array.isArray(parsed.subject) && parsed.subject.length === 1 && isRecord(parsed.predicate);
   } else if (parsed._type === "https://in-toto.io/Statement/v1") {
     format = "in-toto";
     version = "1";
     kind = "provenance";
-    supported = Array.isArray(parsed.subject) && nonEmpty(parsed.predicateType) && isRecord(parsed.predicate);
+    supported = Array.isArray(parsed.subject) && parsed.subject.length === 1 && nonEmpty(parsed.predicateType) && isRecord(parsed.predicate);
   } else if (parsed.predicateType === "https://slsa.dev/provenance/v1") {
     format = "slsa-provenance";
     version = "v1";
     kind = "provenance";
-    supported = Array.isArray(parsed.subject) && isRecord(parsed.predicate);
+    supported = Array.isArray(parsed.subject) && parsed.subject.length === 1 && isRecord(parsed.predicate);
   } else {
     return fail(format, "unsupported", "EVIDENCE_FORMAT_UNSUPPORTED");
   }
@@ -249,6 +249,21 @@ export function parseEvidence(
       subjectBinding: "unknown",
       subjectDigests: [],
       diagnostics: ["EVIDENCE_VERSION_OR_STRUCTURE_UNSUPPORTED"],
+    };
+  }
+  if (
+    (format === "in-toto" || format === "slsa-provenance") &&
+    parsed.predicateType !== "https://slsa.dev/provenance/v1"
+  ) {
+    return {
+      id,
+      kind,
+      format: "in-toto",
+      formatVersion: "1",
+      status: "unsupported",
+      subjectBinding: "unknown",
+      subjectDigests: [],
+      diagnostics: ["INTOTO_PREDICATE_UNSUPPORTED"],
     };
   }
   const subjectDigests = extractSubject(parsed, format);
