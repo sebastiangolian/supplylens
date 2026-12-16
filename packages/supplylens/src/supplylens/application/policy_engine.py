@@ -192,6 +192,14 @@ def _evaluate_evidence_required(
             f"Required {kind.value} evidence was not supplied.",
         )
     statuses = tuple(_status_for_evidence(item) for item in matches)
+    if Status.PASSED in statuses:
+        return _result(
+            rule,
+            Status.PASSED,
+            "EVIDENCE_REQUIRED_SATISFIED",
+            f"Required {kind.value} evidence is present and structurally valid.",
+            refs,
+        )
     for status in (
         Status.ERROR,
         Status.FAILED,
@@ -204,14 +212,14 @@ def _evaluate_evidence_required(
                 rule,
                 status,
                 f"EVIDENCE_{status.value.upper()}",
-                f"At least one supplied {kind.value} document is not usable.",
+                f"No supplied {kind.value} document is currently usable.",
                 refs,
             )
     return _result(
         rule,
-        Status.PASSED,
-        "EVIDENCE_REQUIRED_SATISFIED",
-        f"Required {kind.value} evidence is present and structurally valid.",
+        Status.MISSING,
+        "EVIDENCE_REQUIRED_MISSING",
+        f"Required {kind.value} evidence is not available.",
         refs,
     )
 
@@ -344,6 +352,14 @@ def _evaluate_provenance(rule: PolicyRule, context: PolicyContext) -> RuleResult
             "No provenance evidence was supplied.",
         )
     statuses = tuple(_status_for_evidence(item) for item in matches)
+    if Status.PASSED in statuses:
+        return _result(
+            rule,
+            Status.PASSED,
+            "PROVENANCE_PRESENT",
+            "At least one provenance document passed supported structural validation.",
+            refs,
+        )
     for status in (
         Status.ERROR,
         Status.FAILED,
@@ -356,14 +372,14 @@ def _evaluate_provenance(rule: PolicyRule, context: PolicyContext) -> RuleResult
                 rule,
                 status,
                 f"PROVENANCE_{status.value.upper()}",
-                "Supplied provenance has not passed parsing and schema validation.",
+                "No supplied provenance document is currently usable.",
                 refs,
             )
     return _result(
         rule,
-        Status.PASSED,
-        "PROVENANCE_PRESENT",
-        "At least one provenance document passed supported structural validation.",
+        Status.MISSING,
+        "PROVENANCE_MISSING",
+        "No usable provenance evidence was supplied.",
         refs,
     )
 
