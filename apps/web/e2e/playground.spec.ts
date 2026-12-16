@@ -1,4 +1,26 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+async function expectVisibleWithDiagnostics(
+  page: Page,
+  locator: Locator,
+  description: string,
+) {
+  const pageState = await page.evaluate(() => ({
+    url: window.location.href,
+    title: document.title,
+    readyState: document.readyState,
+    bodyText: document.body?.innerText.slice(0, 500) ?? "",
+    scripts: Array.from(document.scripts, (script) => script.src),
+    stylesheets: Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+      (link) => link.href,
+    ),
+  }));
+  await expect(
+    locator,
+    `${description}; browser page state: ${JSON.stringify(pageState)}`,
+  ).toBeVisible();
+}
 
 test(
   "visitor can assess, mutate inputs, inspect failures and export a local report",
@@ -13,9 +35,11 @@ test(
     });
 
     await page.goto("./");
-    await expect(
+    await expectVisibleWithDiagnostics(
+      page,
       page.getByRole("heading", { name: /Inspect an artifact/ }),
-    ).toBeVisible();
+      "playground heading should render before the visitor journey",
+    );
 
     await page.getByRole("button", { name: "Load example" }).click();
     await expect(
@@ -110,9 +134,11 @@ test(
   "loaded application remains interactive after the browser goes offline",
   async ({ page }) => {
     await page.goto("./");
-    await expect(
+    await expectVisibleWithDiagnostics(
+      page,
       page.getByRole("heading", { name: /Inspect an artifact/ }),
-    ).toBeVisible();
+      "playground heading should render before the offline journey",
+    );
 
     await page.context().setOffline(true);
     await page.getByRole("button", { name: "Load example" }).click();
@@ -177,9 +203,11 @@ test(
     });
 
     await page.goto("./");
-    await expect(
+    await expectVisibleWithDiagnostics(
+      page,
       page.getByRole("heading", { name: /Inspect an artifact/ }),
-    ).toBeVisible();
+      "playground heading should render before the evidence scenario journey",
+    );
     await expect(page).toHaveURL(/\/supplylens-preview\/$/);
 
     const assetPaths = await page
