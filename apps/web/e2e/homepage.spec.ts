@@ -59,6 +59,7 @@ test("renders the product homepage with valid metadata and landmarks", async ({
     (headings) => headings.map((heading) => Number(heading.tagName.slice(1))),
   );
   for (let index = 1; index < headingLevels.length; index += 1) {
+    // prettier-ignore
     expect(
       headingLevels[index],
       `heading level must not skip from h${headingLevels[index - 1]} to h${headingLevels[index]}`,
