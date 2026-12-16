@@ -439,11 +439,36 @@ export function evaluatePolicy(
   }
   const ids = new Set<string>();
   const results = rules.map((rule) => {
-    if (!nonEmpty(rule.id) || ids.has(rule.id)) {
+    if (!isRecord(rule) || !nonEmpty(rule.id) || ids.has(rule.id)) {
       throw new Error("POLICY_RULE_ID_INVALID");
     }
+    if (rule.required !== undefined && typeof rule.required !== "boolean") {
+      throw new Error("POLICY_RULE_REQUIRED_FLAG_INVALID");
+    }
     ids.add(rule.id);
-    const parameters = rule.parameters ?? {};
+    const parameters: unknown = rule.parameters ?? {};
+    if (!isRecord(parameters)) {
+      throw new Error("POLICY_RULE_PARAMETERS_INVALID");
+    }
+    const allowedParameters: Record<string, string[]> = {
+      "evidence.required": ["kind"],
+      "digest.match": [],
+      "schema.valid": ["kind"],
+      "provenance.present": [],
+      "issuer.identity": ["issuer"],
+    };
+    const allowed = allowedParameters[rule.requirement];
+    if (
+      !allowed ||
+      Object.keys(parameters).length !== allowed.length ||
+      Object.keys(parameters).some(
+        (key) => !allowed.includes(key) || !nonEmpty(parameters[key]),
+      )
+    ) {
+      throw new Error(
+        allowed ? "POLICY_RULE_PARAMETERS_INVALID" : "POLICY_REQUIREMENT_UNSUPPORTED",
+      );
+    }
     const refs = evidence.map((item) => item.id);
     switch (rule.requirement) {
       case "evidence.required": {
@@ -530,6 +555,20 @@ export async function assessBrowserInput(input: {
   if (!nonEmpty(input.artifactName)) throw new Error("ARTIFACT_NAME_REQUIRED");
   if (!nonEmpty(input.policy.id) || !nonEmpty(input.policy.version)) {
     throw new Error("POLICY_IDENTITY_INVALID");
+  }
+  if (input.policy.version !== "1") {
+    throw new Error("POLICY_VERSION_UNSUPPORTED");
+  }
+  if (!Array.isArray(input.evidence)) {
+    throw new Error("EVIDENCE_COLLECTION_INVALID");
+  }
+  const evidenceIds = new Set<string>();
+  for (const item of input.evidence) {
+    if (!isRecord(item) || !nonEmpty(item.id) || typeof item.json !== "string") {
+      throw new Error("EVIDENCE_INPUT_INVALID");
+    }
+    if (evidenceIds.has(item.id)) throw new Error("EVIDENCE_ID_DUPLICATE");
+    evidenceIds.add(item.id);
   }
   const artifactDigest = await sha256(input.artifactBytes);
   const evidence = input.evidence.map((item) =>
