@@ -5,6 +5,7 @@
 **Decision basis:** [Opportunity research](../research/OPPORTUNITY_RESEARCH.md) and [idea comparison](../research/IDEA_COMPARISON.md)  
 **Product baseline:** [Product specification](PRODUCT_SPEC.md)  
 **Technical baseline:** [Architecture](ARCHITECTURE.md), [demo boundary](DEMO_PLAYGROUND.md), [security and reliability](SECURITY_RELIABILITY.md)  
+**Quality baseline:** [Non-functional requirements and CI acceptance gates](QUALITY_GATES.md)  
 **Plan version:** 1.0
 
 ## 1. Direction and delivery principles
@@ -237,6 +238,14 @@ These gates apply throughout the roadmap, not only at M8.
 | Documentation | Supported formats, trust assumptions, limits and setup instructions are present | Required-section and Markdown/link checks |
 
 Thresholds that depend on measured performance (for example parser throughput) should be set only after representative fixtures and a repeatable CI runner benchmark exist. Do not publish arbitrary performance claims before measurement.
+
+## 4A. Normative non-functional and CI acceptance baseline
+
+The detailed measurable requirements, boundary values, test taxonomy and CI contracts are maintained in [QUALITY_GATES.md](QUALITY_GATES.md). That document is normative for implementation acceptance and must be updated together with the CI workflow whenever tool names, workspace paths, limits or report contracts change.
+
+At minimum, every pull request must verify SHA-256 known-answer vectors, digest/subject mismatch behavior, canonical report determinism, JSON report and policy contracts, adapter negative fixtures, parser resource limits, fail-closed trust scenarios, CLI/API parity where applicable, and browser demo execution-mode honesty. Extended fuzzing and benchmark trend analysis may run on a schedule, but a bounded adversarial corpus remains mandatory on every pull request.
+
+No milestone may be marked complete solely because its happy path works; its acceptance evidence in Sections 3 and 10 of [QUALITY_GATES.md](QUALITY_GATES.md) must be satisfied.
 
 ## 5. Release gates and versioning
 
