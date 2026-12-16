@@ -159,3 +159,31 @@ def test_dispatch_does_not_guess_unknown_formats() -> None:
     result = parse_evidence("custom-format", {})
     assert result.validation.status is Status.UNSUPPORTED
     assert result.diagnostics[0].code == "EVIDENCE_FORMAT_UNSUPPORTED"
+
+
+
+def test_non_sha256_subject_algorithm_is_explicitly_unsupported() -> None:
+    document = intoto_document()
+    subject = document["subject"]
+    assert isinstance(subject, list)
+    subject_entry = subject[0]
+    assert isinstance(subject_entry, dict)
+    subject_entry["digest"] = {"sha512": "a" * 128}
+    result = parse_intoto_statement(document)
+    assert result.validation.status is Status.UNSUPPORTED
+    assert result.normalized is None
+    assert result.diagnostics[0].code == (
+        "EVIDENCE_SUBJECT_DIGEST_ALGORITHM_UNSUPPORTED"
+    )
+
+
+def test_cyclonedx_malformed_hash_entry_is_not_ignored() -> None:
+    document = cyclonedx_document()
+    metadata = document["metadata"]
+    assert isinstance(metadata, dict)
+    component = metadata["component"]
+    assert isinstance(component, dict)
+    component["hashes"] = [None]
+    result = parse_cyclonedx(document)
+    assert result.validation.status is Status.FAILED
+    assert result.diagnostics[0].code == "CYCLONEDX_HASH_INVALID"
