@@ -213,3 +213,112 @@ test("production build serves every application asset beneath the configured Pag
     true,
   );
 });
+
+
+test("visitor journey exposes ordered transitions, all showcase outcomes and deterministic replay", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await expectVisibleWithDiagnostics(
+    page,
+    page.getByRole("heading", { name: /Inspect an artifact/ }),
+    "playground should render before the complete assessment journey",
+  );
+
+  const scenario = page.getByRole("combobox", { name: "Example scenario" });
+  const status = page.getByRole("status");
+  const traceSteps = page.locator(".trace-step");
+  const reportJson = page.locator(".raw-report pre");
+
+  await page.getByRole("button", { name: "Load example" }).click();
+  await expect(status).toContainText("Assessment updated. Policy outcome:");
+  await expect(traceSteps).toHaveCount(12);
+  await expect(traceSteps.first()).toHaveAttribute("aria-current", "step");
+
+  await page.getByRole("button", { name: "Next stage" }).click();
+  await expect(traceSteps.nth(1)).toHaveAttribute("aria-current", "step");
+  await expect(page.locator(".trace-inspector h4")).toBeVisible();
+
+  await page.getByRole("button", { name: "Reset inspection" }).click();
+  await expect(traceSteps.first()).toHaveAttribute("aria-current", "step");
+  await traceSteps.last().click();
+  await expect(traceSteps.last()).toHaveAttribute("aria-current", "step");
+  await expect(page.locator(".trace-inspector")).toContainText("report");
+
+  const firstReport = await reportJson.textContent();
+  expect(firstReport).not.toBeNull();
+  await page.getByRole("button", { name: "Replay assessment" }).click();
+  await expect(page.locator(".workbench-grid")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  await expect(status).toContainText("Assessment updated. Policy outcome:");
+  await expect(reportJson).toHaveText(firstReport ?? "");
+  await expect(traceSteps.first()).toHaveAttribute("aria-current", "step");
+
+  await scenario.selectOption("digest-mismatch");
+  await expect(status).toContainText("Policy outcome: failed");
+  let report = JSON.parse((await reportJson.textContent()) ?? "{}") as {
+    assessment: {
+      evidence: Array<{ subject_binding: string }>;
+      policy: { status: string };
+    };
+  };
+  expect(report.assessment.evidence).toHaveLength(2);
+  expect(
+    report.assessment.evidence.every(
+      (evidence) => evidence.subject_binding === "failed",
+    ),
+  ).toBe(true);
+  expect(report.assessment.policy.status).toBe("failed");
+  await expect(
+    page.locator(".trace-step").filter({ hasText: "failed" }),
+  ).toHaveCount(3);
+
+  await scenario.selectOption("missing-provenance");
+  await expect(status).toContainText("Policy outcome: missing");
+  report = JSON.parse((await reportJson.textContent()) ?? "{}") as {
+    assessment: {
+      evidence: Array<{ kind: string }>;
+      policy: { status: string; rules: Array<{ id: string; status: string }> };
+    };
+  };
+  expect(report.assessment.evidence).toHaveLength(1);
+  expect(report.assessment.evidence[0]?.kind).toBe("sbom");
+  expect(report.assessment.policy.status).toBe("missing");
+  expect(
+    report.assessment.policy.rules.find(
+      (rule) => rule.id === "provenance-required",
+    )?.status,
+  ).toBe("missing");
+
+  await scenario.selectOption("starter");
+  await expect(status).toContainText("Policy outcome: missing");
+  report = JSON.parse((await reportJson.textContent()) ?? "{}") as {
+    assessment: { evidence: unknown[]; policy: { status: string } };
+  };
+  expect(report.assessment.evidence).toEqual([]);
+  expect(report.assessment.policy.status).toBe("missing");
+
+  await scenario.selectOption("release-ready");
+  await expect(status).toContainText("Assessment updated. Policy outcome:");
+  const digest = page.locator(".digest-card code");
+  const originalDigest = await digest.textContent();
+  await page
+    .getByRole("textbox", { name: /Or UTF-8 artifact content/ })
+    .fill("Visitor changed the artifact after loading evidence.");
+  await expect(digest).not.toHaveText(originalDigest ?? "");
+  await expect(status).toContainText("Policy outcome: failed");
+  report = JSON.parse((await reportJson.textContent()) ?? "{}") as {
+    assessment: {
+      evidence: Array<{ subject_binding: string }>;
+      policy: { status: string };
+    };
+  };
+  expect(
+    report.assessment.evidence.every(
+      (evidence) => evidence.subject_binding === "failed",
+    ),
+  ).toBe(true);
+  expect(report.assessment.policy.status).toBe("failed");
+});
