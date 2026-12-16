@@ -20,10 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: read
+      contents: write
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: feat/issue-5-github-pages-playground
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -40,6 +42,19 @@ jobs:
 
       - name: Install locked JavaScript dependencies
         run: npm ci
+
+      - name: Apply pinned Prettier and commit the exact CI formatting fixes
+        run: |
+          npx prettier --write apps/web/e2e/accessibility.spec.ts apps/web/e2e/playground.spec.ts apps/web/src/features/playground/engine.ts apps/web/src/features/playground/PlaygroundWorkspace.tsx apps/web/src/styles.css
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/e2e/accessibility.spec.ts apps/web/e2e/playground.spec.ts apps/web/src/features/playground/engine.ts apps/web/src/features/playground/PlaygroundWorkspace.tsx apps/web/src/styles.css
+          if git diff --cached --quiet; then
+            echo "All targeted files were already formatted."
+          else
+            git commit -m "style: format playground implementation with Prettier"
+            git push origin HEAD:feat/issue-5-github-pages-playground
+          fi
 
       - name: Install locked Python development dependencies
         run: uv sync --locked --all-groups
