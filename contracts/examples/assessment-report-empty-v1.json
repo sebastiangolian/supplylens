@@ -1,0 +1,22 @@
+{
+  "schema_version": "1",
+  "execution_mode": "browser_demo",
+  "cryptographic_verification": "not_performed",
+  "tool": {"name": "supplylens", "version": "0.1.0"},
+  "assessment": {
+    "id": "example-empty-assessment",
+    "subject": {
+      "name": "example-1.0.0.whl",
+      "digests": [{
+        "algorithm": "sha256",
+        "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      }]
+    },
+    "evidence": [],
+    "checks": []
+  },
+  "limitations": [
+    "This is a contract example, not the result of an artifact assessment.",
+    "Browser demo mode does not perform native cryptographic verification."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:supplylens:digest:v1",
+  "title": "SupplyLens digest",
+  "description": "A normalized hexadecimal digest for an artifact or evidence subject.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["algorithm", "value"],
+  "properties": {
+    "algorithm": {"type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "value": {"type": "string", "minLength": 1, "pattern": "^[0-9a-fA-F]+$"}
+  }
+}

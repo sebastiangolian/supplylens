@@ -1,0 +1,24 @@
+"""Artifact identity domain entity."""
+from dataclasses import dataclass
+from supplylens.domain.digest import Digest
+
+@dataclass(frozen=True, slots=True)
+class ArtifactSubject:
+    """The exact artifact that an assessment is about."""
+    artifact_id: str
+    digests: tuple[Digest, ...]
+    name: str | None = None
+    media_type: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.artifact_id.strip():
+            raise ValueError("Artifact ID must not be empty.")
+        if not self.digests:
+            raise ValueError("An artifact subject requires at least one digest.")
+        algorithms = [item.algorithm for item in self.digests]
+        if len(algorithms) != len(set(algorithms)):
+            raise ValueError("An artifact subject cannot repeat a digest algorithm.")
+        if self.name is not None and not self.name.strip():
+            raise ValueError("Artifact name must be omitted rather than blank.")
+        if self.media_type is not None and not self.media_type.strip():
+            raise ValueError("Media type must be omitted rather than blank.")
