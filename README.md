@@ -110,7 +110,7 @@ Example:
 VITE_APP_NAME="SupplyLens Preview" VITE_BASE_PATH="/preview/" npm run build:web
 ```
 
-GitHub Pages deployment is handled by the repository's Pages workflow. The built static app must be served under the configured base path (including when the repository name changes); it does not require a Python server.
+The static frontend build is prepared for GitHub Pages through the configurable base path. A Pages deployment workflow is not part of this bootstrap step; deployment wiring belongs to the dedicated publication work. The built app must be served under the configured base path (including when the repository name changes) and does not require a Python server.
 
 Do not place secrets in `VITE_*` variables: Vite embeds these values into public client-side assets.
 
