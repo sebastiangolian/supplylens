@@ -90,6 +90,11 @@ class PolicyContext:
                 ErrorCode.INVALID_VALUE,
                 "Policy evidence must be supplied as an immutable tuple.",
             )
+        if len(self.evidence) > 1000:
+            raise DomainError(
+                ErrorCode.INVALID_VALUE,
+                "Policy context cannot contain more than 1000 evidence items.",
+            )
         ids = [item.evidence_id for item in self.evidence]
         if len(ids) != len(set(ids)):
             raise DomainError(
