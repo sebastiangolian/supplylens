@@ -1,7 +1,7 @@
 """Pure deterministic input normalization and assessment pipeline."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 
 from supplylens.domain.artifact import ArtifactSubject
@@ -180,6 +180,14 @@ def _normalize_evidence(
                     ValidationIssue(
                         "EVIDENCE_SUBJECT_DIGESTS_REQUIRED",
                         "Evidence subject digests must be an array.",
+                        f"{path}.subject.digests",
+                    )
+                )
+            elif not raw_digests:
+                issues.append(
+                    ValidationIssue(
+                        "EVIDENCE_SUBJECT_DIGESTS_EMPTY",
+                        "Evidence subject must contain at least one digest.",
                         f"{path}.subject.digests",
                     )
                 )
@@ -407,7 +415,7 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
             )
             if not comparable:
                 correlation_status = Status.UNKNOWN
-            elif matched:
+            elif len(matched) == len(comparable):
                 correlation_status = Status.PASSED
             else:
                 correlation_status = Status.FAILED
@@ -415,6 +423,12 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
             EvidenceCorrelation(document.evidence_id, correlation_status, matched)
         )
 
+    normalized_evidence = [
+        replace(document, subject_binding_status=correlation.status)
+        for document, correlation in zip(
+            normalized_evidence, correlations, strict=True
+        )
+    ]
     state = transition(state, ProcessingState.CORRELATED)
     states.append(state)
     evidence_outcomes = tuple(
