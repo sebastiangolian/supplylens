@@ -658,7 +658,11 @@ export async function assessBrowserInput(input: {
   }
   const evidenceIds = new Set<string>();
   for (const item of input.evidence) {
-    if (!isRecord(item) || !nonEmpty(item.id) || typeof item.json !== "string") {
+    if (
+      !isRecord(item) ||
+      !nonEmpty(item.id) ||
+      typeof item.json !== "string"
+    ) {
       throw new Error("EVIDENCE_INPUT_INVALID");
     }
     if (evidenceIds.has(item.id)) throw new Error("EVIDENCE_ID_DUPLICATE");
