@@ -31,20 +31,34 @@ export default function App() {
   }, []);
 
   return (
-    <main className="shell">
-      <nav className="topbar" aria-label="Main navigation">
-        <a className="wordmark" href="./" aria-label={`${productName} home`}>
-          <span className="mark" aria-hidden="true">S</span>
-          <span>{productName}</span>
-        </a>
-        <div className="topbar-links">
-          <a href="#how-it-works">How it works</a>
-          <a href="#capabilities">Capabilities</a>
-          <a href="#technology">Technology</a>
-          <a href="#security-privacy">Security &amp; privacy</a>
-          <a className="nav-cta" href="#playground">Open playground <span aria-hidden="true">↗</span></a>
-        </div>
-      </nav>
+    <div className="shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <header className="site-header">
+        <nav className="topbar" aria-label="Main navigation">
+          <a className="wordmark" href="./" aria-label={`${productName} home`}>
+            <span className="mark" aria-hidden="true">S</span>
+            <span>{productName}</span>
+          </a>
+          <div className="topbar-links">
+            <a href="#how-it-works">How it works</a>
+            <a href="#capabilities">Capabilities</a>
+            <a href="#technology">Technology</a>
+            <a href="#security-privacy">Security &amp; privacy</a>
+            <a className="nav-cta" href="#playground">Open playground <span aria-hidden="true">↗</span></a>
+          </div>
+          <details className="mobile-navigation">
+            <summary aria-label="Open navigation menu">Menu</summary>
+            <div className="mobile-navigation-panel">
+              <a href="#how-it-works">How it works</a>
+              <a href="#capabilities">Capabilities</a>
+              <a href="#technology">Technology</a>
+              <a href="#security-privacy">Security &amp; privacy</a>
+              <a href="#playground">Open playground ↗</a>
+            </div>
+          </details>
+        </nav>
+      </header>
+      <main id="main-content">
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
@@ -237,11 +251,12 @@ export default function App() {
       </section>
 
       <div id="playground"><PlaygroundWorkspace /></div>
+      </main>
       <footer>
         <a className="footer-brand" href="./"><span className="mark" aria-hidden="true">S</span>{productName}</a>
         <span>Evidence, connected. Decisions, explained.</span>
         <a href="#hero-title">Back to top ↑</a>
       </footer>
-    </main>
+    </div>
   );
 }
