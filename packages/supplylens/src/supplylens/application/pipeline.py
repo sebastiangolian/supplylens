@@ -3,18 +3,12 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import TypeAlias
-
 from supplylens.domain.artifact import ArtifactSubject
 from supplylens.domain.digest import Digest
 from supplylens.domain.errors import DomainError, ErrorCode
 from supplylens.domain.evidence import EvidenceDocument, EvidenceKind, EvidenceSubject
 from supplylens.domain.status import Status
 from supplylens.domain.validation import ValidationIssue, ValidationResult
-
-JsonScalar: TypeAlias = str | int | float | bool | None
-JsonValue: TypeAlias = JsonScalar | list["JsonValue"] | dict[str, "JsonValue"]
-
 
 class ProcessingState(StrEnum):
     """Observable stages of a single in-memory processing run."""
@@ -215,6 +209,7 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
 
     raw_digests = payload.get("artifact_digests")
     artifact_digests: list[Digest] = []
+    raw_digest_count = len(raw_digests) if isinstance(raw_digests, list) else 0
     if not isinstance(raw_digests, list) or not raw_digests:
         issues.append(
             ValidationIssue("ARTIFACT_DIGESTS_REQUIRED", "At least one artifact digest is required.", "artifact_digests")
@@ -228,7 +223,7 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
                 artifact_digests.append(digest)
 
     subject: ArtifactSubject | None = None
-    if artifact_id is not None and artifact_digests and len(artifact_digests) == len(raw_digests):
+    if artifact_id is not None and artifact_digests and len(artifact_digests) == raw_digest_count:
         try:
             subject = ArtifactSubject(
                 artifact_id=artifact_id,
