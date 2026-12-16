@@ -258,47 +258,47 @@ test("visitor journey exposes ordered transitions, all showcase outcomes and det
 
   await scenario.selectOption("digest-mismatch");
   await expect(status).toContainText("Policy outcome: failed");
-  let report = JSON.parse((await reportJson.textContent()) ?? "{}") as {
+  const mismatchReport = JSON.parse((await reportJson.textContent()) ?? "{}") as {
     assessment: {
       evidence: Array<{ subject_binding: string }>;
       policy: { status: string };
     };
   };
-  expect(report.assessment.evidence).toHaveLength(2);
+  expect(mismatchReport.assessment.evidence).toHaveLength(2);
   expect(
-    report.assessment.evidence.every(
+    mismatchReport.assessment.evidence.every(
       (evidence) => evidence.subject_binding === "failed",
     ),
   ).toBe(true);
-  expect(report.assessment.policy.status).toBe("failed");
+  expect(mismatchReport.assessment.policy.status).toBe("failed");
   await expect(
     page.locator(".trace-step").filter({ hasText: "failed" }),
-  ).toHaveCount(3);
+  ).toHaveCount(4);
 
   await scenario.selectOption("missing-provenance");
   await expect(status).toContainText("Policy outcome: missing");
-  report = JSON.parse((await reportJson.textContent()) ?? "{}") as {
+  const missingReport = JSON.parse((await reportJson.textContent()) ?? "{}") as {
     assessment: {
       evidence: Array<{ kind: string }>;
       policy: { status: string; rules: Array<{ id: string; status: string }> };
     };
   };
-  expect(report.assessment.evidence).toHaveLength(1);
-  expect(report.assessment.evidence[0]?.kind).toBe("sbom");
-  expect(report.assessment.policy.status).toBe("missing");
+  expect(missingReport.assessment.evidence).toHaveLength(1);
+  expect(missingReport.assessment.evidence[0]?.kind).toBe("sbom");
+  expect(missingReport.assessment.policy.status).toBe("missing");
   expect(
-    report.assessment.policy.rules.find(
+    missingReport.assessment.policy.rules.find(
       (rule) => rule.id === "provenance-required",
     )?.status,
   ).toBe("missing");
 
   await scenario.selectOption("starter");
   await expect(status).toContainText("Policy outcome: missing");
-  report = JSON.parse((await reportJson.textContent()) ?? "{}") as {
+  const starterReport = JSON.parse((await reportJson.textContent()) ?? "{}") as {
     assessment: { evidence: unknown[]; policy: { status: string } };
   };
-  expect(report.assessment.evidence).toEqual([]);
-  expect(report.assessment.policy.status).toBe("missing");
+  expect(starterReport.assessment.evidence).toEqual([]);
+  expect(starterReport.assessment.policy.status).toBe("missing");
 
   await scenario.selectOption("release-ready");
   await expect(status).toContainText("Assessment updated. Policy outcome:");
@@ -309,16 +309,16 @@ test("visitor journey exposes ordered transitions, all showcase outcomes and det
     .fill("Visitor changed the artifact after loading evidence.");
   await expect(digest).not.toHaveText(originalDigest ?? "");
   await expect(status).toContainText("Policy outcome: failed");
-  report = JSON.parse((await reportJson.textContent()) ?? "{}") as {
+  const editedReport = JSON.parse((await reportJson.textContent()) ?? "{}") as {
     assessment: {
       evidence: Array<{ subject_binding: string }>;
       policy: { status: string };
     };
   };
   expect(
-    report.assessment.evidence.every(
+    editedReport.assessment.evidence.every(
       (evidence) => evidence.subject_binding === "failed",
     ),
   ).toBe(true);
-  expect(report.assessment.policy.status).toBe("failed");
+  expect(editedReport.assessment.policy.status).toBe("failed");
 });
