@@ -115,7 +115,8 @@ export async function sha256(bytes: ArrayBuffer | Uint8Array): Promise<Digest> {
   try {
     hash = await globalThis.crypto.subtle.digest("SHA-256", input);
   } catch (error) {
-    const detail = error instanceof Error ? error.message : "unknown Web Crypto failure";
+    const detail =
+      error instanceof Error ? error.message : "unknown Web Crypto failure";
     throw new Error(`WEB_CRYPTO_FAILED: SHA-256 computation failed (${detail}).`);
   }
   return {
@@ -595,7 +596,8 @@ export function evaluatePolicy(
           rule,
           "unknown",
           "ISSUER_AUTHENTICITY_NOT_VERIFIED",
-          "Browser demo cannot cryptographically verify issuer identity; a claim in evidence is not proof.",
+          "Browser demo cannot cryptographically verify issuer identity; " +
+            "a claim in evidence is not proof.",
         );
       default:
         throw new Error("POLICY_REQUIREMENT_UNSUPPORTED");
@@ -685,7 +687,8 @@ export async function assessBrowserInput(input: {
     status: "not_applicable" as Outcome,
     reason_code: "CRYPTOGRAPHIC_VERIFICATION_NOT_PERFORMED",
     message:
-      "Browser demo does not perform native signature, certificate-chain or transparency-log verification.",
+      "Browser demo does not perform native signature, certificate-chain or " +
+        "transparency-log verification.",
   });
   return {
     schema_version: "1",
@@ -717,8 +720,10 @@ export async function assessBrowserInput(input: {
       },
     },
     limitations: [
-      "browser_demo performs local SHA-256 and supported-subset structural validation only",
-      "native Sigstore, signature, certificate-chain and transparency-log verification was not performed",
+      "browser_demo performs local SHA-256 and supported-subset " +
+        "structural validation only",
+      "native Sigstore, signature, certificate-chain and transparency-log " +
+        "verification was not performed",
       "issuer identity claims are not authenticated in browser_demo",
       "unsupported evidence formats, versions and predicates are not treated as valid",
     ],
