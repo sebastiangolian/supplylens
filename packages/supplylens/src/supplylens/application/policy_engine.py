@@ -229,7 +229,7 @@ def _evaluate_schema_valid(
             "SCHEMA_EVIDENCE_MISSING",
             f"No {kind.value} document is available for schema validation.",
         )
-    statuses = tuple(item.validation_status for item in matches)
+    statuses = tuple(_status_for_evidence(item) for item in matches)
     for status in (
         Status.ERROR,
         Status.FAILED,
@@ -275,6 +275,22 @@ def _evaluate_digest_match(context: PolicyContext, rule: PolicyRule) -> RuleResu
             "At least one supplied evidence document has no subject digest.",
             refs,
         )
+    binding_statuses = tuple(item.subject_binding_status for item in matches)
+    for status in (
+        Status.ERROR,
+        Status.FAILED,
+        Status.UNSUPPORTED,
+        Status.MISSING,
+        Status.UNKNOWN,
+    ):
+        if status in binding_statuses:
+            return _result(
+                rule,
+                status,
+                f"DIGEST_BINDING_{status.value.upper()}",
+                "At least one evidence subject binding has not passed.",
+                refs,
+            )
     artifact_digests = {
         item.algorithm: item.value for item in context.artifact.digests
     }
@@ -368,6 +384,26 @@ def _evaluate_issuer(rule: PolicyRule, context: PolicyContext) -> RuleResult:
     verified = tuple(
         item for item in provenance if item.authenticity_status is Status.VERIFIED
     )
+    unusable = tuple(
+        _status_for_evidence(item)
+        for item in provenance
+        if _status_for_evidence(item) is not Status.PASSED
+    )
+    for status in (
+        Status.ERROR,
+        Status.FAILED,
+        Status.UNSUPPORTED,
+        Status.MISSING,
+        Status.UNKNOWN,
+    ):
+        if status in unusable:
+            return _result(
+                rule,
+                status,
+                f"ISSUER_EVIDENCE_{status.value.upper()}",
+                "Provenance must parse and pass supported validation before issuer checks.",
+                refs,
+            )
     if not verified:
         return _result(
             rule,
@@ -408,7 +444,7 @@ def _aggregate(results: tuple[RuleResult, ...]) -> Status:
         if result.status is not Status.NOT_APPLICABLE
     )
     if not required:
-        return Status.MISSING
+        return Status.NOT_APPLICABLE
     for status in (
         Status.ERROR,
         Status.FAILED,
