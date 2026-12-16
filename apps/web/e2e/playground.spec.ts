@@ -160,6 +160,31 @@ test("scenario sharing stays file-based and warns about sensitive content", asyn
   expect(externalRequests).toEqual([]);
 });
 
+test("scenario import is keyboard operable and invalid files preserve the workspace", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const artifactName = page.getByRole("textbox", { name: "Artifact name" });
+  await artifactName.fill("keep-current-workspace.bin");
+
+  const chooserPromise = page.waitForEvent("filechooser");
+  const importButton = page.getByRole("button", { name: "Import scenario JSON" });
+  await importButton.focus();
+  await page.keyboard.press("Enter");
+  const chooser = await chooserPromise;
+  await chooser.setFiles({
+    name: "malformed-scenario.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"format":"supplylens-scenario","schema_version":"99"}'),
+  });
+
+  await expect(page.getByRole("alert")).toContainText(
+    "Scenario configuration must contain only",
+  );
+  await expect(artifactName).toHaveValue("keep-current-workspace.bin");
+  await expect(importButton).toBeVisible();
+});
+
 test("loaded application remains interactive after the browser goes offline", async ({
   page,
 }) => {
