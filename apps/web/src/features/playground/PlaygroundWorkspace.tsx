@@ -1,59 +1,177 @@
 import { useState } from "react";
-import { assessBrowserInput, type BrowserAssessment, type PolicyRule } from "./engine";
+import { assessBrowserInput, sha256, type BrowserAssessment, type PolicyRule } from "./engine";
 
-const DEFAULT_POLICY = JSON.stringify(
-  {
-    id: "release-baseline",
-    version: "1",
-    rules: [
-      { id: "sbom-required", requirement: "evidence.required", parameters: { kind: "sbom" } },
-      { id: "subject-bound", requirement: "digest.match" },
-      { id: "provenance-required", requirement: "provenance.present" },
-      { id: "issuer-configured", requirement: "issuer.identity", parameters: { issuer: "https://issuer.example" } },
-    ],
-  },
-  null,
-  2,
-);
+const MAX_ARTIFACT_BYTES = 25_000_000;
+const MAX_EVIDENCE_BYTES = 2_000_000;
+const MAX_POLICY_BYTES = 256_000;
+const MAX_EVIDENCE_DOCUMENTS = 100;
+const MAX_POLICY_RULES = 100;
+const DEFAULT_ARTIFACT_NAME = "release-artifact.bin";
+const DEFAULT_ARTIFACT_TEXT = "SupplyLens local demo artifact";
+
+const DEFAULT_POLICY = {
+  id: "release-baseline",
+  version: "1",
+  rules: [
+    { id: "sbom-required", requirement: "evidence.required", parameters: { kind: "sbom" } },
+    { id: "subject-bound", requirement: "digest.match" },
+    { id: "provenance-required", requirement: "provenance.present" },
+    { id: "issuer-configured", requirement: "issuer.identity", parameters: { issuer: "https://issuer.example" } },
+  ],
+};
+
+type Scenario = "starter" | "release-ready" | "missing-provenance" | "digest-mismatch";
+type SignatureDemo = { enabled: boolean; signer: string; outcome: "presented" | "missing" | "invalid" };
+
+function json(value: unknown): string {
+  return JSON.stringify(value, null, 2);
+}
+
+function policyText(): string {
+  return json(DEFAULT_POLICY);
+}
+
+async function scenarioDocuments(scenario: Scenario, artifactText: string) {
+  const digest = await sha256(new TextEncoder().encode(artifactText));
+  const subjectDigest = scenario === "digest-mismatch" ? "0".repeat(64) : digest.value;
+  const sbom = {
+    spdxVersion: "SPDX-2.3",
+    dataLicense: "CC0-1.0",
+    SPDXID: "SPDXRef-DOCUMENT",
+    name: "supplylens-demo-sbom",
+    documentNamespace: "https://example.invalid/supplylens/demo",
+    packages: [{
+      name: "release-artifact",
+      SPDXID: "SPDXRef-Package",
+      checksums: [{ algorithm: "SHA256", checksumValue: subjectDigest }],
+    }],
+    documentDescribes: ["SPDXRef-Package"],
+  };
+  const provenance = {
+    _type: "https://in-toto.io/Statement/v1",
+    subject: [{ name: DEFAULT_ARTIFACT_NAME, digest: { sha256: subjectDigest } }],
+    predicateType: "https://slsa.dev/provenance/v1",
+    predicate: {
+      buildDefinition: { buildType: "https://example.invalid/build-type/v1" },
+      runDetails: { builder: { id: "https://builder.example.invalid" } },
+    },
+  };
+  return {
+    sbom: scenario === "starter" ? "" : json(sbom),
+    provenance: scenario === "starter" || scenario === "missing-provenance" ? "" : json(provenance),
+  };
+}
+
+function parseJsonObject(source: string, label: string): Record<string, unknown> | null {
+  if (!source.trim()) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(source) as unknown;
+  } catch {
+    throw new Error(`${label}: JSON składniowo niepoprawny.`);
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new Error(`${label}: wymagany jest pojedynczy obiekt JSON.`);
+  }
+  return parsed as Record<string, unknown>;
+}
 
 export function PlaygroundWorkspace() {
-  const [artifactName, setArtifactName] = useState("release-artifact.bin");
-  const [artifactText, setArtifactText] = useState("SupplyLens local demo artifact");
+  const [scenario, setScenario] = useState<Scenario>("starter");
+  const [artifactName, setArtifactName] = useState(DEFAULT_ARTIFACT_NAME);
+  const [artifactText, setArtifactText] = useState(DEFAULT_ARTIFACT_TEXT);
   const [artifactFile, setArtifactFile] = useState<File | null>(null);
-  const [evidenceText, setEvidenceText] = useState("");
-  const [policyText, setPolicyText] = useState(DEFAULT_POLICY);
+  const [fileInputKey, setFileInputKey] = useState(0);
+  const [sbomText, setSbomText] = useState("");
+  const [provenanceText, setProvenanceText] = useState("");
+  const [policySource, setPolicySource] = useState(policyText);
+  const [signatureDemo, setSignatureDemo] = useState<SignatureDemo>({
+    enabled: true,
+    signer: "release-bot@example.invalid",
+    outcome: "presented",
+  });
   const [report, setReport] = useState<BrowserAssessment | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  function invalidateReport() {
+    setReport(null);
+    setError("");
+  }
+
+  async function applyScenario(next: Scenario) {
+    setScenario(next);
+    setArtifactName(DEFAULT_ARTIFACT_NAME);
+    setArtifactText(DEFAULT_ARTIFACT_TEXT);
+    setArtifactFile(null);
+    setFileInputKey((key) => key + 1);
+    setError("");
+    setReport(null);
+    try {
+      const documents = await scenarioDocuments(next, DEFAULT_ARTIFACT_TEXT);
+      setSbomText(documents.sbom);
+      setProvenanceText(documents.provenance);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Nie udało się przygotować scenariusza.");
+    }
+  }
 
   async function runAssessment() {
     setBusy(true);
     setError("");
     setReport(null);
     try {
-      const policyValue: unknown = JSON.parse(policyText);
-      if (
-        typeof policyValue !== "object" || policyValue === null ||
-        !("id" in policyValue) || !("version" in policyValue) || !("rules" in policyValue) ||
-        typeof policyValue.id !== "string" || typeof policyValue.version !== "string" ||
-        !Array.isArray(policyValue.rules)
-      ) throw new Error("POLICY_DOCUMENT_INVALID");
+      if (!artifactName.trim()) throw new Error("Podaj nazwę artefaktu.");
+      if (artifactName.length > 255) throw new Error("Nazwa artefaktu może mieć maksymalnie 255 znaków.");
+      const artifactBytes = artifactFile
+        ? await artifactFile.arrayBuffer()
+        : new TextEncoder().encode(artifactText);
+      if (artifactBytes.byteLength > MAX_ARTIFACT_BYTES) {
+        throw new Error("Artefakt przekracza limit 25 MB.");
+      }
 
-      const parsedEvidence: unknown = evidenceText.trim() ? JSON.parse(evidenceText) : [];
-      const evidenceItems = Array.isArray(parsedEvidence) ? parsedEvidence : parsedEvidence === null ? [] : [parsedEvidence];
-      const evidence = evidenceItems.map((item, index) => {
-        if (typeof item !== "object" || item === null || Array.isArray(item)) throw new Error("EVIDENCE_DOCUMENT_INVALID");
-        return { id: `evidence-${index + 1}`, json: JSON.stringify(item) };
+      const policyBytes = new TextEncoder().encode(policySource).byteLength;
+      if (policyBytes > MAX_POLICY_BYTES) throw new Error("Polityka przekracza limit 256 KB.");
+      const policyValue = parseJsonObject(policySource, "Polityka");
+      if (!policyValue) throw new Error("Polityka jest wymagana.");
+      if (typeof policyValue.id !== "string" || typeof policyValue.version !== "string" || !Array.isArray(policyValue.rules)) {
+        throw new Error("Polityka musi zawierać tekstowe id, version oraz tablicę rules.");
+      }
+      if (policyValue.rules.length === 0 || policyValue.rules.length > MAX_POLICY_RULES) {
+        throw new Error("Polityka musi zawierać od 1 do 100 reguł.");
+      }
+      const ruleIds = policyValue.rules.map((rule) =>
+        typeof rule === "object" && rule !== null && "id" in rule ? rule.id : null,
+      );
+      if (ruleIds.some((id) => typeof id !== "string" || !id.trim()) || new Set(ruleIds).size !== ruleIds.length) {
+        throw new Error("Każda reguła musi mieć unikalne, niepuste id.");
+      }
+
+      const evidence = [
+        { id: "sbom-1", source: sbomText, label: "SBOM" },
+        { id: "provenance-1", source: provenanceText, label: "Provenance" },
+      ].filter((item) => item.source.trim()).map((item) => {
+        if (new TextEncoder().encode(item.source).byteLength > MAX_EVIDENCE_BYTES) {
+          throw new Error(`${item.label} przekracza limit 2 MB.`);
+        }
+        parseJsonObject(item.source, item.label);
+        return { id: item.id, json: item.source };
       });
+      if (evidence.length > MAX_EVIDENCE_DOCUMENTS) throw new Error("Przekroczono limit 100 dokumentów dowodowych.");
+
       const result = await assessBrowserInput({
-        artifactName,
-        artifactBytes: artifactFile ? await artifactFile.arrayBuffer() : new TextEncoder().encode(artifactText),
+        artifactName: artifactName.trim(),
+        artifactBytes,
         evidence,
-        policy: { id: policyValue.id, version: policyValue.version, rules: policyValue.rules as PolicyRule[] },
+        policy: {
+          id: policyValue.id,
+          version: policyValue.version,
+          rules: policyValue.rules as PolicyRule[],
+        },
       });
       setReport(result);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "ASSESSMENT_FAILED");
+      setError(caught instanceof Error ? caught.message : "Nie udało się wykonać analizy.");
     } finally {
       setBusy(false);
     }
@@ -91,24 +209,55 @@ export function PlaygroundWorkspace() {
             <span className="panel-index">01</span>
             <div><p className="eyebrow">INPUT</p><h3 id="configuration-title">Artifact &amp; evidence</h3></div>
           </div>
-          <p className="panel-description">Choose the artifact bytes and provide the evidence documents to examine.</p>
+          <p className="panel-description">Choose a scenario or configure the artifact and evidence documents yourself.</p>
+
+          <label className="playground-field">
+            <span>Example scenario</span>
+            <select value={scenario} onChange={(event) => void applyScenario(event.target.value as Scenario)}>
+              <option value="starter">Empty workspace</option>
+              <option value="release-ready">SBOM + matching provenance</option>
+              <option value="missing-provenance">SBOM without provenance</option>
+              <option value="digest-mismatch">Evidence digest mismatch</option>
+            </select>
+          </label>
+          <div className="scenario-actions">
+            <button type="button" className="text-button" onClick={() => void applyScenario("release-ready")}>Load example</button>
+            <button type="button" className="text-button" onClick={() => void applyScenario("starter")}>Reset to defaults</button>
+          </div>
+
           <label className="playground-field">
             <span>Artifact name</span>
-            <input value={artifactName} onChange={(event) => setArtifactName(event.target.value)} aria-label="Artifact name" />
+            <input maxLength={255} value={artifactName} onChange={(event) => { setArtifactName(event.target.value); invalidateReport(); }} aria-label="Artifact name" />
           </label>
           <label className="playground-field">
-            <span>Local artifact file <span className="field-hint">Optional · binary-safe</span></span>
-            <input type="file" onChange={(event) => { const file = event.target.files?.[0] ?? null; setArtifactFile(file); if (file) setArtifactName(file.name); }} aria-label="Select local artifact file" />
+            <span>Local artifact file <span className="field-hint">Optional · max 25 MB</span></span>
+            <input key={fileInputKey} type="file" onChange={(event) => {
+              const file = event.target.files?.[0] ?? null;
+              if (file && file.size > MAX_ARTIFACT_BYTES) {
+                setError("Wybrany plik przekracza limit 25 MB.");
+                event.target.value = "";
+                return;
+              }
+              setArtifactFile(file);
+              if (file) setArtifactName(file.name);
+              invalidateReport();
+            }} aria-label="Select local artifact file" />
+            {artifactFile && <span className="field-hint">Selected: {artifactFile.name} · {(artifactFile.size / 1_000_000).toFixed(2)} MB <button type="button" className="inline-button" onClick={() => { setArtifactFile(null); setFileInputKey((key) => key + 1); }}>Remove file</button></span>}
           </label>
           <label className="playground-field">
             <span>Or UTF-8 artifact content</span>
-            <textarea value={artifactText} onChange={(event) => { setArtifactText(event.target.value); setArtifactFile(null); }} rows={3} aria-label="Artifact content" />
+            <textarea value={artifactText} onChange={(event) => { setArtifactText(event.target.value); setArtifactFile(null); invalidateReport(); }} rows={3} aria-label="Artifact content" />
+            <span className="field-hint">Text input is encoded as UTF-8 before hashing.</span>
           </label>
           <label className="playground-field">
-            <span>Evidence documents <span className="field-hint">JSON · object or array</span></span>
-            <textarea value={evidenceText} onChange={(event) => setEvidenceText(event.target.value)} rows={8} spellCheck={false} aria-label="Evidence JSON" placeholder="Paste SPDX, CycloneDX or in-toto JSON…" />
-            <span className="field-hint">Supported subsets: SPDX 2.3, CycloneDX 1.5/1.6, in-toto Statement v1 / SLSA v1.</span>
+            <span>SBOM document <span className="field-hint">JSON · max 2 MB</span></span>
+            <textarea value={sbomText} onChange={(event) => { setSbomText(event.target.value); invalidateReport(); }} rows={7} spellCheck={false} aria-label="SBOM JSON" placeholder="Paste SPDX 2.3 or CycloneDX 1.5/1.6 JSON…" />
           </label>
+          <label className="playground-field">
+            <span>Provenance document <span className="field-hint">JSON · max 2 MB</span></span>
+            <textarea value={provenanceText} onChange={(event) => { setProvenanceText(event.target.value); invalidateReport(); }} rows={7} spellCheck={false} aria-label="Provenance JSON" placeholder="Paste in-toto Statement v1 / SLSA v1 JSON…" />
+          </label>
+          <p className="field-hint">Maximum 100 evidence documents. The browser demo currently accepts one SBOM and one provenance document per run.</p>
         </section>
 
         <section className="workbench-panel analysis-panel" aria-labelledby="analysis-title">
@@ -124,14 +273,11 @@ export function PlaygroundWorkspace() {
           </div>
           {report ? (
             <>
-              <div className="digest-card">
-                <span className="result-label">COMPUTED SHA-256</span>
-                <code>{report.assessment.subject.digests[0]?.value ?? "Unavailable"}</code>
-              </div>
+              <div className="digest-card"><span className="result-label">COMPUTED SHA-256</span><code>{report.assessment.subject.digests[0]?.value ?? "Unavailable"}</code></div>
               <div className="evidence-list">
                 {report.assessment.evidence.length ? report.assessment.evidence.map((item) => (
                   <article className="evidence-row" key={item.id}>
-                    <span className="evidence-symbol" aria-hidden="true">{item.kind === "provenance" ? "↗" : item.kind === "sbom" ? "▤" : "◇"}</span>
+                    <span className="evidence-symbol" aria-hidden="true">{item.kind === "provenance" ? "↗" : "▤"}</span>
                     <div className="evidence-main"><strong>{item.format}{item.format_version ? ` · ${item.format_version}` : ""}</strong><span>{item.id} · subject binding: {item.subject_binding}</span></div>
                     <span className={`state-tag state-${item.status}`}>{item.status}</span>
                   </article>
@@ -139,9 +285,7 @@ export function PlaygroundWorkspace() {
               </div>
               <p className="execution-note"><strong>Execution:</strong> SHA-256 and structural parsing run locally. Signatures, certificates and issuer authenticity are not verified.</p>
             </>
-          ) : (
-            <div className="empty-workspace"><span className="empty-icon" aria-hidden="true">⌁</span><strong>Analysis is ready when you are</strong><p>Run the assessment to see the artifact digest, evidence formats and subject bindings here.</p></div>
-          )}
+          ) : <div className="empty-workspace"><span className="empty-icon" aria-hidden="true">⌁</span><strong>Analysis is ready when you are</strong><p>Run the assessment to see the artifact digest, evidence formats and subject bindings here.</p></div>}
         </section>
 
         <section className="workbench-panel decision-panel" aria-labelledby="decision-title">
@@ -149,25 +293,33 @@ export function PlaygroundWorkspace() {
             <span className="panel-index">03</span>
             <div><p className="eyebrow">DECISION</p><h3 id="decision-title">Policy &amp; report</h3></div>
           </div>
-          <p className="panel-description">Define the checks that matter and review each deterministic outcome with its explanation.</p>
+          <p className="panel-description">Configure deterministic policy requirements and inspect each rule's outcome.</p>
           <label className="playground-field">
-            <span>Policy definition <span className="field-hint">Version 1 · JSON</span></span>
-            <textarea value={policyText} onChange={(event) => setPolicyText(event.target.value)} rows={12} spellCheck={false} aria-label="Policy JSON" />
+            <span>Policy definition <span className="field-hint">Version 1 · max 256 KB</span></span>
+            <textarea value={policySource} onChange={(event) => { setPolicySource(event.target.value); invalidateReport(); }} rows={12} spellCheck={false} aria-label="Policy JSON" />
           </label>
-          <div className="decision-outcome">
-            <span>Policy outcome</span>
-            <strong className={report ? `state-${outcome}` : "state-idle"}>{outcome}</strong>
+          <details className="signature-demo">
+            <summary>Signature demonstration parameters</summary>
+            <label className="signature-toggle"><input type="checkbox" checked={signatureDemo.enabled} onChange={(event) => setSignatureDemo((current) => ({ ...current, enabled: event.target.checked }))} /> Show simulated signature status</label>
+            <label className="playground-field"><span>Demo signer identity</span><input value={signatureDemo.signer} maxLength={200} onChange={(event) => setSignatureDemo((current) => ({ ...current, signer: event.target.value }))} /></label>
+            <label className="playground-field"><span>Simulated bundle state</span>
+              <select value={signatureDemo.outcome} onChange={(event) => setSignatureDemo((current) => ({ ...current, outcome: event.target.value as SignatureDemo["outcome"] }))}>
+                <option value="presented">Bundle presented (simulated)</option>
+                <option value="missing">No bundle supplied (simulated)</option>
+                <option value="invalid">Invalid bundle (simulated)</option>
+              </select>
+            </label>
+            <p className="execution-note">Simulation is illustrative UI state only. It is not sent to the assessment engine and never represents cryptographic verification.</p>
+          </details>
+          <div className="simulation-status">
+            <span>Signature demo</span>
+            <strong>{signatureDemo.enabled ? `${signatureDemo.outcome} · ${signatureDemo.signer || "unnamed signer"}` : "Hidden"}</strong>
+            <span className="field-hint">Simulated · not verified</span>
           </div>
-          {report ? (
-            <div className="rule-list">
-              {report.assessment.policy.rules.map((rule) => (
-                <article className="rule-row" key={rule.id}>
-                  <div><strong>{rule.id}</strong><p>{rule.explanation}</p></div>
-                  <span className={`state-tag state-${rule.status}`}>{rule.status}</span>
-                </article>
-              ))}
-            </div>
-          ) : <p className="empty-state compact-empty">Policy results will appear here after a local run.</p>}
+          <div className="decision-outcome"><span>Policy outcome</span><strong className={report ? `state-${outcome}` : "state-idle"}>{outcome}</strong></div>
+          {report ? <div className="rule-list">{report.assessment.policy.rules.map((rule) => (
+            <article className="rule-row" key={rule.id}><div><strong>{rule.id}</strong><p>{rule.explanation}</p></div><span className={`state-tag state-${rule.status}`}>{rule.status}</span></article>
+          ))}</div> : <p className="empty-state compact-empty">Policy results will appear here after a local run.</p>}
           <div className="playground-actions">
             <button type="button" onClick={() => void runAssessment()} disabled={busy}>{busy ? "Assessing locally…" : "Run assessment"}</button>
             {report && <button className="secondary-button" type="button" onClick={downloadReport}>Download JSON report</button>}
@@ -176,12 +328,7 @@ export function PlaygroundWorkspace() {
         </section>
       </div>
       {error && <p className="playground-error" role="alert">{error}</p>}
-      {report && (
-        <details className="raw-report">
-          <summary>Inspect complete assessment-report-v1 JSON</summary>
-          <pre>{JSON.stringify(report, null, 2)}</pre>
-        </details>
-      )}
+      {report && <details className="raw-report"><summary>Inspect complete assessment-report-v1 JSON</summary><pre>{JSON.stringify(report, null, 2)}</pre></details>}
     </section>
   );
 }
