@@ -1,5 +1,8 @@
 """Tests for the deterministic, data-only policy evaluator."""
 
+import json
+from pathlib import Path
+
 import pytest
 
 from supplylens.application.policy_engine import (
@@ -389,3 +392,41 @@ def test_policy_evidence_rejects_invalid_identity_types(
             issuer,  # type: ignore[arg-type]
         )
     assert error.value.code is ErrorCode.EMPTY_REQUIRED_VALUE
+
+
+def test_shared_python_typescript_policy_contract_vectors() -> None:
+    root = Path(__file__).resolve().parents[3]
+    vectors = json.loads(
+        (root / "contracts/test-vectors/policy-parity-v1.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    for case in vectors["cases"]:
+        rule_data = case["rule"]
+        rule = PolicyRule(
+            rule_data["id"],
+            rule_data["requirement"],
+            parameters=tuple(sorted(rule_data.get("parameters", {}).items())),
+        )
+        items = []
+        for item in case["evidence"]:
+            digest_values = (
+                (Digest("sha256", item["digest"]),)
+                if item.get("digest") is not None
+                else ()
+            )
+            items.append(
+                PolicyEvidence(
+                    item["id"],
+                    EvidenceKind(item["kind"]),
+                    Status.PASSED,
+                    Status(item["status"]),
+                    Status(item["subject_binding"]),
+                    Status(item.get("authenticity", "unknown")),
+                    digest_values,
+                    item.get("issuer"),
+                )
+            )
+        result = evaluate((rule,), tuple(items))
+        assert result.status.value == case["expected"], case["id"]
+        assert result.rules[0].status.value == case["expected"], case["id"]
