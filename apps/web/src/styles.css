@@ -541,3 +541,12 @@ button,input,select,textarea { max-width:100%; }
   .playground-actions button { padding-inline:10px; }
   .evidence-row,.check-row,.rule-row { flex-wrap:wrap; }
 }
+
+
+/* WCAG AA text contrast for secondary copy */
+.field-hint,.panel-description,.empty-workspace p,.empty-state,.result-explanation,
+.check-row p,.boundary-item p,.limitations-list,.rule-row p,.privacy-note,
+.summary-item span,.simulation-status > span:first-child,.evidence-main span,
+.result-label,.execution-note,.relationship-node span,.relationship-edge span,
+.raw-report summary { color:#52645a; }
+.playground-error { color:#8b241c; }
