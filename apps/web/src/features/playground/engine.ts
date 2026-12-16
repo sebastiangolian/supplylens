@@ -97,15 +97,15 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const nonEmpty = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 const stable = <T>(items: T[], key: (item: T) => string): T[] =>
-  [...items].sort((a, b) => key(a).localeCompare(key(b), "en"));
+  [...items].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
 
 export async function sha256(bytes: ArrayBuffer | Uint8Array): Promise<Digest> {
   if (!globalThis.crypto?.subtle) {
     throw new Error("WEB_CRYPTO_UNAVAILABLE: SHA-256 is unavailable in this browser context.");
   }
-  const input =
+  const input: ArrayBuffer =
     bytes instanceof Uint8Array
-      ? bytes.slice().buffer
+      ? new Uint8Array(bytes).buffer as ArrayBuffer
       : bytes.slice(0);
   const hash = await globalThis.crypto.subtle.digest("SHA-256", input);
   return {
@@ -217,11 +217,6 @@ export function parseEvidence(
     format = "cyclonedx";
     version = String(parsed.specVersion ?? "");
     supported = version === "1.5" && isRecord(parsed.metadata) && isRecord(parsed.metadata.component);
-  } else if (parsed._type === "https://in-toto.io/Statement/v1") {
-    format = "in-toto";
-    version = "1";
-    kind = "provenance";
-    supported = Array.isArray(parsed.subject) && nonEmpty(parsed.predicateType) && isRecord(parsed.predicate);
   } else if (
     parsed._type === "https://in-toto.io/Statement/v1" &&
     parsed.predicateType === "https://slsa.dev/provenance/v1"
@@ -230,6 +225,11 @@ export function parseEvidence(
     version = "v1";
     kind = "provenance";
     supported = Array.isArray(parsed.subject) && isRecord(parsed.predicate);
+  } else if (parsed._type === "https://in-toto.io/Statement/v1") {
+    format = "in-toto";
+    version = "1";
+    kind = "provenance";
+    supported = Array.isArray(parsed.subject) && nonEmpty(parsed.predicateType) && isRecord(parsed.predicate);
   } else if (parsed.predicateType === "https://slsa.dev/provenance/v1") {
     format = "slsa-provenance";
     version = "v1";
@@ -347,6 +347,7 @@ export function evaluatePolicy(
           : ruleResult(rule, matches.length ? "unsupported" : "missing", "PROVENANCE_NOT_AVAILABLE", "No usable supported provenance evidence is available.", matches.map((item) => item.id));
       }
       case "issuer.identity":
+        if (!nonEmpty(parameters.issuer)) throw new Error("POLICY_RULE_PARAMETERS_INVALID");
         return ruleResult(rule, "unknown", "ISSUER_AUTHENTICITY_NOT_VERIFIED", "Browser demo cannot cryptographically verify issuer identity; a claim in evidence is not proof.");
       default:
         throw new Error("POLICY_REQUIREMENT_UNSUPPORTED");
@@ -366,6 +367,7 @@ export async function assessBrowserInput(input: {
   policy: { id: string; version: string; rules: PolicyRule[] };
 }): Promise<BrowserAssessment> {
   if (!nonEmpty(input.artifactName)) throw new Error("ARTIFACT_NAME_REQUIRED");
+  if (!nonEmpty(input.policy.id) || !nonEmpty(input.policy.version)) throw new Error("POLICY_IDENTITY_INVALID");
   const artifactDigest = await sha256(input.artifactBytes);
   const evidence = input.evidence.map((item) =>
     parseEvidence(item.id, item.json, artifactDigest),
