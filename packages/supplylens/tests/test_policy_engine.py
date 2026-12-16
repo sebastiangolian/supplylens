@@ -19,7 +19,6 @@ from supplylens.domain import (
     Status,
 )
 
-
 ARTIFACT_DIGEST = "a" * 64
 OTHER_DIGEST = "b" * 64
 
