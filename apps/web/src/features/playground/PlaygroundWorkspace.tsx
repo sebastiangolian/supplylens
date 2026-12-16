@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { assessBrowserInput, sha256, type BrowserAssessment, type PolicyRule } from "./engine";
 
 const MAX_ARTIFACT_BYTES = 25_000_000;
@@ -116,66 +116,92 @@ export function PlaygroundWorkspace() {
     }
   }
 
+  async function evaluateCurrentInput(): Promise<BrowserAssessment> {
+    if (!artifactName.trim()) throw new Error("Enter an artifact name.");
+    if (artifactName.length > 255) throw new Error("Artifact name must be 255 characters or fewer.");
+    const artifactBytes = artifactFile
+      ? await artifactFile.arrayBuffer()
+      : new TextEncoder().encode(artifactText);
+    if (artifactBytes.byteLength > MAX_ARTIFACT_BYTES) {
+      throw new Error("Artifact exceeds the 25 MB size limit.");
+    }
+
+    const policyBytes = new TextEncoder().encode(policySource).byteLength;
+    if (policyBytes > MAX_POLICY_BYTES) throw new Error("Policy exceeds the 256 KB size limit.");
+    const policyValue = parseJsonObject(policySource, "Policy");
+    if (!policyValue) throw new Error("A policy document is required.");
+    if (typeof policyValue.id !== "string" || typeof policyValue.version !== "string" || !Array.isArray(policyValue.rules)) {
+      throw new Error("Policy must contain string id and version fields and a rules array.");
+    }
+    if (policyValue.rules.length === 0 || policyValue.rules.length > MAX_POLICY_RULES) {
+      throw new Error("Policy must contain between 1 and 100 rules.");
+    }
+    const ruleIds = policyValue.rules.map((rule) =>
+      typeof rule === "object" && rule !== null && "id" in rule ? rule.id : null,
+    );
+    if (ruleIds.some((id) => typeof id !== "string" || !id.trim()) || new Set(ruleIds).size !== ruleIds.length) {
+      throw new Error("Every policy rule must have a unique, non-empty id.");
+    }
+
+    const evidence = [
+      { id: "sbom-1", source: sbomText, label: "SBOM" },
+      { id: "provenance-1", source: provenanceText, label: "Provenance" },
+    ].filter((item) => item.source.trim()).map((item) => {
+      if (new TextEncoder().encode(item.source).byteLength > MAX_EVIDENCE_BYTES) {
+        throw new Error(`${item.label} exceeds the 2 MB size limit.`);
+      }
+      parseJsonObject(item.source, item.label);
+      return { id: item.id, json: item.source };
+    });
+    if (evidence.length > MAX_EVIDENCE_DOCUMENTS) throw new Error("The 100-document evidence limit was exceeded.");
+
+    return assessBrowserInput({
+      artifactName: artifactName.trim(),
+      artifactBytes,
+      evidence,
+      policy: {
+        id: policyValue.id,
+        version: policyValue.version,
+        rules: policyValue.rules as PolicyRule[],
+      },
+    });
+  }
+
   async function runAssessment() {
     setBusy(true);
     setError("");
-    setReport(null);
     try {
-      if (!artifactName.trim()) throw new Error("Enter an artifact name.");
-      if (artifactName.length > 255) throw new Error("Artifact name must be 255 characters or fewer.");
-      const artifactBytes = artifactFile
-        ? await artifactFile.arrayBuffer()
-        : new TextEncoder().encode(artifactText);
-      if (artifactBytes.byteLength > MAX_ARTIFACT_BYTES) {
-        throw new Error("Artifact exceeds the 25 MB size limit.");
-      }
-
-      const policyBytes = new TextEncoder().encode(policySource).byteLength;
-      if (policyBytes > MAX_POLICY_BYTES) throw new Error("Policy exceeds the 256 KB size limit.");
-      const policyValue = parseJsonObject(policySource, "Polityka");
-      if (!policyValue) throw new Error("A policy document is required.");
-      if (typeof policyValue.id !== "string" || typeof policyValue.version !== "string" || !Array.isArray(policyValue.rules)) {
-        throw new Error("Policy must contain string id and version fields and a rules array.");
-      }
-      if (policyValue.rules.length === 0 || policyValue.rules.length > MAX_POLICY_RULES) {
-        throw new Error("Policy must contain between 1 and 100 rules.");
-      }
-      const ruleIds = policyValue.rules.map((rule) =>
-        typeof rule === "object" && rule !== null && "id" in rule ? rule.id : null,
-      );
-      if (ruleIds.some((id) => typeof id !== "string" || !id.trim()) || new Set(ruleIds).size !== ruleIds.length) {
-        throw new Error("Every policy rule must have a unique, non-empty id.");
-      }
-
-      const evidence = [
-        { id: "sbom-1", source: sbomText, label: "SBOM" },
-        { id: "provenance-1", source: provenanceText, label: "Provenance" },
-      ].filter((item) => item.source.trim()).map((item) => {
-        if (new TextEncoder().encode(item.source).byteLength > MAX_EVIDENCE_BYTES) {
-          throw new Error(`${item.label} exceeds the 2 MB size limit.`);
-        }
-        parseJsonObject(item.source, item.label);
-        return { id: item.id, json: item.source };
-      });
-      if (evidence.length > MAX_EVIDENCE_DOCUMENTS) throw new Error("The 100-document evidence limit was exceeded.");
-
-      const result = await assessBrowserInput({
-        artifactName: artifactName.trim(),
-        artifactBytes,
-        evidence,
-        policy: {
-          id: policyValue.id,
-          version: policyValue.version,
-          rules: policyValue.rules as PolicyRule[],
-        },
-      });
-      setReport(result);
+      setReport(await evaluateCurrentInput());
     } catch (caught) {
+      setReport(null);
       setError(caught instanceof Error ? caught.message : "Assessment could not be completed.");
     } finally {
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setBusy(true);
+      setError("");
+      try {
+        const nextReport = await evaluateCurrentInput();
+        if (!cancelled) setReport(nextReport);
+      } catch (caught) {
+        if (!cancelled) {
+          setReport(null);
+          setError(caught instanceof Error ? caught.message : "Assessment could not be completed.");
+        }
+      } finally {
+        if (!cancelled) setBusy(false);
+      }
+    }, 350);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [artifactName, artifactText, artifactFile, sbomText, provenanceText, policySource]);
 
   function downloadReport() {
     if (!report) return;
@@ -321,7 +347,7 @@ export function PlaygroundWorkspace() {
             <article className="rule-row" key={rule.id}><div><strong>{rule.id}</strong><p>{rule.explanation}</p></div><span className={`state-tag state-${rule.status}`}>{rule.status}</span></article>
           ))}</div> : <p className="empty-state compact-empty">Policy results will appear here after a local run.</p>}
           <div className="playground-actions">
-            <button type="button" onClick={() => void runAssessment()} disabled={busy}>{busy ? "Assessing locally…" : "Run assessment"}</button>
+            <button type="button" onClick={() => void runAssessment()} disabled={busy}>{busy ? "Assessing locally…" : "Re-run assessment"}</button>
             {report && <button className="secondary-button" type="button" onClick={downloadReport}>Download JSON report</button>}
           </div>
           <p className="privacy-note"><span aria-hidden="true">●</span> No network · No credentials · No uploads</p>
