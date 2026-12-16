@@ -77,7 +77,10 @@ def test_policy_evaluation_preserves_unknown_and_explanation() -> None:
 
 def test_validation_cannot_report_success_with_issues() -> None:
     with pytest.raises(DomainError) as error:
-        ValidationResult(Status.PASSED, (ValidationIssue("BAD_FIELD", "Invalid field."),))
+        ValidationResult(
+            Status.PASSED,
+            (ValidationIssue("BAD_FIELD", "Invalid field."),),
+        )
     assert error.value.code is ErrorCode.INVALID_VALIDATION_RESULT
 
 
