@@ -165,9 +165,7 @@ def build_assessment_report(
 
     digests = sorted(assessment.subject.digests, key=lambda item: item.algorithm)
     subject: dict[str, object] = {
-        "digests": [
-            digest_to_contract(item) for item in digests
-        ]
+        "digests": [digest_to_contract(item) for item in digests]
     }
     if assessment.subject.name is not None:
         subject["name"] = assessment.subject.name
@@ -264,9 +262,7 @@ def serialize_digest(
     digest: Digest, *, contract_version: str = DIGEST_SCHEMA_VERSION
 ) -> str:
     """Serialize a digest-v1 value using canonical JSON."""
-    return canonical_json(
-        digest_to_contract(digest, contract_version=contract_version)
-    )
+    return canonical_json(digest_to_contract(digest, contract_version=contract_version))
 
 
 def canonical_json(report: Mapping[str, object]) -> str:
