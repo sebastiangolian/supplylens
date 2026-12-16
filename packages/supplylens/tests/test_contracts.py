@@ -33,4 +33,7 @@ def test_browser_demo_contract_forbids_native_crypto_claims() -> None:
     )
     rule = schema["allOf"][0]
     assert rule["if"]["properties"]["execution_mode"]["const"] == "browser_demo"
-    assert rule["then"]["properties"]["cryptographic_verification"]["const"] == "not_performed"
+    assert (
+        rule["then"]["properties"]["cryptographic_verification"]["const"]
+        == "not_performed"
+    )
