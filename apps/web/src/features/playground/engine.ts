@@ -688,7 +688,7 @@ export async function assessBrowserInput(input: {
     reason_code: "CRYPTOGRAPHIC_VERIFICATION_NOT_PERFORMED",
     message:
       "Browser demo does not perform native signature, certificate-chain or " +
-        "transparency-log verification.",
+      "transparency-log verification.",
   });
   return {
     schema_version: "1",

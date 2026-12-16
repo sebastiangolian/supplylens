@@ -32,42 +32,33 @@ async function expectVisibleWithDiagnostics(
   ).toBeVisible();
 }
 
-test(
-  "all form controls have accessible names and navigation is keyboard reachable",
-  async ({ page }) => {
-    await page.goto("./");
-    await expectVisibleWithDiagnostics(
-      page,
-      page.getByRole("main"),
-      "main landmark should render",
-    );
-    await page.keyboard.press("Tab");
-    const skipLink = page.getByRole("link", { name: "Skip to main content" });
-    await expect(skipLink).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/#main-content$/);
+test("all form controls have accessible names and navigation is keyboard reachable", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await expectVisibleWithDiagnostics(
+    page,
+    page.getByRole("main"),
+    "main landmark should render",
+  );
+  await page.keyboard.press("Tab");
+  const skipLink = page.getByRole("link", { name: "Skip to main content" });
+  await expect(skipLink).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main-content$/);
 
-    await expect(
-      page.getByRole("combobox", { name: /Example scenario/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("textbox", { name: /Artifact name/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("textbox", { name: /Or UTF-8 artifact content/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("textbox", { name: /SBOM document/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("textbox", { name: /Provenance document/ }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("textbox", { name: /Policy definition/ }),
-    ).toBeVisible();
-    await expect(page.getByLabel("Select local artifact file")).toBeAttached();
-  },
-);
+  await expect(page.getByRole("combobox", { name: /Example scenario/ })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: /Artifact name/ })).toBeVisible();
+  await expect(
+    page.getByRole("textbox", { name: /Or UTF-8 artifact content/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("textbox", { name: /SBOM document/ })).toBeVisible();
+  await expect(
+    page.getByRole("textbox", { name: /Provenance document/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("textbox", { name: /Policy definition/ })).toBeVisible();
+  await expect(page.getByLabel("Select local artifact file")).toBeAttached();
+});
 
 for (const viewport of viewports) {
   test(
