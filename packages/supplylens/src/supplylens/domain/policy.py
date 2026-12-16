@@ -17,15 +17,15 @@ class PolicyRule:
 
     def __post_init__(self) -> None:
         if (
-            not self.rule_id.strip()
+            not isinstance(self.rule_id, str)
+            or not self.rule_id.strip()
+            or not isinstance(self.requirement, str)
             or not self.requirement.strip()
-            or len(self.rule_id) > 128
-            or len(self.requirement) > 64
-            or len(self.parameters) > 8
+            or not isinstance(self.required, bool)
         ):
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
-                "Policy rule ID and requirement must not be empty.",
+                "Policy rule ID, requirement and required flag are invalid.",
             )
         if not isinstance(self.parameters, tuple) or any(
             not isinstance(item, tuple)
@@ -37,6 +37,15 @@ class PolicyRule:
             raise DomainError(
                 ErrorCode.INVALID_RULE,
                 "Rule parameters must be an immutable tuple of string pairs.",
+            )
+        if (
+            len(self.rule_id) > 128
+            or len(self.requirement) > 64
+            or len(self.parameters) > 8
+        ):
+            raise DomainError(
+                ErrorCode.INVALID_RULE,
+                "Policy rule exceeds supported size limits.",
             )
         keys = [key for key, _ in self.parameters]
         if len(keys) != len(set(keys)):
@@ -67,19 +76,14 @@ class Policy:
 
     def __post_init__(self) -> None:
         if (
-            not self.policy_id.strip()
+            not isinstance(self.policy_id, str)
+            or not self.policy_id.strip()
+            or not isinstance(self.version, str)
             or not self.version.strip()
-            or len(self.policy_id) > 128
-            or len(self.version) > 32
         ):
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
                 "Policy ID and version must not be empty.",
-            )
-        if not self.rules or len(self.rules) > 100:
-            raise DomainError(
-                ErrorCode.INVALID_POLICY,
-                "A policy must contain between 1 and 100 rules.",
             )
         if not isinstance(self.rules, tuple) or any(
             not isinstance(rule, PolicyRule) for rule in self.rules
@@ -87,6 +91,16 @@ class Policy:
             raise DomainError(
                 ErrorCode.INVALID_POLICY,
                 "Policy rules must be an immutable tuple of PolicyRule values.",
+            )
+        if not self.rules or len(self.rules) > 100:
+            raise DomainError(
+                ErrorCode.INVALID_POLICY,
+                "A policy must contain between 1 and 100 rules.",
+            )
+        if len(self.policy_id) > 128 or len(self.version) > 32:
+            raise DomainError(
+                ErrorCode.INVALID_POLICY,
+                "Policy identity exceeds supported size limits.",
             )
         ids = [rule.rule_id for rule in self.rules]
         if len(ids) != len(set(ids)):
@@ -108,9 +122,13 @@ class RuleResult:
 
     def __post_init__(self) -> None:
         if (
-            not self.rule_id.strip()
+            not isinstance(self.rule_id, str)
+            or not self.rule_id.strip()
+            or not isinstance(self.explanation, str)
             or not self.explanation.strip()
+            or not isinstance(self.reason_code, str)
             or not self.reason_code.strip()
+            or not isinstance(self.status, Status)
         ):
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
@@ -141,7 +159,13 @@ class PolicyEvaluation:
     rules: tuple[RuleResult, ...]
 
     def __post_init__(self) -> None:
-        if not self.policy_id.strip() or not self.policy_version.strip():
+        if (
+            not isinstance(self.policy_id, str)
+            or not self.policy_id.strip()
+            or not isinstance(self.policy_version, str)
+            or not self.policy_version.strip()
+            or not isinstance(self.status, Status)
+        ):
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
                 "Policy evaluation identity must not be empty.",
