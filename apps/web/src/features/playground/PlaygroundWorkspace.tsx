@@ -1,15 +1,27 @@
 import { useState } from "react";
-import { assessBrowserInput, type BrowserAssessment, type PolicyRule } from "./engine";
+import {
+  assessBrowserInput,
+  type BrowserAssessment,
+  type PolicyRule,
+} from "./engine";
 
 const DEFAULT_POLICY = JSON.stringify(
   {
     id: "release-baseline",
     version: "1",
     rules: [
-      { id: "sbom-required", requirement: "evidence.required", parameters: { kind: "sbom" } },
+      {
+        id: "sbom-required",
+        requirement: "evidence.required",
+        parameters: { kind: "sbom" },
+      },
       { id: "subject-bound", requirement: "digest.match" },
       { id: "provenance-required", requirement: "provenance.present" },
-      { id: "issuer-configured", requirement: "issuer.identity", parameters: { issuer: "https://issuer.example" } },
+      {
+        id: "issuer-configured",
+        requirement: "issuer.identity",
+        parameters: { issuer: "https://issuer.example" },
+      },
     ],
   },
   null,
@@ -18,7 +30,9 @@ const DEFAULT_POLICY = JSON.stringify(
 
 export function PlaygroundWorkspace() {
   const [artifactName, setArtifactName] = useState("release-artifact.bin");
-  const [artifactText, setArtifactText] = useState("SupplyLens local demo artifact");
+  const [artifactText, setArtifactText] = useState(
+    "SupplyLens local demo artifact",
+  );
   const [artifactFile, setArtifactFile] = useState<File | null>(null);
   const [evidenceText, setEvidenceText] = useState("");
   const [policyText, setPolicyText] = useState(DEFAULT_POLICY);
@@ -98,9 +112,10 @@ export function PlaygroundWorkspace() {
         <h2 id="playground-title">Explore evidence, not assumptions.</h2>
       </div>
       <p className="workspace-note">
-        Enter an artifact, evidence JSON and a declarative policy. Analysis runs in
-        this browser tab; nothing is uploaded. SHA-256 is real local computation.
-        Signature and issuer authenticity are not verified in this demo.
+        Enter an artifact, evidence JSON and a declarative policy. Analysis runs
+        in this browser tab; nothing is uploaded. SHA-256 is real local
+        computation. Signature and issuer authenticity are not verified in this
+        demo.
       </p>
       <div className="playground-grid">
         <label className="playground-field">
@@ -112,7 +127,9 @@ export function PlaygroundWorkspace() {
           />
         </label>
         <label className="playground-field">
-          <span>Optional local artifact file (preferred for binary artifacts)</span>
+          <span>
+            Optional local artifact file (preferred for binary artifacts)
+          </span>
           <input
             type="file"
             onChange={(event) => {
@@ -133,14 +150,17 @@ export function PlaygroundWorkspace() {
           />
         </label>
         <label className="playground-field">
-          <span>Evidence JSON (SPDX 2.3, CycloneDX 1.5, in-toto Statement v1 / SLSA v1)</span>
+          <span>
+            Evidence JSON (SPDX 2.3, CycloneDX 1.5, in-toto Statement v1 / SLSA
+            v1)
+          </span>
           <textarea
             value={evidenceText}
             onChange={(event) => setEvidenceText(event.target.value)}
             rows={10}
             spellCheck={false}
             aria-label="Evidence JSON"
-            placeholder='Paste one supported SBOM/provenance JSON object or an array of documents…'
+            placeholder="Paste one supported SBOM/provenance JSON object or an array of documents…"
           />
         </label>
         <label className="playground-field">
@@ -155,12 +175,20 @@ export function PlaygroundWorkspace() {
         </label>
       </div>
       <div className="playground-actions">
-        <button type="button" onClick={() => void runAssessment()} disabled={busy}>
+        <button
+          type="button"
+          onClick={() => void runAssessment()}
+          disabled={busy}
+        >
           {busy ? "Assessing locally…" : "Run local assessment"}
         </button>
         <span>No network · No credentials · No uploads</span>
       </div>
-      {error && <p className="playground-error" role="alert">{error}</p>}
+      {error && (
+        <p className="playground-error" role="alert">
+          {error}
+        </p>
+      )}
       {report && (
         <div className="playground-results" aria-live="polite">
           <div className="playground-result-heading">
@@ -168,14 +196,18 @@ export function PlaygroundWorkspace() {
               <p className="eyebrow">ASSESSMENT RESULT</p>
               <h3>Policy outcome: {report.assessment.policy.status}</h3>
             </div>
-            <button type="button" onClick={downloadReport}>Download JSON report</button>
+            <button type="button" onClick={downloadReport}>
+              Download JSON report
+            </button>
           </div>
           <p>
-            SHA-256: <code>{report.assessment.subject.digests[0].value}</code>
+            SHA-256:{" "}
+            <code>{report.assessment.subject.digests[0].value}</code>
           </p>
           <p>
-            Evidence: {report.assessment.evidence.length} · Checks: {report.assessment.checks.length} ·
-            Cryptographic verification: not performed
+            Evidence: {report.assessment.evidence.length} · Checks:{" "}
+            {report.assessment.checks.length} · Cryptographic verification: not
+            performed
           </p>
           <ul>
             {report.assessment.policy.rules.map((rule) => (
