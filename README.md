@@ -43,7 +43,7 @@ Read the [product specification](docs/PRODUCT_SPEC.md), [technical architecture]
 
 - Python **3.12+**
 - [uv](https://docs.astral.sh/uv/) for reproducible Python environments and builds
-- Node.js **22.12+**
+- Node.js **22.13+**
 - npm **10.9+**
 
 Versions of project dependencies are pinned in `pyproject.toml` / `uv.lock` and the npm manifests / `package-lock.json`.
