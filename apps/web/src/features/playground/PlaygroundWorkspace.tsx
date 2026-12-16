@@ -440,6 +440,13 @@ export function PlaygroundWorkspace() {
               <option value="digest-mismatch">Evidence digest mismatch</option>
             </select>
           </label>
+          <p className="panel-description privacy-notice">
+            Scenario JSON is downloaded only to your device; it is never uploaded or
+            placed in a share URL. The file contains the configured artifact bytes,
+            evidence and policy, which may include sensitive data. Review it and remove
+            secrets, personal data and private artifacts before sharing the file.
+            SupplyLens does not create URL-based scenario sharing.
+          </p>
           <div className="scenario-actions">
             <button
               type="button"
