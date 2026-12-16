@@ -42,7 +42,7 @@ jobs:
         run: npx --yes markdownlint-cli2@0.17.2 README.md "research/*.md" "docs/**/*.md"
 
       - name: Install pinned Mermaid parser
-        run: npm install --no-save --no-package-lock mermaid@11.4.2
+        run: npm install --no-save --no-package-lock mermaid@12.4.1
 
       - name: Validate Mermaid diagram syntax
         run: node scripts/validate_mermaid.mjs
