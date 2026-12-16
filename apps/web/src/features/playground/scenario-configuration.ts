@@ -341,7 +341,7 @@ export function parseScenarioConfiguration(
     fail("Scenario artifact content is invalid.");
   }
   const artifactEncoding = artifactContent.encoding;
-  let artifactBytes = new Uint8Array();
+  let artifactBytes: Uint8Array = new Uint8Array();
   let artifactText: string | null = null;
   if (artifactEncoding === "utf-8") {
     artifactText = artifactContent.data;
