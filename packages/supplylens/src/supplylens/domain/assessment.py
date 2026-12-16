@@ -33,7 +33,10 @@ class VerificationCheck:
                 "Evidence references in a check must be unique.",
             )
         if any(not ref.strip() for ref in self.evidence_refs):
-            raise DomainError(ErrorCode.INVALID_VALUE, "Evidence references must not be blank.")
+            raise DomainError(
+                ErrorCode.INVALID_VALUE,
+                "Evidence references must not be blank.",
+            )
 
 
 @dataclass(frozen=True, slots=True)
