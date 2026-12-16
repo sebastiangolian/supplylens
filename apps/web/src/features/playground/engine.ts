@@ -350,15 +350,22 @@ export function parseEvidence(
   }
 
   if (!supported) {
+    const unsupportedVersion =
+      (format === "spdx" && version !== "SPDX-2.3") ||
+      (format === "cyclonedx" && !["1.5", "1.6"].includes(version ?? ""));
     return {
       id,
       kind,
       format,
       formatVersion: version,
-      status: "unsupported",
+      status: unsupportedVersion ? "unsupported" : "failed",
       subjectBinding: "unknown",
       subjectDigests: [],
-      diagnostics: ["EVIDENCE_VERSION_OR_STRUCTURE_UNSUPPORTED"],
+      diagnostics: [
+        unsupportedVersion
+          ? "EVIDENCE_VERSION_UNSUPPORTED"
+          : "EVIDENCE_STRUCTURE_INVALID",
+      ],
     };
   }
   if (
