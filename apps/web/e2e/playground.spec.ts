@@ -24,6 +24,8 @@ test("visitor can assess, mutate inputs, inspect failures and export a local rep
 
   await page.getByRole("combobox", { name: "Example scenario" }).selectOption("digest-mismatch");
   await expect(page.getByText(/subject binding: failed/i)).toBeVisible();
+  const mismatchScenarioDigest = await digest.textContent();
+  expect(mismatchScenarioDigest).not.toBeNull();
 
   const policy = page.getByRole("textbox", { name: "Policy definition" });
   await policy.fill("{ invalid json");
@@ -49,7 +51,7 @@ test("visitor can assess, mutate inputs, inspect failures and export a local rep
   };
   expect(report.execution_mode).toBe("browser_demo");
   expect(report.cryptographic_verification).toBe("not_performed");
-  expect(report.assessment.subject.digests[0]?.value).toBe(changedDigest);
+  expect(report.assessment.subject.digests[0]?.value).toBe(mismatchScenarioDigest);
 
   expect(externalRequests).toEqual([]);
 
