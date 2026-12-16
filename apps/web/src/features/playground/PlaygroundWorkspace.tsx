@@ -246,7 +246,8 @@ export function PlaygroundWorkspace() {
         <span className="local-pill"><span aria-hidden="true" /> Runs in this browser</span>
       </div>
 
-      <div className="workbench-grid">
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{busy ? "Assessment in progress." : error ? "Assessment unavailable. Review the error message." : report ? "Assessment updated. Policy outcome: " + outcome + ". " + evidenceCount + " evidence records and " + checkCount + " checks." : "No assessment report is currently available."}</p>
+      <div className="workbench-grid" aria-busy={busy}>
         <section className="workbench-panel configuration-panel" aria-labelledby="configuration-title">
           <div className="panel-heading">
             <span className="panel-index">01</span>
@@ -270,11 +271,11 @@ export function PlaygroundWorkspace() {
 
           <label className="playground-field">
             <span>Artifact name</span>
-            <input maxLength={255} value={artifactName} onChange={(event) => { setArtifactName(event.target.value); invalidateReport(); }} aria-label="Artifact name" />
+            <input id="artifact-name" name="artifactName" autoComplete="off" maxLength={255} value={artifactName} onChange={(event) => { setArtifactName(event.target.value); invalidateReport(); }} />
           </label>
           <label className="playground-field">
             <span>Local artifact file <span className="field-hint">Optional · max 25 MB</span></span>
-            <input key={fileInputKey} type="file" onChange={(event) => {
+            <input key={fileInputKey} type="file" aria-label="Select local artifact file" onChange={(event) => {
               const file = event.target.files?.[0] ?? null;
               if (file && file.size > MAX_ARTIFACT_BYTES) {
                 setReport(null);
@@ -295,11 +296,11 @@ export function PlaygroundWorkspace() {
           </label>
           <label className="playground-field">
             <span>SBOM document <span className="field-hint">JSON · max 2 MB</span></span>
-            <textarea value={sbomText} onChange={(event) => { setSbomText(event.target.value); invalidateReport(); }} rows={7} spellCheck={false} aria-label="SBOM JSON" placeholder="Paste SPDX 2.3 or CycloneDX 1.5/1.6 JSON…" />
+            <textarea value={sbomText} onChange={(event) => { setSbomText(event.target.value); invalidateReport(); }} rows={7} spellCheck={false} id="sbom-json" name="sbom" placeholder="Paste SPDX 2.3 or CycloneDX 1.5/1.6 JSON…" />
           </label>
           <label className="playground-field">
             <span>Provenance document <span className="field-hint">JSON · max 2 MB</span></span>
-            <textarea value={provenanceText} onChange={(event) => { setProvenanceText(event.target.value); invalidateReport(); }} rows={7} spellCheck={false} aria-label="Provenance JSON" placeholder="Paste in-toto Statement v1 / SLSA v1 JSON…" />
+            <textarea value={provenanceText} onChange={(event) => { setProvenanceText(event.target.value); invalidateReport(); }} rows={7} spellCheck={false} id="provenance-json" name="provenance" placeholder="Paste in-toto Statement v1 / SLSA v1 JSON…" />
           </label>
           <p className="field-hint">Maximum 100 evidence documents. The browser demo currently accepts one SBOM and one provenance document per run.</p>
         </section>
@@ -379,7 +380,7 @@ export function PlaygroundWorkspace() {
           <p className="panel-description">Configure deterministic policy requirements and inspect each rule's outcome.</p>
           <label className="playground-field">
             <span>Policy definition <span className="field-hint">Version 1 · max 256 KB</span></span>
-            <textarea value={policySource} onChange={(event) => { setPolicySource(event.target.value); invalidateReport(); }} rows={12} spellCheck={false} aria-label="Policy JSON" />
+            <textarea value={policySource} onChange={(event) => { setPolicySource(event.target.value); invalidateReport(); }} rows={12} spellCheck={false} id="policy-json" name="policy" />
           </label>
           <details className="signature-demo">
             <summary>Signature demonstration parameters</summary>
@@ -399,7 +400,7 @@ export function PlaygroundWorkspace() {
             <strong>{signatureDemo.enabled ? `${signatureDemo.outcome} · ${signatureDemo.signer || "unnamed signer"}` : "Hidden"}</strong>
             <span className="field-hint">Simulated · not verified</span>
           </div>
-          <div className="decision-outcome"><span>Policy outcome</span><strong className={report ? `state-${outcome}` : "state-idle"}>{outcome}</strong></div>
+          <div className="decision-outcome" aria-live="polite"><span>Policy outcome</span><strong className={report ? `state-${outcome}` : "state-idle"}>{outcome}</strong></div>
           {report ? <div className="rule-list">{report.assessment.policy.rules.map((rule) => (
             <article className="rule-row" key={rule.id}><div><strong>{rule.id}</strong><p>{rule.explanation}</p>{rule.evidence_refs.length > 0 && <span className="rule-evidence">Evidence: {rule.evidence_refs.join(", ")}</span>}</div><span className={`state-tag state-${rule.status}`}>{rule.status}</span></article>
           ))}</div> : <p className="empty-state compact-empty">Policy results will appear here after a local run.</p>}
@@ -410,7 +411,7 @@ export function PlaygroundWorkspace() {
           <p className="privacy-note"><span aria-hidden="true">●</span> No network · No credentials · No uploads</p>
         </section>
       </div>
-      {error && <div className="playground-error" role="alert"><strong>Assessment unavailable</strong><p>{error}</p><span>The previous report has been cleared. Correct the input and the local assessment will run again automatically.</span></div>}
+      {error && <div className="playground-error" role="alert" aria-live="assertive"><strong>Assessment unavailable</strong><p>{error}</p><span>The previous report has been cleared. Correct the input and the local assessment will run again automatically.</span></div>}
       {report && <details className="raw-report"><summary>Inspect complete assessment-report-v1 JSON</summary><pre>{JSON.stringify(report, null, 2)}</pre></details>}
     </section>
   );
