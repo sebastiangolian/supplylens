@@ -218,3 +218,78 @@ describe("browser assessment execution trace", () => {
     expect(missing.report.assessment.policy.status).toBe("missing");
   });
 });
+
+
+describe("visitor-controlled input changes and failure diagnostics", () => {
+  it("recomputes the artifact digest and fails stale evidence after artifact bytes change", async () => {
+    const documents = await createScenarioDocuments("release-ready", ARTIFACT);
+    const originalBytes = new TextEncoder().encode(ARTIFACT);
+    const changedBytes = new TextEncoder().encode(`${ARTIFACT}\nrevision=visitor-edit`);
+    const makeInput = (artifactBytes: Uint8Array) => ({
+      artifactName: "payments-api-2.4.1.bin",
+      artifactBytes,
+      evidence: [
+        { id: "sbom-1", json: documents.sbom },
+        { id: "provenance-1", json: documents.provenance },
+      ],
+      policy,
+    });
+
+    const original = await assessBrowserInputWithTrace(makeInput(originalBytes));
+    const changed = await assessBrowserInputWithTrace(makeInput(changedBytes));
+
+    expect(changed.report.assessment.subject.digests[0]?.value).not.toBe(
+      original.report.assessment.subject.digests[0]?.value,
+    );
+    expect(changed.report.assessment.evidence).toHaveLength(2);
+    expect(
+      changed.report.assessment.evidence.every(
+        (item) => item.subject_binding === "failed",
+      ),
+    ).toBe(true);
+    expect(
+      changed.trace.filter((event) => event.stage === "subject-binding"),
+    ).toHaveLength(2);
+    expect(
+      changed.trace
+        .filter((event) => event.stage === "subject-binding")
+        .every((event) => event.status === "failed"),
+    ).toBe(true);
+    expect(changed.report.assessment.policy.status).toBe("failed");
+  });
+
+  it("records malformed visitor evidence as a failed validation, not a missing or passed result", async () => {
+    const execution = await assessBrowserInputWithTrace({
+      artifactName: "payments-api-2.4.1.bin",
+      artifactBytes: new TextEncoder().encode(ARTIFACT),
+      evidence: [{ id: "sbom-1", json: "{ malformed" }],
+      policy,
+    });
+
+    expect(execution.report.assessment.evidence).toHaveLength(1);
+    expect(execution.report.assessment.evidence[0]).toMatchObject({
+      id: "sbom-1",
+      status: "failed",
+    });
+    expect(
+      execution.trace.find((event) => event.stage === "evidence-validation"),
+    ).toMatchObject({ status: "failed" });
+    expect(
+      execution.report.assessment.policy.rules.find(
+        (rule) => rule.id === "sbom-required",
+      )?.status,
+    ).toBe("failed");
+    expect(execution.report.cryptographic_verification).toBe("not_performed");
+  });
+
+  it("keeps an empty starter workspace explicitly missing required evidence", async () => {
+    const report = await runScenario("starter");
+
+    expect(report.assessment.evidence).toEqual([]);
+    expect(
+      report.assessment.policy.rules.find((rule) => rule.id === "sbom-required")
+        ?.status,
+    ).toBe("missing");
+    expect(report.assessment.policy.status).toBe("missing");
+  });
+});
