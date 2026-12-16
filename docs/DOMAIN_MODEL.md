@@ -137,10 +137,11 @@ in browser memory; no upload or remote call is made.
 ### Supported browser evidence subset
 
 - SPDX 2.3 JSON: package checksums referenced by `documentDescribes`.
-- CycloneDX 1.5 JSON: `metadata.component.hashes`.
-- in-toto Statement v1: subject digests and a JSON predicate.
+- CycloneDX 1.5 and 1.6 JSON: `metadata.component.hashes`.
+- in-toto Statement v1: exactly one subject and a JSON predicate; non-SLSA
+  predicate types remain explicitly unsupported.
 - SLSA provenance v1: in-toto Statement v1 with the SLSA provenance v1
-  predicate type.
+  predicate type, `buildDefinition.buildType` and `runDetails.builder.id`.
 
 The browser implementation extracts SHA-256 subject digests. Other algorithms,
 versions, malformed structures and unknown formats are explicitly unsupported
@@ -150,7 +151,7 @@ document at 2 MB.
 
 ### Browser policy
 
-Policy input is versioned data, not executable code. The evaluator accepts
+Policy input is versioned data (version `1`), not executable code. The evaluator accepts
 `evidence.required`, `digest.match`, `schema.valid`,
 `provenance.present` and `issuer.identity`. Rules have stable IDs, an
 optional `required` flag and string parameters. Unknown requirements, duplicate
