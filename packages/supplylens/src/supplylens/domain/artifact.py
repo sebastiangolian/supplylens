@@ -21,11 +21,13 @@ class ArtifactSubject:
                 ErrorCode.EMPTY_REQUIRED_VALUE,
                 "Artifact ID must not be empty.",
             )
-        if not self.digests:
+        if not isinstance(self.digests, tuple) or not self.digests:
             raise DomainError(
                 ErrorCode.INVALID_VALUE,
-                "An artifact subject requires at least one digest.",
+                "Artifact subject requires a non-empty immutable digest tuple.",
             )
+        if any(not isinstance(item, Digest) for item in self.digests):
+            raise DomainError(ErrorCode.INVALID_VALUE, "Artifact digests must be Digest values.")
         algorithms = [item.algorithm for item in self.digests]
         if len(algorithms) != len(set(algorithms)):
             raise DomainError(
