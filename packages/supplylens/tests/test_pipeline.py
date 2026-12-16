@@ -169,9 +169,7 @@ def test_conflicting_comparable_digest_fails_correlation() -> None:
 
 
 def test_empty_evidence_subject_digest_list_is_structural_error() -> None:
-    result = process_assessment(
-        payload(evidence_subject={"digests": []})
-    )
+    result = process_assessment(payload(evidence_subject={"digests": []}))
     assert result.structural_validation.status is Status.FAILED
     assert result.state is ProcessingState.REJECTED
     assert "EVIDENCE_SUBJECT_DIGESTS_EMPTY" in {
