@@ -42,10 +42,10 @@ class PolicyEvidence:
     issuer_identity: str | None = None
 
     def __post_init__(self) -> None:
-        if not self.evidence_id.strip():
+        if not isinstance(self.evidence_id, str) or not self.evidence_id.strip():
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
-                "Policy evidence ID must not be empty.",
+                "Policy evidence ID must be a non-empty string.",
             )
         if not isinstance(self.kind, EvidenceKind):
             raise DomainError(
@@ -76,7 +76,10 @@ class PolicyEvidence:
                 ErrorCode.DUPLICATE_ID,
                 "Policy evidence cannot repeat subject digest algorithms.",
             )
-        if self.issuer_identity is not None and not self.issuer_identity.strip():
+        if self.issuer_identity is not None and (
+            not isinstance(self.issuer_identity, str)
+            or not self.issuer_identity.strip()
+        ):
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
                 "Issuer identity must be omitted rather than blank.",
@@ -299,15 +302,15 @@ def _evaluate_digest_match(context: PolicyContext, rule: PolicyRule) -> RuleResu
     artifact_digests = {
         item.algorithm: item.value for item in context.artifact.digests
     }
-    comparable = False
+    all_comparable = True
     for evidence in matches:
         evidence_digests = {
             item.algorithm: item.value for item in evidence.subject_digests
         }
         shared = set(artifact_digests) & set(evidence_digests)
         if not shared:
+            all_comparable = False
             continue
-        comparable = True
         if any(
             artifact_digests[algorithm] != evidence_digests[algorithm]
             for algorithm in shared
@@ -335,7 +338,7 @@ def _evaluate_digest_match(context: PolicyContext, rule: PolicyRule) -> RuleResu
                 "At least one evidence subject binding has not passed.",
                 refs,
             )
-    if not comparable:
+    if not all_comparable:
         return _result(
             rule,
             Status.UNKNOWN,
