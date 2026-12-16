@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessBrowserInput } from "./engine";
+import { assessBrowserInput, assessBrowserInputWithTrace } from "./engine";
 import { createScenarioDocuments, type Scenario } from "./scenarios";
 
 const ARTIFACT =
@@ -92,5 +92,108 @@ describe("deterministic release showcase scenarios", () => {
     await expect(
       createScenarioDocuments("release-ready", ARTIFACT),
     ).resolves.toEqual(await createScenarioDocuments("release-ready", ARTIFACT));
+  });
+});
+
+
+describe("browser assessment execution trace", () => {
+  it("exposes ordered stages from the same domain execution without changing the report", async () => {
+    const documents = await createScenarioDocuments("release-ready", ARTIFACT);
+    const input = {
+      artifactName: "payments-api-2.4.1.bin",
+      artifactBytes: new TextEncoder().encode(ARTIFACT),
+      evidence: [
+        { id: "sbom-1", json: documents.sbom },
+        { id: "provenance-1", json: documents.provenance },
+      ],
+      policy,
+    };
+    const [legacyReport, execution] = await Promise.all([
+      assessBrowserInput(input),
+      assessBrowserInputWithTrace(input),
+    ]);
+
+    expect(execution.report).toEqual(legacyReport);
+    expect(execution.trace.map((event) => event.sequence)).toEqual(
+      execution.trace.map((_, index) => index + 1),
+    );
+    expect(execution.trace.map((event) => event.stage)).toEqual([
+      "input-validation",
+      "artifact-digest",
+      "evidence-validation",
+      "subject-binding",
+      "evidence-validation",
+      "subject-binding",
+      "policy-evaluation",
+      "policy-rule",
+      "policy-rule",
+      "policy-rule",
+      "policy-rule",
+      "report-generation",
+    ]);
+    expect(execution.trace.find((event) => event.stage === "artifact-digest"))
+      .toMatchObject({
+        status: "passed",
+        reason_code: "ARTIFACT_SHA256_COMPUTED",
+      });
+    expect(
+      execution.trace
+        .filter((event) => event.stage === "subject-binding")
+        .every((event) => event.status === "passed"),
+    ).toBe(true);
+    expect(
+      execution.trace.find(
+        (event) =>
+          event.stage === "policy-rule" &&
+          event.subject_id === "issuer-configured",
+      ),
+    ).toMatchObject({ status: "unknown" });
+  });
+
+  it("records digest mismatch and missing provenance as actual failed and missing transitions", async () => {
+    const mismatchDocuments = await createScenarioDocuments(
+      "digest-mismatch",
+      ARTIFACT,
+    );
+    const missingDocuments = await createScenarioDocuments(
+      "missing-provenance",
+      ARTIFACT,
+    );
+    const makeInput = (documents: { sbom: string; provenance: string }) => ({
+      artifactName: "payments-api-2.4.1.bin",
+      artifactBytes: new TextEncoder().encode(ARTIFACT),
+      evidence: [
+        { id: "sbom-1", json: documents.sbom },
+        { id: "provenance-1", json: documents.provenance },
+      ].filter((item) => item.json.length > 0),
+      policy,
+    });
+    const [mismatch, missing] = await Promise.all([
+      assessBrowserInputWithTrace(makeInput(mismatchDocuments)),
+      assessBrowserInputWithTrace(makeInput(missingDocuments)),
+    ]);
+
+    expect(
+      mismatch.trace.filter((event) => event.stage === "subject-binding"),
+    ).toHaveLength(2);
+    expect(
+      mismatch.trace
+        .filter((event) => event.stage === "subject-binding")
+        .every((event) => event.status === "failed"),
+    ).toBe(true);
+    expect(
+      mismatch.trace.find(
+        (event) =>
+          event.stage === "policy-rule" && event.subject_id === "subject-bound",
+      ),
+    ).toMatchObject({ status: "failed", reason_code: "DIGEST_MISMATCH" });
+    expect(
+      missing.trace.find(
+        (event) =>
+          event.stage === "policy-rule" &&
+          event.subject_id === "provenance-required",
+      ),
+    ).toMatchObject({ status: "missing" });
+    expect(missing.report.assessment.policy.status).toBe("missing");
   });
 });
