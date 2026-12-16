@@ -215,7 +215,9 @@ function extractSubject(
   if (format === "in-toto" || format === "slsa-provenance") {
     const subjects = Array.isArray(document.subject) ? document.subject : [];
     return stable(
-      subjects.flatMap((item) => (isRecord(item) ? digestList(item.digest) : [])),
+      subjects.flatMap((item) =>
+        isRecord(item) ? digestList(item.digest) : [],
+      ),
       (item) => item.value,
     );
   }
@@ -229,7 +231,11 @@ export function parseEvidence(
 ): EvidenceResult {
   if (!nonEmpty(id)) throw new Error("EVIDENCE_ID_INVALID");
   if (typeof source !== "string") throw new Error("EVIDENCE_SOURCE_INVALID");
-  const fail = (format: string, status: Outcome, code: string): EvidenceResult => ({
+  const fail = (
+    format: string,
+    status: Outcome,
+    code: string,
+  ): EvidenceResult => ({
     id,
     kind: "sbom",
     format,
@@ -302,7 +308,9 @@ export function parseEvidence(
             (Array.isArray(hashes) && hashes.every(isRecord))) &&
           (components === undefined ||
             (Array.isArray(components) &&
-              components.every((item) => isRecord(item) && nonEmpty(item.name))))
+              components.every(
+                (item) => isRecord(item) && nonEmpty(item.name),
+              )))
         );
       })();
   } else if (
@@ -614,9 +622,15 @@ export function evaluatePolicy(
         throw new Error("POLICY_REQUIREMENT_UNSUPPORTED");
     }
   });
-  const required = results.filter((_, index) => rules[index].required !== false);
+  const required = results.filter(
+    (_, index) => rules[index].required !== false,
+  );
   let status: Outcome = "passed";
-  if (required.some((item) => item.status === "failed" || item.status === "error")) {
+  if (
+    required.some(
+      (item) => item.status === "failed" || item.status === "error",
+    )
+  ) {
     status = "failed";
   } else if (required.some((item) => item.status !== "passed")) {
     if (required.some((item) => item.status === "unsupported")) {
