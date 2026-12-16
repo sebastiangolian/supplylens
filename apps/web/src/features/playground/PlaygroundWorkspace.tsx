@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-  assessBrowserInput,
-  type BrowserAssessment,
-  type PolicyRule,
-} from "./engine";
+import { assessBrowserInput, type BrowserAssessment, type PolicyRule } from "./engine";
 
 const DEFAULT_POLICY = JSON.stringify(
   {
@@ -30,9 +26,7 @@ const DEFAULT_POLICY = JSON.stringify(
 
 export function PlaygroundWorkspace() {
   const [artifactName, setArtifactName] = useState("release-artifact.bin");
-  const [artifactText, setArtifactText] = useState(
-    "SupplyLens local demo artifact",
-  );
+  const [artifactText, setArtifactText] = useState("SupplyLens local demo artifact");
   const [artifactFile, setArtifactFile] = useState<File | null>(null);
   const [evidenceText, setEvidenceText] = useState("");
   const [policyText, setPolicyText] = useState(DEFAULT_POLICY);
@@ -112,10 +106,9 @@ export function PlaygroundWorkspace() {
         <h2 id="playground-title">Explore evidence, not assumptions.</h2>
       </div>
       <p className="workspace-note">
-        Enter an artifact, evidence JSON and a declarative policy. Analysis runs
-        in this browser tab; nothing is uploaded. SHA-256 is real local
-        computation. Signature and issuer authenticity are not verified in this
-        demo.
+        Enter an artifact, evidence JSON and a declarative policy. Analysis runs in this
+        browser tab; nothing is uploaded. SHA-256 is real local computation. Signature
+        and issuer authenticity are not verified in this demo.
       </p>
       <div className="playground-grid">
         <label className="playground-field">
@@ -127,9 +120,7 @@ export function PlaygroundWorkspace() {
           />
         </label>
         <label className="playground-field">
-          <span>
-            Optional local artifact file (preferred for binary artifacts)
-          </span>
+          <span>Optional local artifact file (preferred for binary artifacts)</span>
           <input
             type="file"
             onChange={(event) => {
@@ -151,8 +142,7 @@ export function PlaygroundWorkspace() {
         </label>
         <label className="playground-field">
           <span>
-            Evidence JSON (SPDX 2.3, CycloneDX 1.5/1.6,
-            in-toto Statement v1 / SLSA v1)
+            Evidence JSON (SPDX 2.3, CycloneDX 1.5/1.6, in-toto Statement v1 / SLSA v1)
           </span>
           <textarea
             value={evidenceText}
@@ -175,11 +165,7 @@ export function PlaygroundWorkspace() {
         </label>
       </div>
       <div className="playground-actions">
-        <button
-          type="button"
-          onClick={() => void runAssessment()}
-          disabled={busy}
-        >
+        <button type="button" onClick={() => void runAssessment()} disabled={busy}>
           {busy ? "Assessing locally…" : "Run local assessment"}
         </button>
         <span>No network · No credentials · No uploads</span>
@@ -201,8 +187,7 @@ export function PlaygroundWorkspace() {
             </button>
           </div>
           <p>
-            SHA-256:{" "}
-            <code>{report.assessment.subject.digests[0].value}</code>
+            SHA-256: <code>{report.assessment.subject.digests[0].value}</code>
           </p>
           <p>
             Evidence: {report.assessment.evidence.length} · Checks:{" "}
