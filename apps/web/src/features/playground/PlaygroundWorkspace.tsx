@@ -341,9 +341,7 @@ export function PlaygroundWorkspace() {
               type: "application/octet-stream",
             })
           : null;
-      const importedArtifactText =
-        parsed.artifactText ??
-        new TextDecoder("utf-8", { fatal: true }).decode(parsed.artifactBytes);
+      const importedArtifactText = parsed.artifactText ?? "";
 
       // All parsing and validation completes before any workspace state changes.
       setArtifactName(parsed.artifactName);
