@@ -38,7 +38,7 @@ const DEFAULT_POLICY = {
       parameters: { issuer: "https://issuer.example" },
     },
   ],
-};
+} satisfies { id: string; version: string; rules: PolicyRule[] };
 
 type SignatureDemo = {
   enabled: boolean;
