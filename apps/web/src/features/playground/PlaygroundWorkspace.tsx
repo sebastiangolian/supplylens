@@ -68,10 +68,10 @@ function parseJsonObject(source: string, label: string): Record<string, unknown>
   try {
     parsed = JSON.parse(source) as unknown;
   } catch {
-    throw new Error(`${label}: JSON składniowo niepoprawny.`);
+    throw new Error(`${label}: invalid JSON syntax.`);
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new Error(`${label}: wymagany jest pojedynczy obiekt JSON.`);
+    throw new Error(`${label}: expected a single JSON object.`);
   }
   return parsed as Record<string, unknown>;
 }
@@ -112,7 +112,7 @@ export function PlaygroundWorkspace() {
       setSbomText(documents.sbom);
       setProvenanceText(documents.provenance);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Nie udało się przygotować scenariusza.");
+      setError(caught instanceof Error ? caught.message : "Could not prepare the selected scenario.");
     }
   }
 
@@ -121,30 +121,30 @@ export function PlaygroundWorkspace() {
     setError("");
     setReport(null);
     try {
-      if (!artifactName.trim()) throw new Error("Podaj nazwę artefaktu.");
-      if (artifactName.length > 255) throw new Error("Nazwa artefaktu może mieć maksymalnie 255 znaków.");
+      if (!artifactName.trim()) throw new Error("Enter an artifact name.");
+      if (artifactName.length > 255) throw new Error("Artifact name must be 255 characters or fewer.");
       const artifactBytes = artifactFile
         ? await artifactFile.arrayBuffer()
         : new TextEncoder().encode(artifactText);
       if (artifactBytes.byteLength > MAX_ARTIFACT_BYTES) {
-        throw new Error("Artefakt przekracza limit 25 MB.");
+        throw new Error("Artifact exceeds the 25 MB size limit.");
       }
 
       const policyBytes = new TextEncoder().encode(policySource).byteLength;
-      if (policyBytes > MAX_POLICY_BYTES) throw new Error("Polityka przekracza limit 256 KB.");
+      if (policyBytes > MAX_POLICY_BYTES) throw new Error("Policy exceeds the 256 KB size limit.");
       const policyValue = parseJsonObject(policySource, "Polityka");
-      if (!policyValue) throw new Error("Polityka jest wymagana.");
+      if (!policyValue) throw new Error("A policy document is required.");
       if (typeof policyValue.id !== "string" || typeof policyValue.version !== "string" || !Array.isArray(policyValue.rules)) {
-        throw new Error("Polityka musi zawierać tekstowe id, version oraz tablicę rules.");
+        throw new Error("Policy must contain string id and version fields and a rules array.");
       }
       if (policyValue.rules.length === 0 || policyValue.rules.length > MAX_POLICY_RULES) {
-        throw new Error("Polityka musi zawierać od 1 do 100 reguł.");
+        throw new Error("Policy must contain between 1 and 100 rules.");
       }
       const ruleIds = policyValue.rules.map((rule) =>
         typeof rule === "object" && rule !== null && "id" in rule ? rule.id : null,
       );
       if (ruleIds.some((id) => typeof id !== "string" || !id.trim()) || new Set(ruleIds).size !== ruleIds.length) {
-        throw new Error("Każda reguła musi mieć unikalne, niepuste id.");
+        throw new Error("Every policy rule must have a unique, non-empty id.");
       }
 
       const evidence = [
@@ -152,12 +152,12 @@ export function PlaygroundWorkspace() {
         { id: "provenance-1", source: provenanceText, label: "Provenance" },
       ].filter((item) => item.source.trim()).map((item) => {
         if (new TextEncoder().encode(item.source).byteLength > MAX_EVIDENCE_BYTES) {
-          throw new Error(`${item.label} przekracza limit 2 MB.`);
+          throw new Error(`${item.label} exceeds the 2 MB size limit.`);
         }
         parseJsonObject(item.source, item.label);
         return { id: item.id, json: item.source };
       });
-      if (evidence.length > MAX_EVIDENCE_DOCUMENTS) throw new Error("Przekroczono limit 100 dokumentów dowodowych.");
+      if (evidence.length > MAX_EVIDENCE_DOCUMENTS) throw new Error("The 100-document evidence limit was exceeded.");
 
       const result = await assessBrowserInput({
         artifactName: artifactName.trim(),
@@ -171,7 +171,7 @@ export function PlaygroundWorkspace() {
       });
       setReport(result);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Nie udało się wykonać analizy.");
+      setError(caught instanceof Error ? caught.message : "Assessment could not be completed.");
     } finally {
       setBusy(false);
     }
@@ -222,7 +222,7 @@ export function PlaygroundWorkspace() {
           </label>
           <div className="scenario-actions">
             <button type="button" className="text-button" onClick={() => void applyScenario("release-ready")}>Load example</button>
-            <button type="button" className="text-button" onClick={() => void applyScenario("starter")}>Reset to defaults</button>
+            <button type="button" className="text-button" onClick={() => { void applyScenario("starter"); setPolicySource(policyText()); setSignatureDemo({ enabled: true, signer: "release-bot@example.invalid", outcome: "presented" }); }}>Reset to defaults</button>
           </div>
 
           <label className="playground-field">
@@ -234,7 +234,7 @@ export function PlaygroundWorkspace() {
             <input key={fileInputKey} type="file" onChange={(event) => {
               const file = event.target.files?.[0] ?? null;
               if (file && file.size > MAX_ARTIFACT_BYTES) {
-                setError("Wybrany plik przekracza limit 25 MB.");
+                setError("Selected file exceeds the 25 MB size limit.");
                 event.target.value = "";
                 return;
               }
