@@ -162,6 +162,11 @@ test(
   "missing and malformed evidence stay explicit and signature controls stay simulated",
   async ({ page }) => {
     await page.goto("./");
+    await expectVisibleWithDiagnostics(
+      page,
+      page.getByRole("heading", { name: /Inspect an artifact/ }),
+      "playground heading should render before the missing-evidence scenario",
+    );
     await page
       .getByRole("combobox", { name: "Example scenario" })
       .selectOption("missing-provenance");
