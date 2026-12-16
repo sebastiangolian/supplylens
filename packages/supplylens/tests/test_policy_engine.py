@@ -332,3 +332,24 @@ def test_issuer_identity_does_not_override_invalid_provenance() -> None:
     )
     assert result.status is Status.FAILED
     assert result.rules[0].reason_code == "ISSUER_EVIDENCE_FAILED"
+
+
+def test_issuer_identity_fails_on_explicit_authenticity_failure() -> None:
+    rule = PolicyRule(
+        "trusted-issuer",
+        "issuer.identity",
+        parameters=(("issuer", "https://issuer.example"),),
+    )
+    result = evaluate(
+        (rule,),
+        (
+            evidence(
+                "prov-1",
+                kind=EvidenceKind.PROVENANCE,
+                authenticity=Status.FAILED,
+                issuer="https://issuer.example",
+            ),
+        ),
+    )
+    assert result.status is Status.FAILED
+    assert result.rules[0].reason_code == "ISSUER_AUTHENTICITY_FAILED"
