@@ -300,19 +300,58 @@ export function PlaygroundWorkspace() {
           </div>
           {report ? (
             <>
-              <div className="digest-card"><span className="result-label">COMPUTED SHA-256</span><code>{report.assessment.subject.digests[0]?.value ?? "Unavailable"}</code></div>
-              <div className="evidence-list">
-                {report.assessment.evidence.length ? report.assessment.evidence.map((item) => (
-                  <article className="evidence-row" key={item.id}>
-                    <span className="evidence-symbol" aria-hidden="true">{item.kind === "provenance" ? "↗" : "▤"}</span>
-                    <div className="evidence-main"><strong>{item.format}{item.format_version ? ` · ${item.format_version}` : ""}</strong><span>{item.id} · subject binding: {item.subject_binding}</span></div>
-                    <span className={`state-tag state-${item.status}`}>{item.status}</span>
-                  </article>
-                )) : <p className="empty-state">No evidence documents were supplied. Missing evidence is not treated as verified.</p>}
+              <div className="digest-card">
+                <span className="result-label">LOCALLY COMPUTED SHA-256 · {report.assessment.subject.digests[0]?.algorithm ?? "sha256"}</span>
+                <code>{report.assessment.subject.digests[0]?.value ?? "Unavailable"}</code>
+                <span className="field-hint">Subject: {report.assessment.subject.name}</span>
               </div>
-              <p className="execution-note"><strong>Execution:</strong> SHA-256 and structural parsing run locally. Signatures, certificates and issuer authenticity are not verified.</p>
+              <div className="results-section">
+                <h4>Document validation</h4>
+                {report.assessment.evidence.length ? <div className="evidence-list">
+                  {report.assessment.evidence.map((item) => {
+                    const validation = report.assessment.checks.find((check) => check.id === `evidence-${item.id}`);
+                    return <article className="evidence-result" key={item.id}>
+                      <div className="evidence-row">
+                        <span className="evidence-symbol" aria-hidden="true">{item.kind === "provenance" ? "↗" : "▤"}</span>
+                        <div className="evidence-main"><strong>{item.id} · {item.kind}</strong><span>{item.format}{item.format_version ? ` · ${item.format_version}` : ""}</span></div>
+                        <span className={`state-tag state-${item.status}`}>{item.status}</span>
+                      </div>
+                      <div className="binding-line"><span>Subject → artifact</span><strong className={`state-${item.subject_binding}`}>{item.subject_binding}</strong></div>
+                      {validation && <p className="result-explanation"><code>{validation.reason_code}</code> · {validation.message}</p>}
+                    </article>;
+                  })}
+                </div> : <p className="empty-state">No evidence documents were supplied. No document validation or subject relationship can be established.</p>}
+              </div>
+              <div className="results-section">
+                <h4>Evidence relationships</h4>
+                <div className="relationship-map" role="list" aria-label="Evidence subject relationships">
+                  <div className="relationship-node artifact-node" role="listitem"><strong>Artifact</strong><span>{report.assessment.subject.name}</span><code>SHA-256 · {report.assessment.subject.digests[0]?.value.slice(0, 16) ?? "unavailable"}…</code></div>
+                  {report.assessment.evidence.map((item) => <div className="relationship-edge" role="listitem" key={item.id}>
+                    <span aria-hidden="true">↳</span><strong>{item.id}</strong><span>subject binding: {item.subject_binding}</span>
+                  </div>)}
+                </div>
+                {report.assessment.evidence.length > 1 && <p className="result-explanation">{report.assessment.evidence.every((item) => item.subject_binding === "passed") ? "All supplied evidence documents independently reference the computed artifact digest. They are connected through the same artifact subject." : "At least one evidence-to-artifact binding is not confirmed. Shared subject identity must not be assumed."}</p>}
+              </div>
+              <div className="results-section">
+                <h4>Engine checks</h4>
+                <div className="check-list">{report.assessment.checks.map((check) => <article className="check-row" key={check.id}>
+                  <div><strong>{check.kind}</strong><code>{check.reason_code}</code><p>{check.message}</p></div>
+                  <span className={`state-tag state-${check.status}`}>{check.status}</span>
+                </article>)}</div>
+              </div>
+              <div className="execution-boundaries">
+                <h4>What this result means</h4>
+                <div className="boundary-item actual"><strong>Performed locally</strong><p>Web Crypto SHA-256 over the selected artifact bytes, supported-subset JSON parsing, digest matching and deterministic policy evaluation.</p></div>
+                <div className="boundary-item simulated"><strong>Illustrative only</strong><p>Signature bundle presence, signer identity and bundle state shown in the signature demonstration are UI simulation. They are not evidence and do not affect this assessment.</p></div>
+                <div className="boundary-item native"><strong>Requires native verification backend</strong><p>Signature and certificate-chain verification, Sigstore identity authentication, transparency-log proof verification and trusted issuer validation are not performed in this browser demo.</p></div>
+                <p className="execution-note"><strong>Cryptographic verification:</strong> {report.cryptographic_verification}. This report does not claim that signatures or artifact safety have been verified.</p>
+              </div>
+              <div className="results-section">
+                <h4>Assessment limitations</h4>
+                <ul className="limitations-list">{report.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul>
+              </div>
             </>
-          ) : <div className="empty-workspace"><span className="empty-icon" aria-hidden="true">⌁</span><strong>Analysis is ready when you are</strong><p>Run the assessment to see the artifact digest, evidence formats and subject bindings here.</p></div>}
+          ) : <div className="empty-workspace"><span className="empty-icon" aria-hidden="true">⌁</span><strong>Analysis is ready when you are</strong><p>Run the assessment to see the artifact digest, per-document validation, subject relationships, checks and execution boundaries here.</p></div>}
         </section>
 
         <section className="workbench-panel decision-panel" aria-labelledby="decision-title">
@@ -345,7 +384,7 @@ export function PlaygroundWorkspace() {
           </div>
           <div className="decision-outcome"><span>Policy outcome</span><strong className={report ? `state-${outcome}` : "state-idle"}>{outcome}</strong></div>
           {report ? <div className="rule-list">{report.assessment.policy.rules.map((rule) => (
-            <article className="rule-row" key={rule.id}><div><strong>{rule.id}</strong><p>{rule.explanation}</p></div><span className={`state-tag state-${rule.status}`}>{rule.status}</span></article>
+            <article className="rule-row" key={rule.id}><div><strong>{rule.id}</strong><p>{rule.explanation}</p>{rule.evidence_refs.length > 0 && <span className="rule-evidence">Evidence: {rule.evidence_refs.join(", ")}</span>}</div><span className={`state-tag state-${rule.status}`}>{rule.status}</span></article>
           ))}</div> : <p className="empty-state compact-empty">Policy results will appear here after a local run.</p>}
           <div className="playground-actions">
             <button type="button" onClick={() => void runAssessment()} disabled={busy}>{busy ? "Assessing locally…" : "Re-run assessment"}</button>
