@@ -62,7 +62,9 @@ describe("scenario configuration v1", () => {
 
   it("round-trips supported text configuration without semantic loss", () => {
     const source = configuration();
-    const imported = parseScenarioConfiguration(serializeScenarioConfiguration(source));
+    const imported = parseScenarioConfiguration(
+      serializeScenarioConfiguration(source),
+    );
     expect(imported.artifactText).toBe("artifact");
     expect(imported.artifactName).toBe("release.bin");
     expect(imported.sbomText).toBe('{"bomFormat":"CycloneDX"}');
@@ -355,7 +357,6 @@ describe("scenario configuration v1", () => {
     },
   );
 
-
   it(
     "accepts exact rule, parameter and artifact-name limits and rejects the next value",
     () => {
@@ -397,5 +398,4 @@ describe("scenario configuration v1", () => {
       ).toThrow("values at most 512 characters");
     },
   );
-
 });
