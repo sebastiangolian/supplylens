@@ -39,7 +39,7 @@ let count = 0;
 let failures = 0;
 for (const file of markdownFiles) {
   const content = readFileSync(file, "utf8");
-  const blocks = [...content.matchAll(/^\`\`\`mermaid\\s*\\n([\\s\\S]*?)^\`\`\`\\s*$/gm)];
+  const blocks = [...content.matchAll(/^```mermaid\s*\n([\s\S]*?)^```\s*$/gm)];
   for (let index = 0; index < blocks.length; index += 1) {
     const source = blocks[index][1].trim();
     try {
@@ -50,7 +50,7 @@ for (const file of markdownFiles) {
       const message = error instanceof Error ? error.message : String(error);
       console.error(
         `Invalid Mermaid diagram: file=${file}, block=${index + 1}, ` +
-        `firstLine=${JSON.stringify(source.split("\\n")[0])}, ` +
+        `firstLine=${JSON.stringify(source.split("\n")[0])}, ` +
         `sourceLength=${source.length}, error=${message}`,
       );
     }
