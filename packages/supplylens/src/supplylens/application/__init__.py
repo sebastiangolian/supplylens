@@ -1,5 +1,17 @@
-"""Application orchestration layer.
+"""Application use cases and deterministic processing entry points."""
 
-Use cases and ports will be introduced with the first assessment workflow.
-Domain types remain independent of transport and I/O concerns.
-"""
+from supplylens.application.pipeline import (
+    EvidenceCorrelation,
+    ProcessingResult,
+    ProcessingState,
+    process_assessment,
+    transition,
+)
+
+__all__ = [
+    "EvidenceCorrelation",
+    "ProcessingResult",
+    "ProcessingState",
+    "process_assessment",
+    "transition",
+]
