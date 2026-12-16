@@ -1459,3 +1459,44 @@ textarea {
 .trace-step[aria-current="step"] {
   scroll-margin-block: 12px;
 }
+
+
+/* Scenario transfer controls: clear focus, touch targets and narrow layouts */
+.privacy-notice {
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.scenario-actions {
+  align-items: center;
+}
+.scenario-actions .text-button {
+  min-height: 40px;
+  padding: 8px 5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.scenario-actions .text-button:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid #145c43;
+  outline-offset: 3px;
+}
+.transfer-feedback {
+  overflow-wrap: anywhere;
+}
+.transfer-feedback[role="alert"] {
+  margin: 0 0 14px;
+}
+@media (max-width: 420px) {
+  .scenario-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+  }
+  .scenario-actions .text-button {
+    min-width: 0;
+    line-height: 1.4;
+  }
+  .privacy-notice {
+    margin-bottom: 16px;
+  }
+}
