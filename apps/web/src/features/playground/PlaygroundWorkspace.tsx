@@ -33,8 +33,8 @@ function policyText(): string {
 
 function assessmentErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : "Assessment could not be completed.";
-  if (message.includes("WEB_CRYPTO_UNAVAILABLE")) {
-    return "Web Crypto is unavailable in this browser context. Open the playground in a secure context (HTTPS or localhost) to compute SHA-256.";
+  if (message.includes("WEB_CRYPTO_UNAVAILABLE") || message.includes("WEB_CRYPTO_FAILED")) {
+    return "Web Crypto could not compute SHA-256 in this browser context. Check that the page is running in a secure context (HTTPS or localhost) and that browser cryptographic operations are available, then retry.";
   }
   if (message.includes("EVIDENCE_FORMAT_UNSUPPORTED") || message.includes("EVIDENCE_VERSION_UNSUPPORTED") || message.includes("INTOTO_PREDICATE_UNSUPPORTED")) {
     return "The evidence format, version or predicate is not supported by this browser demo. No successful validation is claimed.";
