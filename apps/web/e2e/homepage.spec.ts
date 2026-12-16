@@ -76,31 +76,32 @@ test("renders the product homepage with valid metadata and landmarks", async ({
 
 test(
   "primary navigation reaches every product section and the playground",
-  async ({ page }) => {
-  await page.goto("./");
+    async ({ page }) => {
+    await page.goto("./");
 
-  const destinations = [
-    ["How it works", "how-it-works"],
-    ["Capabilities", "capabilities"],
-    ["Technology", "technology"],
-    ["Security & privacy", "security-privacy"],
-    ["Open playground", "playground"],
-  ] as const;
+    const destinations = [
+      ["How it works", "how-it-works"],
+      ["Capabilities", "capabilities"],
+      ["Technology", "technology"],
+      ["Security & privacy", "security-privacy"],
+      ["Open playground", "playground"],
+    ] as const;
 
-  for (const [label, target] of destinations) {
-    const link = page
-      .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("link", { name: new RegExp(label) });
-    await expect(link).toHaveAttribute("href", `#${target}`);
-    await link.click();
-    await expect(page).toHaveURL(new RegExp(`#${target}$`));
-    await expect(page.locator(`#${target}`)).toBeAttached();
-  }
+    for (const [label, target] of destinations) {
+      const link = page
+        .getByRole("navigation", { name: "Main navigation" })
+        .getByRole("link", { name: new RegExp(label) });
+      await expect(link).toHaveAttribute("href", `#${target}`);
+      await link.click();
+      await expect(page).toHaveURL(new RegExp(`#${target}$`));
+      await expect(page.locator(`#${target}`)).toBeAttached();
+    }
 
-  await page.getByRole("link", { name: /Back to top/ }).click();
-  await expect(page).toHaveURL(/#hero-title$/);
-  await expect(page.locator("#hero-title")).toBeVisible();
-});
+    await page.getByRole("link", { name: /Back to top/ }).click();
+    await expect(page).toHaveURL(/#hero-title$/);
+    await expect(page.locator("#hero-title")).toBeVisible();
+  },
+);
 
 test("every local anchor resolves to a unique element", async ({ page }) => {
   await page.goto("./");
@@ -118,7 +119,9 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
           (link) =>
             (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "",
         )
-        .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
+        .filter(
+          (id) => !id || !document.getElementById(decodeURIComponent(id)),
+        );
       return { duplicates, linksWithoutTargets };
     });
 
@@ -128,35 +131,37 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
 
 test(
   "mobile navigation opens and follows the selected section",
-  async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("./");
+    async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("./");
 
-  const menu = page.locator(".mobile-navigation");
-  await expect(menu).toBeVisible();
-  await menu.locator("summary").click();
-  await expect(menu).toHaveAttribute("open", "");
-  await menu.getByRole("link", { name: "Technology" }).click();
-  await expect(page).toHaveURL(/#technology$/);
-  await expect(page.locator("#technology")).toBeInViewport();
-});
+    const menu = page.locator(".mobile-navigation");
+    await expect(menu).toBeVisible();
+    await menu.locator("summary").click();
+    await expect(menu).toHaveAttribute("open", "");
+    await menu.getByRole("link", { name: "Technology" }).click();
+    await expect(page).toHaveURL(/#technology$/);
+    await expect(page.locator("#technology")).toBeInViewport();
+  },
+);
 
 test(
   "the product journey opens the local playground and runs an example",
-  async ({ page }) => {
-  await page.goto("./");
+    async ({ page }) => {
+    await page.goto("./");
 
-  await page.getByRole("link", { name: /Try the local playground/ }).click();
-  await expect(page).toHaveURL(/#playground$/);
-  await expect(
-    page.getByRole("heading", { name: /Explore evidence, not assumptions/ }),
-  ).toBeVisible();
+    await page.getByRole("link", { name: /Try the local playground/ }).click();
+    await expect(page).toHaveURL(/#playground$/);
+    await expect(
+      page.getByRole("heading", { name: /Explore evidence, not assumptions/ }),
+    ).toBeVisible();
 
-  await page.getByRole("button", { name: "Run local assessment" }).click();
-  await expect(
-    page.getByRole("heading", { name: /Policy outcome:/ }),
-  ).toBeVisible();
-});
+    await page.getByRole("button", { name: "Run local assessment" }).click();
+    await expect(
+      page.getByRole("heading", { name: /Policy outcome:/ }),
+    ).toBeVisible();
+  },
+);
 
 for (const viewport of viewports) {
   test(`has no horizontal overflow and passes axe at ${viewport.name}`, async ({
