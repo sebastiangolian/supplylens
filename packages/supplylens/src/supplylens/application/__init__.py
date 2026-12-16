@@ -7,6 +7,13 @@ from supplylens.application.policy_engine import (
     Requirement,
     evaluate_policy,
 )
+from supplylens.application.pipeline import (
+    EvidenceCorrelation,
+    ProcessingResult,
+    ProcessingState,
+    process_assessment,
+    transition,
+)
 from supplylens.application.reporting import (
     DIGEST_SCHEMA_VERSION,
     REPORT_SCHEMA_VERSION,
@@ -17,13 +24,6 @@ from supplylens.application.reporting import (
     digest_to_contract,
     serialize_assessment_report,
     serialize_digest,
-)
-from supplylens.application.pipeline import (
-    EvidenceCorrelation,
-    ProcessingResult,
-    ProcessingState,
-    process_assessment,
-    transition,
 )
 
 __all__ = [
