@@ -134,7 +134,8 @@ def build_assessment_report(
     ):
         raise DomainError(
             ErrorCode.INVALID_VALUE,
-            "Browser demo reports must declare cryptographic verification as not_performed.",
+            "Browser demo reports must declare cryptographic verification "
+            "as not_performed.",
         )
     if not isinstance(tool_version, str) or not tool_version.strip():
         raise DomainError(
