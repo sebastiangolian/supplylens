@@ -47,7 +47,6 @@ VITE_APP_NAME="SupplyLens Demo" VITE_BASE_PATH="/your-project/" npm run build:we
 
 The Vite config rejects relative paths and protocol-relative paths. The static build has no Python runtime or hosted backend dependency.
 
-
 ## Scenario configuration privacy
 
 The playground exports scenario configurations as a JSON file generated locally in the browser. The file is not uploaded by the application and scenario contents are never encoded into a share URL. The temporary `blob:` URL used by the browser download is an in-memory download handle, not a network destination or share link.
