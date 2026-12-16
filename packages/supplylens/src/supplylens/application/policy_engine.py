@@ -63,10 +63,12 @@ class PolicyEvidence:
                 ErrorCode.INVALID_VALUE,
                 "Policy evidence outcomes must use Status values.",
             )
-        if not isinstance(self.subject_digests, tuple):
+        if not isinstance(self.subject_digests, tuple) or any(
+            not isinstance(item, Digest) for item in self.subject_digests
+        ):
             raise DomainError(
                 ErrorCode.INVALID_VALUE,
-                "Policy evidence digests must be an immutable tuple.",
+                "Policy evidence digests must be an immutable tuple of Digest values.",
             )
         if self.issuer_identity is not None and not self.issuer_identity.strip():
             raise DomainError(
@@ -153,6 +155,7 @@ def _result(
         status,
         f"{reason}: {explanation}",
         tuple(sorted(set(refs))),
+        reason,
     )
 
 
@@ -234,7 +237,10 @@ def _evaluate_schema_valid(
                 rule,
                 status,
                 f"SCHEMA_{status.value.upper()}",
-                f"At least one {kind.value} document has no successful schema validation.",
+                (
+                    f"At least one {kind.value} document has no successful "
+                    "schema validation."
+                ),
                 refs,
             )
     return _result(
@@ -391,7 +397,11 @@ def _evaluate_issuer(rule: PolicyRule, context: PolicyContext) -> RuleResult:
 
 
 def _aggregate(results: tuple[RuleResult, ...]) -> Status:
-    required = tuple(result for result in results if result.status is not Status.NOT_APPLICABLE)
+    required = tuple(
+        result
+        for result in results
+        if result.status is not Status.NOT_APPLICABLE
+    )
     if not required:
         return Status.MISSING
     for status in (
