@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   quality:
-    name: Application quality gates
+    name: Application quality, links and production build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -31,6 +31,11 @@ jobs:
           node-version: "22.13.0"
           cache: npm
           cache-dependency-path: package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Set up uv and restore dependency cache
         uses: astral-sh/setup-uv@v5
@@ -46,6 +51,22 @@ jobs:
 
       - name: Run formatting, lint, type checks, tests and production builds
         run: npm run check
+
+      - name: Build the static app with the GitHub Pages project-site path
+        run: npm run build:web
+        env:
+          VITE_BASE_PATH: /supplylens-preview/
+
+      - name: Validate local Markdown links, fragments and built Pages assets
+        run: python scripts/validate_site.py --base-path /supplylens-preview/
+
+      - name: Check published documentation links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   browser:
     name: Product homepage browser, accessibility and responsive tests
