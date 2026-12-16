@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from supplylens.domain.digest import Digest
-from supplylens.domain.errors import DomainError
+from supplylens.domain.errors import DomainError, ErrorCode
 from supplylens.domain.evidence import EvidenceKind, EvidenceSubject
 from supplylens.domain.status import Status
 from supplylens.domain.validation import ValidationIssue, ValidationResult
@@ -48,11 +48,20 @@ class ComponentDescriptor:
 
     def __post_init__(self) -> None:
         if not self.name.strip():
-            raise DomainError("SBOM component name must not be empty.")
+            raise DomainError(
+                ErrorCode.EMPTY_REQUIRED_VALUE,
+                "SBOM component name must not be empty.",
+            )
         if self.version is not None and not self.version.strip():
-            raise DomainError("SBOM component version must be omitted when blank.")
+            raise DomainError(
+                ErrorCode.EMPTY_REQUIRED_VALUE,
+                "SBOM component version must be omitted when blank.",
+            )
         if self.purl is not None and not self.purl.strip():
-            raise DomainError("SBOM component purl must be omitted when blank.")
+            raise DomainError(
+                ErrorCode.EMPTY_REQUIRED_VALUE,
+                "SBOM component purl must be omitted when blank.",
+            )
 
 
 @dataclass(frozen=True, slots=True)
