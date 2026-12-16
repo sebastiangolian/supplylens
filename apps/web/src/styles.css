@@ -458,3 +458,22 @@ footer span:first-child {
 .raw-report pre { max-height:420px; overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap; font-size:.72rem; }
 @media (max-width:980px) { .workbench-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .decision-panel { grid-column:1/-1; } .decision-panel .playground-field textarea { min-height:210px; } }
 @media (max-width:720px) { .playground-heading { align-items:flex-start; flex-direction:column; } .local-pill { align-self:flex-start; } .workbench-grid { grid-template-columns:minmax(0,1fr); } .decision-panel { grid-column:auto; } .workbench-panel { padding:17px; } .panel-description { min-height:0; } .decision-panel .playground-field textarea { min-height:0; } }
+
+
+/* Input controls, scenario presets and explicitly simulated signature settings */
+.playground-field select { width:100%; min-width:0; min-height:42px; padding:10px 11px; border:1px solid #dce5de; border-radius:7px; background:#fff; color:#172321; font:inherit; font-size:.8rem; }
+.playground-field select:focus-visible,.signature-demo input:focus-visible { outline:3px solid #74b99a; outline-offset:2px; }
+.scenario-actions { display:flex; flex-wrap:wrap; gap:8px; margin:-6px 0 16px; }
+.text-button,.inline-button { padding:0; border:0; background:transparent; color:#28775c; font-size:.73rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.inline-button { margin-left:7px; }
+.signature-demo { margin:16px 0 12px; padding:12px; border:1px solid #e3ebe5; border-radius:9px; background:#f9fbf9; }
+.signature-demo summary { color:#3e5949; cursor:pointer; font-size:.76rem; font-weight:700; }
+.signature-demo[open] summary { margin-bottom:13px; }
+.signature-demo .playground-field { margin-top:12px; }
+.signature-toggle { display:flex; align-items:center; gap:9px; margin:12px 0; color:#52645a; font-size:.75rem; }
+.signature-toggle input { width:16px; height:16px; accent-color:#176b52; }
+.simulation-status { display:grid; gap:5px; margin:12px 0; padding:11px; border:1px dashed #d7e1d9; border-radius:8px; }
+.simulation-status > span:first-child { color:#718078; font-size:.68rem; }
+.simulation-status strong { overflow-wrap:anywhere; color:#435c4b; font-size:.75rem; }
+.playground-error { overflow-wrap:anywhere; }
+@media (max-width:720px) { .scenario-actions { margin-top:0; } }
