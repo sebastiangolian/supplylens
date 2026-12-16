@@ -568,3 +568,48 @@ footer { align-items: center; }
   .verification-boundary { margin-top: 52px; }
   .verification-grid { gap: 10px; }
 }
+
+
+/* Security, privacy and implementation status */
+.security-privacy-section { padding: 100px 0 94px; border-top: 1px solid #e1e8e1; }
+.security-privacy-section > .section-heading { margin-bottom: 30px; }
+.safety-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.safety-card { min-width: 0; padding: 23px; border: 1px solid #dce5dd; border-radius: 10px; background: #fff; }
+.safety-index { color: #39836a; font-size: .62rem; font-weight: 850; letter-spacing: .1em; }
+.safety-card h3 { margin: 22px 0 10px; color: #26382e; font-size: 1.05rem; }
+.safety-card p { margin: 0; color: #68786e; font-size: .81rem; line-height: 1.72; }
+.safety-card .safety-note { margin-top: 12px; padding-top: 11px; border-top: 1px solid #e4eae4; color: #8a6b30; font-size: .75rem; }
+.privacy-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(220px, .9fr); gap: 20px 50px; margin-top: 20px; padding: 32px; border: 1px solid #d5e2d8; border-radius: 12px; background: #edf4ee; }
+.privacy-panel h3 { margin: 0; color: #26382e; font-size: clamp(1.35rem, 2.4vw, 1.85rem); letter-spacing: -.045em; }
+.privacy-panel > div > p:last-child { max-width: 680px; margin: 12px 0 0; color: #63736a; font-size: .84rem; line-height: 1.75; }
+.privacy-panel ul { display: grid; align-content: center; gap: 12px; margin: 0; padding: 0; list-style: none; color: #496052; font-size: .8rem; }
+.privacy-panel li::before { content: "✓"; margin-right: 9px; color: #28775c; font-weight: 850; }
+.privacy-panel .privacy-caveat { grid-column: 1 / -1; margin: 0; padding-top: 15px; border-top: 1px solid #d4e1d7; color: #77857c; font-size: .75rem; line-height: 1.65; }
+.implementation-status { margin-top: 76px; }
+.status-heading { margin-bottom: 22px; }
+.status-heading h3 { margin: 0; color: #23372d; font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -.05em; }
+.status-table-wrap { overflow-x: auto; border: 1px solid #dce5dd; border-radius: 10px; background: #fff; }
+.status-table { width: 100%; border-collapse: collapse; text-align: left; }
+.status-table th, .status-table td { padding: 15px 16px; border-bottom: 1px solid #e7ece7; vertical-align: top; font-size: .78rem; line-height: 1.65; }
+.status-table thead th { background: #f3f6f3; color: #64746a; font-size: .65rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.status-table tbody th { min-width: 145px; color: #2e4337; font-weight: 750; }
+.status-table td { color: #68786e; }
+.status-table tbody tr:last-child th, .status-table tbody tr:last-child td { border-bottom: 0; }
+.status-table td:last-child { min-width: 135px; white-space: nowrap; }
+.status-current, .status-limited, .status-unavailable { display: inline-block; padding: 4px 7px; border-radius: 4px; font-size: .64rem; font-weight: 800; }
+.status-current { background: #e7f2e9; color: #28775c; }
+.status-limited { background: #f7f0df; color: #8a6b30; }
+.status-unavailable { background: #f6e9e6; color: #9c4c3e; }
+.status-footnote { margin: 13px 0 0; color: #829087; font-size: .75rem; line-height: 1.7; }
+@media (max-width: 900px) {
+  .safety-grid { grid-template-columns: 1fr; }
+  .safety-card { min-height: 0; }
+}
+@media (max-width: 720px) {
+  .security-privacy-section { padding: 76px 0 68px; }
+  .privacy-panel { grid-template-columns: 1fr; gap: 22px; padding: 24px 20px; }
+  .privacy-panel .privacy-caveat { grid-column: 1; }
+  .implementation-status { margin-top: 54px; }
+  .status-table { min-width: 660px; }
+  .status-table th, .status-table td { padding: 12px; }
+}
