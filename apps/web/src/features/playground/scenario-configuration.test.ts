@@ -235,7 +235,9 @@ describe("scenario configuration v1", () => {
         value: { polluted: true },
         enumerable: true,
       });
-      expect(() => parseScenarioConfiguration(JSON.stringify(withPrototypeKey))).toThrow(
+      expect(
+        () => parseScenarioConfiguration(JSON.stringify(withPrototypeKey)),
+      ).toThrow(
         "only format, schema_version and configuration",
       );
       expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
