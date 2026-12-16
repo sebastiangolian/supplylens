@@ -34,7 +34,6 @@ Users need to express what evidence is required for an artifact and understand w
 - Policy decisions describe satisfaction of selected evidence requirements, not whether software is universally safe.
 - Reports must include policy identity/version and explain every required rule's outcome.
 
-
 ## Implemented MVP requirement vocabulary
 
 The Python evaluator implements a closed requirement registry in policy schema
