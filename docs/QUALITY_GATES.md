@@ -257,7 +257,7 @@ An MVP release candidate is accepted only when:
 
 *These requirements define future implementation acceptance. They do not assert that the tests, application code or CI jobs already exist.*
 
-## 7. Bootstrap quality commands
+## 13. Bootstrap quality commands
 
 The initial repository bootstrap implements a blocking baseline for both maintained application components. From the repository root, `npm run check` executes:
 
