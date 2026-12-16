@@ -263,5 +263,5 @@ def test_optional_rules_are_explicitly_not_applicable() -> None:
     result = evaluate(
         (PolicyRule("optional", "provenance.present", required=False),)
     )
-    assert result.status is Status.MISSING
+    assert result.status is Status.NOT_APPLICABLE
     assert result.rules[0].status is Status.NOT_APPLICABLE
