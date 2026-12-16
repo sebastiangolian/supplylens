@@ -30,7 +30,10 @@ class EvidenceSubject:
                 "Evidence subject requires a non-empty immutable digest tuple.",
             )
         if any(not isinstance(item, Digest) for item in self.digests):
-            raise DomainError(ErrorCode.INVALID_VALUE, "Evidence subject digests must be Digest values.")
+            raise DomainError(
+                ErrorCode.INVALID_VALUE,
+                "Evidence subject digests must be Digest values.",
+            )
         algorithms = [item.algorithm for item in self.digests]
         if len(algorithms) != len(set(algorithms)):
             raise DomainError(
