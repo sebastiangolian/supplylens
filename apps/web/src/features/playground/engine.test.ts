@@ -174,7 +174,10 @@ describe("browser evidence standards boundaries", () => {
       _type: "https://in-toto.io/Statement/v1",
       subject: [{ name: "release", digest: { sha256: artifactDigest } }],
       predicateType: "https://slsa.dev/provenance/v1",
-      predicate: { buildDefinition: {}, runDetails: {} },
+      predicate: {
+        buildDefinition: { buildType: "https://example.invalid/build" },
+        runDetails: { builder: { id: "https://builder.example" } },
+      },
     });
     const result = parseEvidence("provenance", source, {
       algorithm: "sha256",
