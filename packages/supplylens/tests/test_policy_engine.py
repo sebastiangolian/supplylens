@@ -71,9 +71,7 @@ def test_required_evidence_passes_only_for_present_valid_evidence() -> None:
     result = evaluate((rule,), (evidence(),))
     assert result.status is Status.PASSED
     assert result.rules[0].status is Status.PASSED
-    assert result.rules[0].reason_code if hasattr(result.rules[0], "reason_code") else (
-        result.rules[0].explanation.startswith("EVIDENCE_REQUIRED_SATISFIED:")
-    )
+    assert result.rules[0].reason_code == "EVIDENCE_REQUIRED_SATISFIED"
     assert result.rules[0].evidence_refs == ("sbom-1",)
 
 
@@ -137,13 +135,21 @@ def test_digest_mismatch_fails_closed() -> None:
 
 
 def test_digest_without_comparable_algorithm_remains_unknown() -> None:
+    item = PolicyEvidence(
+        "sbom-1",
+        EvidenceKind.SBOM,
+        Status.PASSED,
+        Status.PASSED,
+        Status.UNKNOWN,
+        Status.UNKNOWN,
+        (Digest("sha512", "c" * 128),),
+    )
     result = evaluate(
         (PolicyRule("digest", "digest.match"),),
-        (evidence(digest="a" * 64),),
+        (item,),
     )
-    # Artifact and evidence use the same supported algorithm in this fixture;
-    # the explicit no-subject case is the missing outcome.
-    assert result.status is Status.PASSED
+    assert result.status is Status.UNKNOWN
+    assert result.rules[0].reason_code == "DIGEST_NOT_COMPARABLE"
 
 
 def test_digest_rule_does_not_ignore_an_evidence_item_without_subject() -> None:
