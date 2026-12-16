@@ -4,7 +4,7 @@ import App from "./App";
 
 describe("App", () => {
   it(
-    "renders the product promise, architecture areas and honest bootstrap state",
+    "renders the product promise, architecture and bootstrap state",
     () => {
       const markup = renderToStaticMarkup(<App />);
       expect(markup).toContain("Trust the evidence.");
