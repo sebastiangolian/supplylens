@@ -39,6 +39,15 @@ class AdapterDiagnostic:
 
 
 @dataclass(frozen=True, slots=True)
+class ComponentDescriptor:
+    """Minimal normalized SBOM component identity."""
+
+    name: str
+    version: str | None = None
+    purl: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class NormalizedEvidence:
     """Format-neutral evidence facts extracted from a supported document."""
 
@@ -47,6 +56,7 @@ class NormalizedEvidence:
     format_version: str
     subject: EvidenceSubject | None
     attributes: tuple[tuple[str, str], ...] = ()
+    components: tuple[ComponentDescriptor, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,6 +197,7 @@ def _finish(
     diagnostics: tuple[AdapterDiagnostic, ...],
     *,
     unsupported: bool = False,
+    components: tuple[ComponentDescriptor, ...] = (),
 ) -> AdapterResult:
     if unsupported:
         status = Status.UNSUPPORTED
@@ -197,7 +208,7 @@ def _finish(
     normalized = None
     if status is Status.PASSED and version is not None:
         normalized = NormalizedEvidence(
-            kind, evidence_format, version, subject, attributes
+            kind, evidence_format, version, subject, attributes, components
         )
     return AdapterResult(
         evidence_format,
@@ -247,6 +258,42 @@ def _failure(
     )
 
 
+def _normalize_components(
+    raw_components: object, path: str
+) -> tuple[tuple[ComponentDescriptor, ...], tuple[AdapterDiagnostic, ...]]:
+    if raw_components is None:
+        return (), ()
+    if not isinstance(raw_components, list):
+        return (), (
+            _diagnostic(
+                "SBOM_COMPONENTS_INVALID",
+                "SBOM components/packages must be an array.",
+                path,
+            ),
+        )
+    components: list[ComponentDescriptor] = []
+    diagnostics: list[AdapterDiagnostic] = []
+    for index, raw_component in enumerate(raw_components):
+        component = _mapping(raw_component)
+        component_path = f"{path}[{index}]"
+        name = _text(component.get("name")) if component is not None else None
+        if component is None or name is None:
+            diagnostics.append(
+                _diagnostic(
+                    "SBOM_COMPONENT_INVALID",
+                    "Every SBOM component must be an object with a name.",
+                    component_path,
+                )
+            )
+            continue
+        version = _text(
+            component.get("version") or component.get("versionInfo")
+        )
+        purl = _text(component.get("purl"))
+        components.append(ComponentDescriptor(name, version, purl))
+    return tuple(components), tuple(diagnostics)
+
+
 def parse_spdx(source: str | Mapping[str, object]) -> AdapterResult:
     """Parse the SPDX 2.3 JSON subset: documentDescribes + package checksums."""
     document, parse_diagnostics = _parse_json(source)
@@ -277,6 +324,13 @@ def parse_spdx(source: str | Mapping[str, object]) -> AdapterResult:
                 "SPDX packages and non-empty documentDescribes are required.",
             ),
             version=version,
+        )
+    components, component_diagnostics = _normalize_components(
+        packages, "packages"
+    )
+    if component_diagnostics:
+        return _failure(
+            EvidenceFormat.SPDX, component_diagnostics[0], version=version
         )
     package_by_id: dict[str, Mapping[str, object]] = {}
     for raw_package in packages:
@@ -339,6 +393,7 @@ def parse_spdx(source: str | Mapping[str, object]) -> AdapterResult:
         subjects[0],
         (),
         (),
+        components=components,
     )
 
 
@@ -404,6 +459,13 @@ def parse_cyclonedx(source: str | Mapping[str, object]) -> AdapterResult:
     )
     if diagnostics or subject is None:
         return _failure(EvidenceFormat.CYCLONEDX, diagnostics[0], version=version)
+    components, component_diagnostics = _normalize_components(
+        document.get("components", []), "components"
+    )
+    if component_diagnostics:
+        return _failure(
+            EvidenceFormat.CYCLONEDX, component_diagnostics[0], version=version
+        )
     return _finish(
         EvidenceFormat.CYCLONEDX,
         version,
@@ -411,6 +473,7 @@ def parse_cyclonedx(source: str | Mapping[str, object]) -> AdapterResult:
         subject,
         (),
         (),
+        components=components,
     )
 
 
