@@ -24,9 +24,17 @@ describe("App", () => {
     expect(markup).toContain("What is in the artifact?");
     expect(markup).toContain("How was it produced?");
     expect(markup).toContain("REAL · IN THIS BROWSER");
-    expect(markup).toContain("ILLUSTRATIVE · UI ONLY");
+    expect(markup).toContain("NOT IN CURRENT PLAYGROUND");
     expect(markup).toContain("NOT AVAILABLE IN THIS DEMO");
     expect(markup).toContain("No signature verification");
     expect(markup).toContain('href="#technology"');
+    expect(markup).toContain("Local by default. Explicit about the limits.");
+    expect(markup).toContain("Evidence is data, never code.");
+    expect(markup).toContain("25 MB");
+    expect(markup).toContain("Your assessment stays in this browser session.");
+    expect(markup).toContain("No localStorage or IndexedDB persistence");
+    expect(markup).toContain("What exists today—and what does not.");
+    expect(markup).toContain("There is no assessment command.");
+    expect(markup).toContain("Not implemented");
   });
 });
