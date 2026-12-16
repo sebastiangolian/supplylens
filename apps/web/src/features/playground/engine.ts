@@ -217,7 +217,9 @@ function extractSubject(
   if (format === "in-toto" || format === "slsa-provenance") {
     const subjects = Array.isArray(document.subject) ? document.subject : [];
     return stable(
-      subjects.flatMap((item) => (isRecord(item) ? digestList(item.digest) : [])),
+      subjects.flatMap((item) =>
+        isRecord(item) ? digestList(item.digest) : [],
+      ),
       (item) => item.value,
     );
   }
@@ -466,7 +468,9 @@ export function evaluatePolicy(
       )
     ) {
       throw new Error(
-        allowed ? "POLICY_RULE_PARAMETERS_INVALID" : "POLICY_REQUIREMENT_UNSUPPORTED",
+        allowed
+          ? "POLICY_RULE_PARAMETERS_INVALID"
+          : "POLICY_REQUIREMENT_UNSUPPORTED",
       );
     }
     const refs = evidence.map((item) => item.id);
@@ -477,11 +481,32 @@ export function evaluatePolicy(
           throw new Error("POLICY_RULE_PARAMETERS_INVALID");
         }
         const matches = evidence.filter((item) => item.kind === kind);
-        if (!matches.length) return ruleResult(rule, "missing", "EVIDENCE_REQUIRED_MISSING", `Required ${kind} evidence was not supplied.`);
+        if (!matches.length) {
+          return ruleResult(
+            rule,
+            "missing",
+            "EVIDENCE_REQUIRED_MISSING",
+            "Required " + kind + " evidence was not supplied.",
+          );
+        }
         const valid = matches.some((item) => item.status === "passed");
         return valid
-          ? ruleResult(rule, "passed", "EVIDENCE_REQUIRED_SATISFIED", `Required ${kind} evidence is structurally valid.`, matches.map((item) => item.id))
-          : ruleResult(rule, matches.some((item) => item.status === "unsupported") ? "unsupported" : "failed", "EVIDENCE_NOT_VALID", `No supplied ${kind} document passed supported validation.`, matches.map((item) => item.id));
+          ? ruleResult(
+              rule,
+              "passed",
+              "EVIDENCE_REQUIRED_SATISFIED",
+              "Required " + kind + " evidence is structurally valid.",
+              matches.map((item) => item.id),
+            )
+          : ruleResult(
+              rule,
+              matches.some((item) => item.status === "unsupported")
+                ? "unsupported"
+                : "failed",
+              "EVIDENCE_NOT_VALID",
+              "No supplied " + kind + " document passed supported validation.",
+              matches.map((item) => item.id),
+            );
       }
       case "schema.valid": {
         const kind = parameters.kind;
@@ -499,8 +524,20 @@ export function evaluatePolicy(
         }
         const invalid = matches.find((item) => item.status !== "passed");
         return invalid
-          ? ruleResult(rule, invalid.status, "SCHEMA_VALIDATION_NOT_PASSED", "At least one matching document did not pass supported validation.", matches.map((item) => item.id))
-          : ruleResult(rule, "passed", "SCHEMA_VALID", "All matching documents passed supported validation.", matches.map((item) => item.id));
+          ? ruleResult(
+              rule,
+              invalid.status,
+              "SCHEMA_VALIDATION_NOT_PASSED",
+              "At least one matching document did not pass supported validation.",
+              matches.map((item) => item.id),
+            )
+          : ruleResult(
+              rule,
+              "passed",
+              "SCHEMA_VALID",
+              "All matching documents passed supported validation.",
+              matches.map((item) => item.id),
+            );
       }
       case "digest.match": {
         if (!evidence.length) {
@@ -511,7 +548,9 @@ export function evaluatePolicy(
             "No evidence was supplied.",
           );
         }
-        const mismatch = evidence.find((item) => item.subjectBinding === "failed");
+        const mismatch = evidence.find(
+          (item) => item.subjectBinding === "failed",
+        );
         if (mismatch) {
           return ruleResult(
             rule,
@@ -521,28 +560,78 @@ export function evaluatePolicy(
             refs,
           );
         }
-        const unknown = evidence.find((item) => item.subjectBinding !== "passed");
+        const unknown = evidence.find(
+          (item) => item.subjectBinding !== "passed",
+        );
         return unknown
-          ? ruleResult(rule, unknown.subjectBinding, "DIGEST_BINDING_INDETERMINATE", "At least one evidence subject could not be matched.", refs)
-          : ruleResult(rule, "passed", "DIGEST_MATCH", "All supplied evidence subject digests match the artifact.", refs);
+          ? ruleResult(
+              rule,
+              unknown.subjectBinding,
+              "DIGEST_BINDING_INDETERMINATE",
+              "At least one evidence subject could not be matched.",
+              refs,
+            )
+          : ruleResult(
+              rule,
+              "passed",
+              "DIGEST_MATCH",
+              "All supplied evidence subject digests match the artifact.",
+              refs,
+            );
       }
       case "provenance.present": {
-        const matches = evidence.filter((item) => item.kind === "provenance");
+        const matches = evidence.filter(
+          (item) => item.kind === "provenance",
+        );
         return matches.some((item) => item.status === "passed")
-          ? ruleResult(rule, "passed", "PROVENANCE_PRESENT", "Supported provenance evidence is present.", matches.map((item) => item.id))
-          : ruleResult(rule, matches.length ? "unsupported" : "missing", "PROVENANCE_NOT_AVAILABLE", "No usable supported provenance evidence is available.", matches.map((item) => item.id));
+          ? ruleResult(
+              rule,
+              "passed",
+              "PROVENANCE_PRESENT",
+              "Supported provenance evidence is present.",
+              matches.map((item) => item.id),
+            )
+          : ruleResult(
+              rule,
+              matches.length ? "unsupported" : "missing",
+              "PROVENANCE_NOT_AVAILABLE",
+              "No usable supported provenance evidence is available.",
+              matches.map((item) => item.id),
+            );
       }
       case "issuer.identity":
-        if (!nonEmpty(parameters.issuer)) throw new Error("POLICY_RULE_PARAMETERS_INVALID");
-        return ruleResult(rule, "unknown", "ISSUER_AUTHENTICITY_NOT_VERIFIED", "Browser demo cannot cryptographically verify issuer identity; a claim in evidence is not proof.");
+        if (!nonEmpty(parameters.issuer)) {
+          throw new Error("POLICY_RULE_PARAMETERS_INVALID");
+        }
+        return ruleResult(
+          rule,
+          "unknown",
+          "ISSUER_AUTHENTICITY_NOT_VERIFIED",
+          "Browser demo cannot cryptographically verify issuer identity; a claim in evidence is not proof.",
+        );
       default:
         throw new Error("POLICY_REQUIREMENT_UNSUPPORTED");
     }
   });
-  const required = results.filter((result, index) => rules[index].required !== false);
+  const required = results.filter(
+    (result, index) => rules[index].required !== false,
+  );
   let status: Outcome = "passed";
-  if (required.some((item) => item.status === "failed" || item.status === "error")) status = "failed";
-  else if (required.some((item) => item.status !== "passed")) status = required.some((item) => item.status === "unsupported") ? "unsupported" : required.some((item) => item.status === "missing") ? "missing" : "unknown";
+  if (
+    required.some(
+      (item) => item.status === "failed" || item.status === "error",
+    )
+  ) {
+    status = "failed";
+  } else if (required.some((item) => item.status !== "passed")) {
+    if (required.some((item) => item.status === "unsupported")) {
+      status = "unsupported";
+    } else if (required.some((item) => item.status === "missing")) {
+      status = "missing";
+    } else {
+      status = "unknown";
+    }
+  }
   return { status, rules: results };
 }
 
