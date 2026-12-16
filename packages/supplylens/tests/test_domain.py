@@ -1,11 +1,17 @@
 """Unit tests for immutable SupplyLens domain primitives."""
+
 from __future__ import annotations
 
 import pytest
 
 from supplylens.domain import (
-    ArtifactSubject, Assessment, Digest, EvidenceDocument, EvidenceKind,
-    Status, VerificationCheck,
+    ArtifactSubject,
+    Assessment,
+    Digest,
+    EvidenceDocument,
+    EvidenceKind,
+    Status,
+    VerificationCheck,
 )
 
 
@@ -47,8 +53,10 @@ def test_artifact_subject_rejects_duplicate_digest_algorithms() -> None:
 
 def test_assessment_rejects_duplicate_evidence_ids() -> None:
     evidence = EvidenceDocument(
-        evidence_id="sbom-1", kind=EvidenceKind.SBOM,
-        format="cyclonedx", source_label="sample.json",
+        evidence_id="sbom-1",
+        kind=EvidenceKind.SBOM,
+        format="cyclonedx",
+        source_label="sample.json",
     )
     with pytest.raises(ValueError, match="Evidence IDs must be unique"):
         Assessment("assessment-1", sample_subject(), evidence=(evidence, evidence))
@@ -56,8 +64,10 @@ def test_assessment_rejects_duplicate_evidence_ids() -> None:
 
 def test_assessment_preserves_non_success_statuses() -> None:
     check = VerificationCheck(
-        check_id="provenance-present", kind="evidence_presence",
-        status=Status.MISSING, reason_code="PROVENANCE_MISSING",
+        check_id="provenance-present",
+        kind="evidence_presence",
+        status=Status.MISSING,
+        reason_code="PROVENANCE_MISSING",
         message="No provenance evidence was supplied.",
     )
     assessment = Assessment("assessment-1", sample_subject(), checks=(check,))
