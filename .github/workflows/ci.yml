@@ -44,5 +44,10 @@ jobs:
       - name: Install locked Python development dependencies
         run: uv sync --locked --all-groups
 
+      - name: Temporary Ruff diagnostic
+        run: |
+          uv run ruff check --fix packages/supplylens
+          git diff -- packages/supplylens
+
       - name: Run formatting, lint, type checks, tests and production builds
         run: npm run check
