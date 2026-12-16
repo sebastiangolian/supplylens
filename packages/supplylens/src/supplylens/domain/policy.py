@@ -54,10 +54,7 @@ class PolicyRule:
                 "Rule parameter keys must be unique.",
             )
         if any(
-            not key.strip()
-            or len(key) > 64
-            or not value.strip()
-            or len(value) > 512
+            not key.strip() or len(key) > 64 or not value.strip() or len(value) > 512
             for key, value in self.parameters
         ):
             raise DomainError(
@@ -135,8 +132,7 @@ class RuleResult:
                 "Rule result ID and explanation must not be empty.",
             )
         if not isinstance(self.evidence_refs, tuple) or any(
-            not isinstance(ref, str) or not ref.strip()
-            for ref in self.evidence_refs
+            not isinstance(ref, str) or not ref.strip() for ref in self.evidence_refs
         ):
             raise DomainError(
                 ErrorCode.INVALID_VALUE,
