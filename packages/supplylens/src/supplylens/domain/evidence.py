@@ -69,12 +69,25 @@ class EvidenceDocument:
                     f"{field_name} must not be empty.",
                 )
         if not isinstance(self.kind, EvidenceKind):
-            raise DomainError(ErrorCode.INVALID_VALUE, "Evidence kind must be a supported EvidenceKind.")
-        statuses = (self.parse_status, self.validation_status, self.subject_binding_status)
+            raise DomainError(
+                ErrorCode.INVALID_VALUE,
+                "Evidence kind must be a supported EvidenceKind.",
+            )
+        statuses = (
+            self.parse_status,
+            self.validation_status,
+            self.subject_binding_status,
+        )
         if any(not isinstance(status, Status) for status in statuses):
-            raise DomainError(ErrorCode.INVALID_VALUE, "Evidence outcomes must use the Status vocabulary.")
+            raise DomainError(
+                ErrorCode.INVALID_VALUE,
+                "Evidence outcomes must use the Status vocabulary.",
+            )
         if self.subject is not None and not isinstance(self.subject, EvidenceSubject):
-            raise DomainError(ErrorCode.INVALID_VALUE, "Evidence subject must be an EvidenceSubject.")
+            raise DomainError(
+                ErrorCode.INVALID_VALUE,
+                "Evidence subject must be an EvidenceSubject.",
+            )
         if self.format_version is not None and not self.format_version.strip():
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
