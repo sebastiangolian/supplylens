@@ -272,4 +272,49 @@ describe("scenario configuration v1", () => {
     expect(report.cryptographic_verification).toBe("not_performed");
   });
 
+
+  it("accepts exact rule, parameter and artifact-name limits and rejects the next value", () => {
+    const rulesAtLimit = {
+      id: "p",
+      version: "1",
+      rules: Array.from({ length: 100 }, (_, index) => ({
+        id: `rule-${index}`,
+        requirement: "digest.match",
+      })),
+    };
+    expect(() =>
+      configuration({
+        artifactName: "a".repeat(255),
+        policySource: JSON.stringify(rulesAtLimit),
+      }),
+    ).not.toThrow();
+    expect(() =>
+      configuration({ artifactName: "a".repeat(256) }),
+    ).toThrow("1–255 characters");
+
+    const parametersAtLimit = {
+      id: "p",
+      version: "1",
+      rules: [
+        {
+          id: "issuer",
+          requirement: "issuer.identity",
+          parameters: Object.fromEntries(
+            Array.from({ length: 8 }, (_, index) => [
+              `key-${index}`,
+              "v".repeat(512),
+            ]),
+          ),
+        },
+      ],
+    };
+    expect(() =>
+      configuration({ policySource: JSON.stringify(parametersAtLimit) }),
+    ).not.toThrow();
+    parametersAtLimit.rules[0].parameters["ninth"] = "value";
+    expect(() =>
+      configuration({ policySource: JSON.stringify(parametersAtLimit) }),
+    ).toThrow("at most 8 scalar parameters");
+  });
+
 });
