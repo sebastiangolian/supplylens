@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const viewports = [
   { width: 320, height: 800, name: "small mobile" },
@@ -10,11 +10,33 @@ const viewports = [
   { width: 1440, height: 900, name: "desktop" },
 ];
 
+async function expectVisibleWithDiagnostics(
+  page: Page,
+  locator: Locator,
+  description: string,
+) {
+  const pageState = await page.evaluate(() => ({
+    url: window.location.href,
+    title: document.title,
+    readyState: document.readyState,
+    bodyText: document.body?.innerText.slice(0, 500) ?? "",
+    scripts: Array.from(document.scripts, (script) => script.src),
+    stylesheets: Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+      (link) => link.href,
+    ),
+  }));
+  await expect(
+    locator,
+    `${description}; browser page state: ${JSON.stringify(pageState)}`,
+  ).toBeVisible();
+}
+
 test(
   "all form controls have accessible names and navigation is keyboard reachable",
   async ({ page }) => {
     await page.goto("./");
-    await expect(page.getByRole("main")).toBeVisible();
+    await expectVisibleWithDiagnostics(page, page.getByRole("main"), "main landmark should render");
     await page.keyboard.press("Tab");
     const skipLink = page.getByRole("link", { name: "Skip to main content" });
     await expect(skipLink).toBeFocused();
@@ -52,9 +74,11 @@ for (const viewport of viewports) {
         height: viewport.height,
       });
       await page.goto("./");
-      await expect(
+      await expectVisibleWithDiagnostics(
+        page,
         page.getByRole("heading", { name: /Inspect an artifact/ }),
-      ).toBeVisible();
+        `playground heading should render at ${viewport.width}px`,
+      );
 
       const dimensions = await page.evaluate(() => ({
         documentWidth: document.documentElement.scrollWidth,
