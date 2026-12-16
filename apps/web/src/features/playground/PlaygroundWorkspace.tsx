@@ -120,6 +120,7 @@ export function PlaygroundWorkspace() {
 
   function invalidateReport() {
     assessmentRunId.current += 1;
+    scenarioLoadId.current += 1;
     setBusy(true);
     setReport(null);
     setTrace([]);
