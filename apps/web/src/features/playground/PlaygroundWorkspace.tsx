@@ -260,6 +260,7 @@ export function PlaygroundWorkspace() {
             <input key={fileInputKey} type="file" onChange={(event) => {
               const file = event.target.files?.[0] ?? null;
               if (file && file.size > MAX_ARTIFACT_BYTES) {
+                setReport(null);
                 setError("Selected file exceeds the 25 MB size limit.");
                 event.target.value = "";
                 return;
