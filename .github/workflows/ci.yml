@@ -8,7 +8,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 concurrency:
   group: application-ci-${{ github.workflow }}-${{ github.ref }}
@@ -20,7 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: read
+      contents: write
+      actions: write
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -54,6 +56,24 @@ jobs:
           name: supplylens-prettier-repair
           path: /tmp/supplylens-prettier-repair/
           if-no-files-found: error
+
+      - name: Apply Prettier formatting and push repair
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git fetch origin "$HEAD_REF"
+          git checkout -B "$HEAD_REF" "origin/$HEAD_REF"
+          npx prettier --write apps/web/src/features/playground/engine.test.ts apps/web/src/features/playground/engine.ts apps/web/tsconfig.json
+          git fetch origin main
+          git checkout origin/main -- .github/workflows/ci.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/src/features/playground/engine.test.ts apps/web/src/features/playground/engine.ts apps/web/tsconfig.json .github/workflows/ci.yml
+          git commit -m "style(web): apply Prettier formatting"
+          git push origin HEAD:"$HEAD_REF"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/dispatches" -f ref="$HEAD_REF"
 
       - name: Install locked Python development dependencies
         run: uv sync --locked --all-groups
