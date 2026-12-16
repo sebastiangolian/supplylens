@@ -9,7 +9,7 @@ function normalizeBasePath(value: string | undefined): string {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const env = loadEnv(mode, ".", "VITE_");
   return {
     base: normalizeBasePath(env.VITE_BASE_PATH),
     esbuild: { jsx: "automatic" },

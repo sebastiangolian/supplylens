@@ -2,6 +2,7 @@
   "name": "supplylens-workspace",
   "private": true,
   "version": "0.1.0",
+  "packageManager": "npm@10.9.0",
   "workspaces": ["apps/web"],
   "engines": {
     "node": ">=22.12.0",
