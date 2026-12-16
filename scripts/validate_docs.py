@@ -68,10 +68,10 @@ REQUIRED_HEADINGS = {
         "## 1. Purpose and non-negotiable trust boundary",
         "## 2. Execution capability matrix",
         "## 3. Browser playground: actual computation",
-        "## 4. Simulated signature scenarios",
+        "## 4. Simulated signature scenarios (design target; current controls are UI-only)",
         "## 5. Interactive playground UX",
-        "## 6. Native backend and CLI: cryptographic verification boundary",
-        "## 10. Acceptance criteria",
+        "## 6. Future native verifier: cryptographic verification boundary (not implemented)",
+        "## 11. Acceptance criteria",
     ],
     "docs/SECURITY_RELIABILITY.md": [
         "## 2. Threat model",
