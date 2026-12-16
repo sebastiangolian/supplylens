@@ -61,7 +61,7 @@ Use a layered test strategy. Tests must exercise public contracts and adversaria
 | Cross-entrypoint | Python API, CLI and optional HTTP API | Same inputs/config produce same canonical report; errors map consistently | Every PR |
 | Browser E2E | Pages playground | Visitor-controlled bytes/evidence/policy; changed bytes alter digest; wrong subject fails binding; JSON export correct | Every PR |
 | Offline/accessibility | Static demo | Assessment and report export after initial asset load with network disabled; keyboard journey; axe scan at six viewports; responsive width; desktop/mobile screenshots uploaded as CI artifacts | Every PR |
-| Build/docs | Package and docs | Install, type/lint, build, Markdown/link/diagram checks and required sections | Every PR |
+| Build/docs | Package, docs and Pages | Install, type/lint, build; Playwright serves a production build under `/supplylens-preview/` and asserts all entry/style assets use that prefix; Pages workflow builds `/test/` and uploads the static artifact | Every PR / deploy on main |
 
 ### Required fixture taxonomy
 
