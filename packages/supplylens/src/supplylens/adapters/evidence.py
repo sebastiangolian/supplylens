@@ -8,6 +8,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+
 from supplylens.domain.digest import Digest
 from supplylens.domain.errors import DomainError, ErrorCode
 from supplylens.domain.evidence import EvidenceKind, EvidenceSubject
