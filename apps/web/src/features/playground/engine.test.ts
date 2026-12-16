@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import parityVectors from "../../../../../contracts/test-vectors/policy-parity-v1.json";
 import {
   assessBrowserInput,
   evaluatePolicy,
   parseEvidence,
   sha256,
   type EvidenceResult,
+  type PolicyRule,
 } from "./engine";
 
 const artifactDigest = "a".repeat(64);
@@ -294,5 +296,26 @@ describe("browser evidence standards boundaries", () => {
     );
     expect(unsupportedPredicate.status).toBe("unsupported");
     expect(unsupportedDigest.status).toBe("unsupported");
+  });
+});
+
+describe("shared Python/TypeScript policy contract vectors", () => {
+  it.each(parityVectors.cases)("$id has the shared outcome", (vector) => {
+    const evidence: EvidenceResult[] = vector.evidence.map((item) => ({
+      id: item.id,
+      kind: item.kind as EvidenceResult["kind"],
+      format: item.kind === "provenance" ? "slsa-provenance" : "cyclonedx",
+      status: item.status as EvidenceResult["status"],
+      subjectBinding: item.subject_binding as EvidenceResult["subjectBinding"],
+      subjectDigests: item.digest
+        ? [{ algorithm: "sha256", value: item.digest }]
+        : [],
+      diagnostics: [],
+    }));
+    const rule = {
+      ...vector.rule,
+      requirement: vector.rule.requirement as PolicyRule["requirement"],
+    };
+    expect(evaluatePolicy([rule], evidence).status).toBe(vector.expected);
   });
 });
