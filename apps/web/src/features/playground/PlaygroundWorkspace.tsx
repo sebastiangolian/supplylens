@@ -11,8 +11,8 @@ const MAX_EVIDENCE_BYTES = 2_000_000;
 const MAX_POLICY_BYTES = 256_000;
 const MAX_EVIDENCE_DOCUMENTS = 100;
 const MAX_POLICY_RULES = 100;
-const DEFAULT_ARTIFACT_NAME = "release-artifact.bin";
-const DEFAULT_ARTIFACT_TEXT = "SupplyLens local demo artifact";
+const DEFAULT_ARTIFACT_NAME = "payments-api-2.4.1.bin";
+const DEFAULT_ARTIFACT_TEXT = "SupplyLens demo release\\npayment-service=payments-api\\nversion=2.4.1\\nbuild=release";
 
 const DEFAULT_POLICY = {
   id: "release-baseline",
@@ -77,27 +77,36 @@ async function scenarioDocuments(scenario: Scenario, artifactText: string) {
   const digest = await sha256(new TextEncoder().encode(artifactText));
   const subjectDigest = scenario === "digest-mismatch" ? "0".repeat(64) : digest.value;
   const sbom = {
-    spdxVersion: "SPDX-2.3",
-    dataLicense: "CC0-1.0",
-    SPDXID: "SPDXRef-DOCUMENT",
-    name: "supplylens-demo-sbom",
-    documentNamespace: "https://example.invalid/supplylens/demo",
-    packages: [
+    bomFormat: "CycloneDX",
+    specVersion: "1.5",
+    serialNumber: "urn:uuid:8b8b0e8a-5e75-4a2d-8f25-2c4a4b8f2401",
+    version: 1,
+    metadata: {
+      component: {
+        type: "application",
+        name: "payments-api",
+        version: "2.4.1",
+        hashes: [{ alg: "SHA-256", content: subjectDigest }],
+      },
+    },
+    components: [
       {
-        name: "release-artifact",
-        SPDXID: "SPDXRef-Package",
-        checksums: [{ algorithm: "SHA256", checksumValue: subjectDigest }],
+        type: "library",
+        name: "payment-core",
+        version: "4.8.2",
+        purl: "pkg:npm/payment-core@4.8.2",
       },
     ],
-    documentDescribes: ["SPDXRef-Package"],
   };
   const provenance = {
     _type: "https://in-toto.io/Statement/v1",
     subject: [{ name: DEFAULT_ARTIFACT_NAME, digest: { sha256: subjectDigest } }],
     predicateType: "https://slsa.dev/provenance/v1",
     predicate: {
-      buildDefinition: { buildType: "https://example.invalid/build-type/v1" },
-      runDetails: { builder: { id: "https://builder.example.invalid" } },
+      buildDefinition: {
+        buildType: "https://example.invalid/build-types/containerized-release/v1",
+      },
+      runDetails: { builder: { id: "https://builder.example.invalid/payments-api" } },
     },
   };
   return {
