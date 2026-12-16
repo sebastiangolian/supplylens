@@ -14,6 +14,8 @@ describe("App", () => {
       "Enter an artifact, evidence JSON and a declarative policy.",
     );
     expect(markup).toContain("Run local assessment");
-    expect(markup).toContain("Signature and issuer authenticity are not verified in this demo.");
+    expect(markup).toContain(
+      "Signature and issuer authenticity are not verified in this demo.",
+    );
   });
 });
