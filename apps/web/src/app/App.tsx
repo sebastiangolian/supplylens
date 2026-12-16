@@ -41,6 +41,7 @@ export default function App() {
           <a href="#how-it-works">How it works</a>
           <a href="#capabilities">Capabilities</a>
           <a href="#technology">Technology</a>
+          <a href="#security-privacy">Security &amp; privacy</a>
           <a className="nav-cta" href="#playground">Open playground <span aria-hidden="true">↗</span></a>
         </div>
       </nav>
@@ -173,7 +174,7 @@ export default function App() {
           <div className="verification-heading"><p className="eyebrow">CAPABILITY & TRUST BOUNDARY</p><h3 id="verification-title">Three different things. Never one misleading green tick.</h3></div>
           <div className="verification-grid">
             <article className="verification-item is-real"><span className="verification-state">REAL · IN THIS BROWSER</span><h4>Computed locally</h4><p>SHA-256 over selected bytes, supported JSON parsing and subset checks, digest comparison, deterministic policy evaluation and report generation.</p></article>
-            <article className="verification-item is-demo"><span className="verification-state">ILLUSTRATIVE · UI ONLY</span><h4>Signature teaching controls</h4><p>Any signature status, signer or bundle examples are explanatory UI, not cryptographic findings. They do not authenticate a signer, affect assessment results or become verified report findings.</p></article>
+            <article className="verification-item is-demo"><span className="verification-state">NOT IN CURRENT PLAYGROUND</span><h4>Signature simulation</h4><p>The current playground does not expose signature-scenario controls. The issuer.identity policy rule returns unknown because a text claim cannot be authenticated; no simulated signature result is generated.</p></article>
             <article className="verification-item is-unavailable"><span className="verification-state">NOT AVAILABLE IN THIS DEMO</span><h4>Cryptographic verification</h4><p>No signature verification, certificate-chain or trust-root validation, Fulcio identity authentication, Rekor inclusion proof verification or native Sigstore verifier is performed here.</p></article>
           </div>
           <p className="verification-footnote">A valid JSON document is not proof of authenticity. A matching digest binds evidence to bytes; it does not prove who created the evidence or whether the software is safe.</p>
@@ -184,6 +185,48 @@ export default function App() {
         <div className="trust-icon" aria-hidden="true">◎</div>
         <div><p className="eyebrow">BUILT FOR HONESTY</p><h2 id="trust-title">Clear about what is—and is not—verified.</h2><p>The browser playground performs real local hashing, supported evidence parsing, digest matching and policy evaluation. It does <strong>not</strong> verify signature cryptography, certificates, issuer authenticity or transparency-log inclusion. Those results are never presented as verified.</p></div>
         <a href="#playground">See the limits in action <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section className="security-privacy-section" id="security-privacy" aria-labelledby="security-privacy-title">
+        <div className="section-heading">
+          <div><p className="eyebrow">SECURITY, PRIVACY & IMPLEMENTATION STATUS</p><h2 id="security-privacy-title">Local by default. Explicit about the limits.</h2></div>
+          <p>SupplyLens handles evidence as untrusted input and reports only the checks its current runtime actually performs.</p>
+        </div>
+
+        <div className="safety-grid">
+          <article className="safety-card"><span className="safety-index">01 / INPUT SAFETY</span><h3>Evidence is data, never code.</h3><p>The browser parses JSON and evaluates a closed, declarative policy vocabulary. It does not execute artifacts, embedded scripts, policy expressions or build instructions. Unsupported formats and predicates stay unsupported; missing and unknown are not success.</p></article>
+          <article className="safety-card"><span className="safety-index">02 / BOUNDED PROCESSING</span><h3>Limits are part of the contract.</h3><p>The current browser engine caps an artifact at 25 MB, each evidence JSON document at 2 MB, evidence at 100 documents and policy rules at 100. Web Crypto must be available; if hashing fails, the assessment reports an error rather than inventing a digest.</p><p className="safety-note">The current engine does not enforce a separate policy-text byte limit. These are implementation limits, not guarantees against every browser or parser resource-exhaustion risk.</p></article>
+          <article className="safety-card"><span className="safety-index">03 / TRUST MODEL</span><h3>A match is not authenticity.</h3><p>Digest equality connects a supported evidence subject to the selected bytes. It does not authenticate the evidence producer, validate a signer, prove a build claim or establish that software is safe. Schema checks, binding, policy and cryptographic verification remain separate.</p></article>
+        </div>
+
+        <div className="privacy-panel">
+          <div><p className="eyebrow">PRIVACY BY DEFAULT</p><h3>Your assessment stays in this browser session.</h3><p>The playground processes selected artifact bytes, evidence JSON and policy input in browser memory. It does not upload them to a SupplyLens backend, and the current app has no assessment-history persistence. No account, API key, analytics or telemetry is required for the local workflow.</p></div>
+          <ul>
+            <li>No artifact or evidence upload</li>
+            <li>No localStorage or IndexedDB persistence</li>
+            <li>No registry, trust-root or remote-evidence fetch</li>
+            <li>JSON report is downloaded only when you choose</li>
+          </ul>
+          <p className="privacy-caveat">Downloaded reports may contain artifact names, digests, package metadata and policy findings. Review and redact them before sharing; once downloaded, their storage and disclosure are under your control.</p>
+        </div>
+
+        <div className="implementation-status" aria-labelledby="implementation-status-title">
+          <div className="status-heading"><p className="eyebrow">IMPLEMENTATION STATUS</p><h3 id="implementation-status-title">What exists today—and what does not.</h3></div>
+          <div className="status-table-wrap">
+            <table className="status-table">
+              <thead><tr><th scope="col">Area</th><th scope="col">Current implementation</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Browser playground</th><td>Local SHA-256, supported-subset parsing (SPDX 2.3, CycloneDX 1.5/1.6, in-toto Statement v1 / SLSA provenance v1), subject-digest matching, constrained policy evaluation and assessment JSON export.</td><td><span className="status-current">Implemented</span></td></tr>
+                <tr><th scope="row">Python package</th><td>Immutable domain model, supported-subset evidence adapters, in-memory digest normalization/correlation, deterministic policy evaluation and versioned report serialization. It accepts digest values; it does not hash artifact files.</td><td><span className="status-current">Implemented core</span></td></tr>
+                <tr><th scope="row">CLI</th><td>Only <code>--version</code> and <code>info</code> are available. There is no assessment command.</td><td><span className="status-limited">Limited</span></td></tr>
+                <tr><th scope="row">Native trust verification</th><td>No signature or bundle verification, certificate-chain/trust-root validation, Fulcio identity authentication or Rekor inclusion verification.</td><td><span className="status-unavailable">Not implemented</span></td></tr>
+                <tr><th scope="row">Service integrations</th><td>No local HTTP API, hosted backend, database, registry integration or remote trust/evidence retrieval.</td><td><span className="status-unavailable">Not implemented</span></td></tr>
+                <tr><th scope="row">Security scanning</th><td>No vulnerability database scanning, malware detection or universal software-safety verdict.</td><td><span className="status-unavailable">Out of scope</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="status-footnote">The playground accepts one evidence JSON object or an array of objects in its current editor. Documentation also describes planned sample and signature-teaching scenarios; those controls are not present in the current playground component. The browser subset is deliberately narrower than full standards conformance.</p>
+        </div>
       </section>
 
       <section className="playground-entry" aria-labelledby="playground-entry-title">
