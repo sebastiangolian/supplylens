@@ -103,4 +103,173 @@ describe("scenario configuration v1", () => {
     badBase64.configuration.artifact.content.data = "%%%";
     expect(() => parseScenarioConfiguration(JSON.stringify(badBase64))).toThrow("Base64");
   });
+
+  it("accepts the exact artifact, evidence and policy byte limits", () => {
+    const artifactText = "a".repeat(MAX_ARTIFACT_BYTES);
+    const evidenceContent = `{"payload":"${"e".repeat(MAX_EVIDENCE_BYTES - 14)}"}`;
+    expect(new TextEncoder().encode(evidenceContent)).toHaveLength(MAX_EVIDENCE_BYTES);
+    const policyAtLimit =
+      policy +
+      " ".repeat(MAX_POLICY_BYTES - new TextEncoder().encode(policy).byteLength);
+
+    const result = configuration({
+      artifactBytes: new TextEncoder().encode(artifactText),
+      artifactText,
+      sbomText: evidenceContent,
+      policySource: policyAtLimit,
+    });
+    const parsed = parseScenarioConfiguration(serializeScenarioConfiguration(result));
+
+    expect(parsed.artifactBytes).toHaveLength(MAX_ARTIFACT_BYTES);
+    expect(new TextEncoder().encode(parsed.sbomText)).toHaveLength(MAX_EVIDENCE_BYTES);
+  });
+
+  it("measures evidence limits in UTF-8 bytes rather than JavaScript characters", () => {
+    const multibyteEvidence = JSON.stringify({
+      payload: "é".repeat(Math.floor(MAX_EVIDENCE_BYTES / 2)),
+    });
+    expect(new TextEncoder().encode(multibyteEvidence).byteLength).toBeGreaterThan(
+      MAX_EVIDENCE_BYTES,
+    );
+    expect(() => configuration({ sbomText: multibyteEvidence })).toThrow("2 MB");
+  });
+
+  it("accepts a scenario file exactly at the import byte limit", () => {
+    const serialized = serializeScenarioConfiguration(configuration());
+    const exactBoundary =
+      serialized +
+      " ".repeat(
+        MAX_SCENARIO_FILE_BYTES -
+          new TextEncoder().encode(serialized).byteLength,
+      );
+    expect(new TextEncoder().encode(exactBoundary)).toHaveLength(
+      MAX_SCENARIO_FILE_BYTES,
+    );
+    expect(parseScenarioConfiguration(exactBoundary).artifactName).toBe(
+      "release.bin",
+    );
+  });
+
+  it("rejects unsafe object shapes, prototype-like keys and non-scalar policy parameters", () => {
+    const valid = JSON.parse(
+      serializeScenarioConfiguration(configuration()),
+    ) as Record<string, unknown>;
+    const withPrototypeKey = JSON.parse(JSON.stringify(valid)) as Record<
+      string,
+      unknown
+    >;
+    Object.defineProperty(withPrototypeKey, "__proto__", {
+      value: { polluted: true },
+      enumerable: true,
+    });
+    expect(() => parseScenarioConfiguration(JSON.stringify(withPrototypeKey))).toThrow(
+      "only format, schema_version and configuration",
+    );
+    expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+
+    const withNestedParameter = JSON.parse(JSON.stringify(valid)) as {
+      configuration: {
+        policy: {
+          rules: Array<{ parameters?: Record<string, unknown> }>;
+        };
+      };
+    };
+    withNestedParameter.configuration.policy.rules[0].parameters = {
+      kind: { nested: "sbom" },
+    };
+    expect(() => parseScenarioConfiguration(JSON.stringify(withNestedParameter))).toThrow(
+      "parameter keys must be at most 64 characters",
+    );
+
+    const withUnexpectedEvidence = JSON.parse(JSON.stringify(valid)) as {
+      configuration: { evidence: Array<Record<string, unknown>> };
+    };
+    withUnexpectedEvidence.configuration.evidence[0].content = [
+      "not",
+      "a",
+      "document",
+    ];
+    expect(() => parseScenarioConfiguration(JSON.stringify(withUnexpectedEvidence))).toThrow(
+      "unique SBOM/provenance JSON documents",
+    );
+  });
+
+  it("enforces the supported evidence count and rejects non-object documents", () => {
+    expect(MAX_EVIDENCE_DOCUMENTS).toBe(2);
+    expect(() => configuration({ sbomText: "[]" })).toThrow(
+      "JSON object at its root",
+    );
+    const duplicate = JSON.parse(
+      serializeScenarioConfiguration(
+        configuration({ provenanceText: '{"p":1}' }),
+      ),
+    );
+    duplicate.configuration.evidence.push({
+      kind: "provenance",
+      content: '{"p":2}',
+    });
+    expect(() => parseScenarioConfiguration(JSON.stringify(duplicate))).toThrow(
+      "at most one SBOM and one provenance",
+    );
+  });
+
+  it("round-trips an imported configuration into the real browser assessment engine", async () => {
+    const artifactText = [
+      "SupplyLens demo release",
+      "payment-service=payments-api",
+      "version=2.4.1",
+      "build=release",
+    ].join("\n");
+    const documents = await createScenarioDocuments("release-ready", artifactText);
+    const sourcePolicy = {
+      id: "release-baseline",
+      version: "1",
+      rules: [
+        {
+          id: "sbom-required",
+          requirement: "evidence.required",
+          parameters: { kind: "sbom" },
+        },
+        { id: "subject-bound", requirement: "digest.match" },
+        { id: "provenance-required", requirement: "provenance.present" },
+        {
+          id: "issuer-configured",
+          requirement: "issuer.identity",
+          parameters: { issuer: "https://issuer.example" },
+        },
+      ],
+    };
+    const source = configuration({
+      artifactName: "payments-api-2.4.1.bin",
+      artifactBytes: new TextEncoder().encode(artifactText),
+      artifactText,
+      sbomText: documents.sbom,
+      provenanceText: documents.provenance,
+      policySource: JSON.stringify(sourcePolicy),
+    });
+    const imported = parseScenarioConfiguration(
+      serializeScenarioConfiguration(source),
+    );
+    const input = {
+      artifactName: imported.artifactName,
+      artifactBytes: imported.artifactBytes,
+      evidence: [
+        { id: "sbom-1", json: imported.sbomText },
+        { id: "provenance-1", json: imported.provenanceText },
+      ],
+      policy: JSON.parse(imported.policySource),
+    };
+
+    const report = await assessBrowserInput(input);
+    expect(report.execution_mode).toBe("browser_demo");
+    expect(report.assessment.evidence).toHaveLength(2);
+    expect(
+      report.assessment.evidence.every(
+        (item) => item.subject_binding === "passed",
+      ),
+    ).toBe(true);
+    expect(report.assessment.policy.status).toBe("unknown");
+    expect(report.cryptographic_verification).toBe("not_performed");
+  });
+
 });
