@@ -74,9 +74,13 @@ def test_browser_demo_report_is_contract_v1_and_never_claims_crypto() -> None:
     assert report["schema_version"] == "1"
     assert report["execution_mode"] == "browser_demo"
     assert report["cryptographic_verification"] == "not_performed"
-    assert "Browser demo mode does not perform native Sigstore" in report["limitations"][0]
+    assert (
+        "Browser demo mode does not perform native Sigstore" in report["limitations"][0]
+    )
     checks = report["assessment"]["checks"]
-    crypto = next(item for item in checks if item["kind"] == "cryptographic_verification")
+    crypto = next(
+        item for item in checks if item["kind"] == "cryptographic_verification"
+    )
     assert crypto["status"] == "not_applicable"
     assert crypto["reason_code"] == "CRYPTOGRAPHIC_VERIFICATION_NOT_PERFORMED"
 
@@ -161,7 +165,6 @@ def test_canonical_json_rejects_non_json_values_and_non_finite_numbers() -> None
         canonical_json({"value": object()})  # type: ignore[dict-item]
     with pytest.raises(DomainError):
         canonical_json({"value": float("nan")})
-
 
 
 def test_generated_report_matches_existing_v1_schema_shape() -> None:
