@@ -16,12 +16,18 @@ const policy = JSON.stringify({
   id: "release-baseline",
   version: "1",
   rules: [
-    { id: "sbom-required", requirement: "evidence.required", parameters: { kind: "sbom" } },
+    {
+      id: "sbom-required",
+      requirement: "evidence.required",
+      parameters: { kind: "sbom" },
+    },
     { id: "subject-bound", requirement: "digest.match" },
   ],
 });
 
-function configuration(overrides: Partial<Parameters<typeof createScenarioConfiguration>[0]> = {}) {
+function configuration(
+  overrides: Partial<Parameters<typeof createScenarioConfiguration>[0]> = {},
+) {
   return createScenarioConfiguration({
     artifactName: "release.bin",
     artifactBytes: new TextEncoder().encode("artifact"),
@@ -35,11 +41,17 @@ function configuration(overrides: Partial<Parameters<typeof createScenarioConfig
 }
 
 describe("scenario configuration v1", () => {
-  it("exports only the explicit configuration allowlist, never UI/report metadata", () => {
+  it(
+    "exports only the explicit configuration allowlist, never UI/report metadata",
+    () => {
     const source = configuration();
     const serialized = serializeScenarioConfiguration(source);
     const parsed = JSON.parse(serialized) as Record<string, unknown>;
-    expect(Object.keys(parsed).sort()).toEqual(["configuration", "format", "schema_version"]);
+    expect(Object.keys(parsed).sort()).toEqual([
+      "configuration",
+      "format",
+      "schema_version",
+    ]);
     expect(parsed).not.toHaveProperty("signatureDemo");
     expect(parsed).not.toHaveProperty("report");
     expect(parsed).not.toHaveProperty("trace");
@@ -59,49 +71,103 @@ describe("scenario configuration v1", () => {
 
   it("round-trips binary artifact bytes using canonical Base64", () => {
     const bytes = new Uint8Array([0, 1, 2, 127, 128, 255]);
-    const source = configuration({ artifactBytes: bytes, artifactEncoding: "base64", artifactText: undefined });
-    expect(parseScenarioConfiguration(serializeScenarioConfiguration(source)).artifactBytes).toEqual(bytes);
+    const source = configuration({
+      artifactBytes: bytes,
+      artifactEncoding: "base64",
+      artifactText: undefined,
+    });
+    expect(
+      parseScenarioConfiguration(serializeScenarioConfiguration(source)).artifactBytes,
+    ).toEqual(bytes);
   });
 
   it("produces deterministic output for identical configuration", () => {
-    expect(serializeScenarioConfiguration(configuration())).toBe(serializeScenarioConfiguration(configuration()));
+    expect(serializeScenarioConfiguration(configuration())).toBe(
+      serializeScenarioConfiguration(configuration()),
+    );
   });
 
   it("rejects malformed JSON, unknown format and unsupported versions", () => {
     expect(() => parseScenarioConfiguration("{")).toThrow("invalid JSON");
     const valid = serializeScenarioConfiguration(configuration());
-    expect(() => parseScenarioConfiguration(valid.replace("supplylens-scenario", "other"))).toThrow("not a SupplyLens");
-    expect(() => parseScenarioConfiguration(valid.replace('"schema_version": "1"', '"schema_version": "2"'))).toThrow("Unsupported scenario schema version");
+    expect(() =>
+      parseScenarioConfiguration(valid.replace("supplylens-scenario", "other")),
+    ).toThrow("not a SupplyLens");
+    expect(() =>
+      parseScenarioConfiguration(
+        valid.replace('"schema_version": "1"', '"schema_version": "2"'),
+      ),
+    ).toThrow("Unsupported scenario schema version");
   });
 
   it("rejects unknown properties and malformed policy/evidence", () => {
     const extra = JSON.parse(serializeScenarioConfiguration(configuration()));
     extra.secret = "must not be accepted";
-    expect(() => parseScenarioConfiguration(JSON.stringify(extra))).toThrow("only format");
-    const badPolicy = JSON.stringify({ id: "p", version: "1", rules: [{ id: "x", requirement: "unknown" }] });
-    expect(() => configuration({ policySource: badPolicy })).toThrow("unsupported requirement");
+    expect(() => parseScenarioConfiguration(JSON.stringify(extra))).toThrow(
+      "only format",
+    );
+    const badPolicy = JSON.stringify({
+      id: "p",
+      version: "1",
+      rules: [{ id: "x", requirement: "unknown" }],
+    });
+    expect(() => configuration({ policySource: badPolicy })).toThrow(
+      "unsupported requirement",
+    );
     expect(() => configuration({ sbomText: "{broken" })).toThrow("invalid JSON");
   });
 
   it("enforces existing artifact, evidence and policy byte limits", () => {
-    expect(() => configuration({ artifactBytes: new Uint8Array(MAX_ARTIFACT_BYTES + 1) })).toThrow("25 MB");
-    expect(() => configuration({ sbomText: "x".repeat(MAX_EVIDENCE_BYTES + 1) })).toThrow("2 MB");
-    expect(() => configuration({ policySource: " ".repeat(MAX_POLICY_BYTES + 1) })).toThrow("256 KB");
+    expect(() =>
+      configuration({ artifactBytes: new Uint8Array(MAX_ARTIFACT_BYTES + 1) }),
+    ).toThrow("25 MB");
+    expect(() =>
+      configuration({ sbomText: "x".repeat(MAX_EVIDENCE_BYTES + 1) }),
+    ).toThrow("2 MB");
+    expect(() =>
+      configuration({ policySource: " ".repeat(MAX_POLICY_BYTES + 1) }),
+    ).toThrow("256 KB");
   });
 
   it("enforces the complete import file size boundary", () => {
-    expect(() => parseScenarioConfiguration(" ".repeat(MAX_SCENARIO_FILE_BYTES + 1))).toThrow("38 MB");
+    expect(() =>
+      parseScenarioConfiguration(" ".repeat(MAX_SCENARIO_FILE_BYTES + 1)),
+    ).toThrow("38 MB");
   });
 
-  it("rejects duplicate evidence kinds, too many rules and non-canonical Base64", () => {
-    const duplicate = JSON.parse(serializeScenarioConfiguration(configuration({ provenanceText: '{"p":1}' })));
+  it(
+    "rejects duplicate evidence kinds, too many rules and non-canonical Base64",
+    () => {
+    const duplicate = JSON.parse(
+      serializeScenarioConfiguration(configuration({ provenanceText: '{"p":1}' })),
+    );
     duplicate.configuration.evidence.push({ kind: "sbom", content: '{"c":3}' });
-    expect(() => parseScenarioConfiguration(JSON.stringify(duplicate))).toThrow("at most one SBOM");
-    const tooManyRules = { id: "p", version: "1", rules: Array.from({ length: 101 }, (_, i) => ({ id: String(i), requirement: "digest.match" })) };
-    expect(() => configuration({ policySource: JSON.stringify(tooManyRules) })).toThrow("1–100 rules");
-    const badBase64 = JSON.parse(serializeScenarioConfiguration(configuration({ artifactBytes: new Uint8Array([1]), artifactEncoding: "base64" })));
+    expect(() => parseScenarioConfiguration(JSON.stringify(duplicate))).toThrow(
+      "at most one SBOM",
+    );
+    const tooManyRules = {
+      id: "p",
+      version: "1",
+      rules: Array.from({ length: 101 }, (_, i) => ({
+        id: String(i),
+        requirement: "digest.match",
+      })),
+    };
+    expect(() =>
+      configuration({ policySource: JSON.stringify(tooManyRules) }),
+    ).toThrow("1–100 rules");
+    const badBase64 = JSON.parse(
+      serializeScenarioConfiguration(
+        configuration({
+          artifactBytes: new Uint8Array([1]),
+          artifactEncoding: "base64",
+        }),
+      ),
+    );
     badBase64.configuration.artifact.content.data = "%%%";
-    expect(() => parseScenarioConfiguration(JSON.stringify(badBase64))).toThrow("Base64");
+    expect(() => parseScenarioConfiguration(JSON.stringify(badBase64))).toThrow(
+      "Base64",
+    );
   });
 
   it("accepts the exact artifact, evidence and policy byte limits", () => {
@@ -124,7 +190,9 @@ describe("scenario configuration v1", () => {
     expect(new TextEncoder().encode(parsed.sbomText)).toHaveLength(MAX_EVIDENCE_BYTES);
   });
 
-  it("measures evidence limits in UTF-8 bytes rather than JavaScript characters", () => {
+  it(
+    "measures evidence limits in UTF-8 bytes rather than JavaScript characters",
+    () => {
     const multibyteEvidence = JSON.stringify({
       payload: "é".repeat(Math.floor(MAX_EVIDENCE_BYTES / 2)),
     });
@@ -150,7 +218,9 @@ describe("scenario configuration v1", () => {
     );
   });
 
-  it("rejects unsafe object shapes, prototype-like keys and non-scalar policy parameters", () => {
+  it(
+    "rejects unsafe object shapes, prototype-like keys and non-scalar policy parameters",
+    () => {
     const valid = JSON.parse(
       serializeScenarioConfiguration(configuration()),
     ) as Record<string, unknown>;
@@ -177,7 +247,9 @@ describe("scenario configuration v1", () => {
     withNestedParameter.configuration.policy.rules[0].parameters = {
       kind: { nested: "sbom" },
     };
-    expect(() => parseScenarioConfiguration(JSON.stringify(withNestedParameter))).toThrow(
+    expect(
+      () => parseScenarioConfiguration(JSON.stringify(withNestedParameter)),
+    ).toThrow(
       "parameter keys must be at most 64 characters",
     );
 
@@ -189,7 +261,9 @@ describe("scenario configuration v1", () => {
       "a",
       "document",
     ];
-    expect(() => parseScenarioConfiguration(JSON.stringify(withUnexpectedEvidence))).toThrow(
+    expect(
+      () => parseScenarioConfiguration(JSON.stringify(withUnexpectedEvidence)),
+    ).toThrow(
       "unique SBOM/provenance JSON documents",
     );
   });
@@ -213,7 +287,9 @@ describe("scenario configuration v1", () => {
     );
   });
 
-  it("round-trips an imported configuration into the real browser assessment engine", async () => {
+  it(
+    "round-trips an imported configuration into the real browser assessment engine",
+    async () => {
     const artifactText = [
       "SupplyLens demo release",
       "payment-service=payments-api",
@@ -273,7 +349,9 @@ describe("scenario configuration v1", () => {
   });
 
 
-  it("accepts exact rule, parameter and artifact-name limits and rejects the next value", () => {
+  it(
+    "accepts exact rule, parameter and artifact-name limits and rejects the next value",
+    () => {
     const rulesAtLimit = {
       id: "p",
       version: "1",
