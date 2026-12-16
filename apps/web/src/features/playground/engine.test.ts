@@ -138,6 +138,33 @@ describe("browser assessment engine", () => {
     );
   });
 
+  it("rejects unsupported policy versions and undeclared rule parameters", async () => {
+    await expect(
+      assessBrowserInput({
+        artifactName: "artifact.bin",
+        artifactBytes: new TextEncoder().encode("abc"),
+        evidence: [],
+        policy: {
+          id: "baseline",
+          version: "2",
+          rules: [{ id: "digest", requirement: "digest.match" }],
+        },
+      }),
+    ).rejects.toThrow("POLICY_VERSION_UNSUPPORTED");
+    expect(() =>
+      evaluatePolicy(
+        [
+          {
+            id: "digest",
+            requirement: "digest.match",
+            parameters: { javascript: "return true" },
+          },
+        ],
+        [],
+      ),
+    ).toThrow("POLICY_RULE_PARAMETERS_INVALID");
+  });
+
   it("rejects unknown policy requirements", () => {
     expect(() =>
       evaluatePolicy(
