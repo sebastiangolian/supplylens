@@ -14,7 +14,6 @@ from supplylens.domain.evidence import EvidenceKind
 from supplylens.domain.policy import Policy, PolicyEvaluation, PolicyRule, RuleResult
 from supplylens.domain.status import Status
 
-
 POLICY_SCHEMA_VERSION = "1"
 
 
