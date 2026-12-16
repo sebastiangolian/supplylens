@@ -116,6 +116,9 @@ function validatePolicy(value: unknown): asserts value is {
     }
     ids.add(candidate.id);
 
+    if (candidate.parameters !== undefined && !isRecord(candidate.parameters)) {
+      fail("Policy parameters must be an object of scalar strings.");
+    }
     const parameters = candidate.parameters ?? {};
     if (!isRecord(parameters) || Object.keys(parameters).length > 8) {
       fail("Each policy rule may contain at most 8 scalar parameters.");
