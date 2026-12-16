@@ -319,3 +319,99 @@ describe("shared Python/TypeScript policy contract vectors", () => {
     expect(evaluatePolicy([rule], evidence).status).toBe(vector.expected);
   });
 });
+
+
+describe("browser engine fail-closed and failure boundaries", () => {
+  it("does not promote unsupported or invalid evidence to a required-evidence pass", () => {
+    const unsupported: EvidenceResult = {
+      id: "unsupported",
+      kind: "sbom",
+      format: "cyclonedx",
+      status: "unsupported",
+      subjectBinding: "unknown",
+      subjectDigests: [],
+      diagnostics: ["EVIDENCE_VERSION_UNSUPPORTED"],
+    };
+    const invalid: EvidenceResult = {
+      ...unsupported,
+      id: "invalid",
+      status: "failed",
+      diagnostics: ["EVIDENCE_STRUCTURE_INVALID"],
+    };
+    const rule: PolicyRule = {
+      id: "required",
+      requirement: "evidence.required",
+      parameters: { kind: "sbom" },
+    };
+    expect(evaluatePolicy([rule], [unsupported]).status).toBe("unsupported");
+    expect(evaluatePolicy([rule], [invalid]).status).toBe("failed");
+  });
+
+  it("does not pass schema validity when any supplied matching document is invalid", () => {
+    const good = parseEvidence("good", cyclonedx(artifactDigest), {
+      algorithm: "sha256",
+      value: artifactDigest,
+    });
+    const bad: EvidenceResult = {
+      ...good,
+      id: "bad",
+      status: "failed",
+      diagnostics: ["EVIDENCE_STRUCTURE_INVALID"],
+    };
+    expect(
+      evaluatePolicy(
+        [{ id: "schema", requirement: "schema.valid", parameters: { kind: "sbom" } }],
+        [good, bad],
+      ).status,
+    ).toBe("failed");
+  });
+
+  it("rejects empty rule lists and duplicate evidence IDs at assessment boundary", async () => {
+    const base = {
+      artifactName: "artifact.bin",
+      artifactBytes: new Uint8Array([1, 2, 3]),
+      evidence: [],
+      policy: { id: "baseline", version: "1", rules: [] },
+    };
+    await expect(assessBrowserInput(base)).rejects.toThrow("POLICY_RULE_COUNT_INVALID");
+    await expect(
+      assessBrowserInput({
+        ...base,
+        policy: {
+          id: "baseline",
+          version: "1",
+          rules: [{ id: "digest", requirement: "digest.match" }],
+        },
+        evidence: [
+          { id: "duplicate", json: "{}" },
+          { id: "duplicate", json: "{}" },
+        ],
+      }),
+    ).rejects.toThrow("EVIDENCE_ID_DUPLICATE");
+  });
+
+  it("changes the computed artifact digest when the supplied bytes change", async () => {
+    const common = {
+      artifactName: "artifact.bin",
+      evidence: [],
+      policy: {
+        id: "baseline",
+        version: "1",
+        rules: [{ id: "digest", requirement: "digest.match" as const }],
+      },
+    };
+    const first = await assessBrowserInput({
+      ...common,
+      artifactBytes: new TextEncoder().encode("first"),
+    });
+    const second = await assessBrowserInput({
+      ...common,
+      artifactBytes: new TextEncoder().encode("second"),
+    });
+    expect(first.assessment.subject.digests[0].value).not.toBe(
+      second.assessment.subject.digests[0].value,
+    );
+    expect(first.assessment.policy.status).toBe("missing");
+    expect(second.assessment.policy.status).toBe("missing");
+  });
+});
