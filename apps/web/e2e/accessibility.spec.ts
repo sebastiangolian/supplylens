@@ -11,7 +11,7 @@ const viewports = [
 ];
 
 test("all form controls have accessible names and navigation is keyboard reachable", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByRole("main")).toBeVisible();
   await page.keyboard.press("Tab");
   const skipLink = page.getByRole("link", { name: "Skip to main content" });
@@ -31,7 +31,7 @@ test("all form controls have accessible names and navigation is keyboard reachab
 for (const viewport of viewports) {
   test("has no horizontal overflow and passes axe at " + viewport.name, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.goto("/");
+    await page.goto("./");
     await expect(page.getByRole("heading", { name: /Inspect an artifact/ })).toBeVisible();
 
     const dimensions = await page.evaluate(() => ({
