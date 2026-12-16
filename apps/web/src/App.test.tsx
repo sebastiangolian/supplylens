@@ -10,9 +10,7 @@ describe("App", () => {
     expect(markup).toContain("Artifact identity");
     expect(markup).toContain("Evidence relationships");
     expect(markup).toContain("Explainable policy");
-    expect(markup).toContain(
-      "The assessment engine is not enabled in this bootstrap.",
-    );
+    expect(markup).toContain("The assessment engine is not enabled in this bootstrap.");
     expect(markup).toContain(
       "The browser playground will use the shared report contract",
     );
