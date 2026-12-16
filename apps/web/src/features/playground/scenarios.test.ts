@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { assessBrowserInput, assessBrowserInputWithTrace } from "./engine";
+import {
+  assessBrowserInput,
+  assessBrowserInputWithTrace,
+  type PolicyRule,
+} from "./engine";
 import { createScenarioDocuments, type Scenario } from "./scenarios";
 
 const ARTIFACT =
   "SupplyLens demo release\npayment-service=payments-api\nversion=2.4.1\nbuild=release";
 
-const policy = {
+const policy: { id: string; version: string; rules: PolicyRule[] } = {
   id: "release-baseline",
   version: "1",
   rules: [
