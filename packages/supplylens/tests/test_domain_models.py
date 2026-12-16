@@ -54,7 +54,11 @@ def test_evidence_document_keeps_parse_validation_and_binding_separate() -> None
 
 
 def test_policy_is_data_only_and_rejects_duplicate_rules() -> None:
-    rule = PolicyRule("require-sbom", "evidence.kind_present", parameters=(("kind", "sbom"),))
+    rule = PolicyRule(
+        "require-sbom",
+        "evidence.kind_present",
+        parameters=(("kind", "sbom"),),
+    )
     with pytest.raises(DomainError) as error:
         Policy("baseline", "1", (rule, rule))
     assert error.value.code is ErrorCode.DUPLICATE_ID
