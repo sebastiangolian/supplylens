@@ -32,6 +32,18 @@ function configuration(overrides: Partial<Parameters<typeof createScenarioConfig
 }
 
 describe("scenario configuration v1", () => {
+  it("exports only the explicit configuration allowlist, never UI/report metadata", () => {
+    const source = configuration();
+    const serialized = serializeScenarioConfiguration(source);
+    const parsed = JSON.parse(serialized) as Record<string, unknown>;
+    expect(Object.keys(parsed).sort()).toEqual(["configuration", "format", "schema_version"]);
+    expect(parsed).not.toHaveProperty("signatureDemo");
+    expect(parsed).not.toHaveProperty("report");
+    expect(parsed).not.toHaveProperty("trace");
+    expect(parsed).not.toHaveProperty("shareUrl");
+    expect(parsed).not.toHaveProperty("localFilePath");
+  });
+
   it("round-trips supported text configuration without semantic loss", () => {
     const source = configuration();
     const imported = parseScenarioConfiguration(serializeScenarioConfiguration(source));
