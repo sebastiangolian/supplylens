@@ -231,6 +231,8 @@ export function parseEvidence(
   source: string,
   artifactDigest: Digest,
 ): EvidenceResult {
+  if (!nonEmpty(id)) throw new Error("EVIDENCE_ID_INVALID");
+  if (typeof source !== "string") throw new Error("EVIDENCE_SOURCE_INVALID");
   const fail = (
     format: string,
     status: Outcome,
@@ -436,8 +438,11 @@ export function evaluatePolicy(
   rules: PolicyRule[],
   evidence: EvidenceResult[],
 ): { status: Outcome; rules: RuleResult[] } {
-  if (rules.length === 0 || rules.length > MAX_RULES) {
+  if (!Array.isArray(rules) || rules.length === 0 || rules.length > MAX_RULES) {
     throw new Error("POLICY_RULE_COUNT_INVALID");
+  }
+  if (!Array.isArray(evidence)) {
+    throw new Error("EVIDENCE_COLLECTION_INVALID");
   }
   const ids = new Set<string>();
   const results = rules.map((rule) => {
