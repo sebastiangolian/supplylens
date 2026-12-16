@@ -17,7 +17,10 @@ class ArtifactSubject:
 
     def __post_init__(self) -> None:
         if not self.artifact_id.strip():
-            raise DomainError(ErrorCode.EMPTY_REQUIRED_VALUE, "Artifact ID must not be empty.")
+            raise DomainError(
+                ErrorCode.EMPTY_REQUIRED_VALUE,
+                "Artifact ID must not be empty.",
+            )
         if not self.digests:
             raise DomainError(
                 ErrorCode.INVALID_VALUE,
@@ -30,6 +33,12 @@ class ArtifactSubject:
                 "An artifact subject cannot repeat a digest algorithm.",
             )
         if self.name is not None and not self.name.strip():
-            raise DomainError(ErrorCode.EMPTY_REQUIRED_VALUE, "Artifact name must be omitted rather than blank.")
+            raise DomainError(
+                ErrorCode.EMPTY_REQUIRED_VALUE,
+                "Artifact name must be omitted rather than blank.",
+            )
         if self.media_type is not None and not self.media_type.strip():
-            raise DomainError(ErrorCode.EMPTY_REQUIRED_VALUE, "Media type must be omitted rather than blank.")
+            raise DomainError(
+                ErrorCode.EMPTY_REQUIRED_VALUE,
+                "Media type must be omitted rather than blank.",
+            )
