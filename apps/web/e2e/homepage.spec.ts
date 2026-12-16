@@ -53,7 +53,9 @@ test("renders the product homepage with valid metadata and landmarks", async ({
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 
-  const headingLevels = await page.locator("main h1, main h2, main h3, main h4").evaluateAll(
+  const headingLevels = await page
+    .locator("main h1, main h2, main h3, main h4")
+    .evaluateAll(
     (headings) => headings.map((heading) => Number(heading.tagName.slice(1))),
   );
   for (let index = 1; index < headingLevels.length; index += 1) {
@@ -104,7 +106,10 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
   await page.goto("./");
 
   const anchorAudit = await page.locator('a[href^="#"]').evaluateAll((links) => {
-    const ids = Array.from(document.querySelectorAll("[id]"), (element) => element.id);
+    const ids = Array.from(
+      document.querySelectorAll("[id]"),
+      (element) => element.id,
+    );
     const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
     const linksWithoutTargets = links
       .map((link) => (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "")
