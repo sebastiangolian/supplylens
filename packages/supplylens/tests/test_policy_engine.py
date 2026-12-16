@@ -140,7 +140,7 @@ def test_digest_without_comparable_algorithm_remains_unknown() -> None:
         EvidenceKind.SBOM,
         Status.PASSED,
         Status.PASSED,
-        Status.UNKNOWN,
+        Status.PASSED,
         Status.UNKNOWN,
         (Digest("sha512", "c" * 128),),
     )
@@ -265,3 +265,70 @@ def test_optional_rules_are_explicitly_not_applicable() -> None:
     )
     assert result.status is Status.NOT_APPLICABLE
     assert result.rules[0].status is Status.NOT_APPLICABLE
+
+
+def test_evidence_presence_passes_when_one_document_is_usable() -> None:
+    result = evaluate(
+        (
+            PolicyRule(
+                "sbom-required",
+                "evidence.required",
+                parameters=(("kind", "sbom"),),
+            ),
+        ),
+        (
+            evidence("sbom-good"),
+            evidence("sbom-unsupported", validation=Status.UNSUPPORTED),
+        ),
+    )
+    assert result.status is Status.PASSED
+    assert result.rules[0].reason_code == "EVIDENCE_REQUIRED_SATISFIED"
+
+
+def test_schema_validity_requires_every_supplied_document_to_pass() -> None:
+    result = evaluate(
+        (
+            PolicyRule(
+                "sbom-schema",
+                "schema.valid",
+                parameters=(("kind", "sbom"),),
+            ),
+        ),
+        (
+            evidence("sbom-good"),
+            evidence("sbom-bad", validation=Status.FAILED),
+        ),
+    )
+    assert result.status is Status.FAILED
+    assert result.rules[0].reason_code == "SCHEMA_FAILED"
+
+
+def test_digest_rule_respects_unknown_subject_binding_status() -> None:
+    result = evaluate(
+        (PolicyRule("digest", "digest.match"),),
+        (evidence(binding=Status.UNKNOWN),),
+    )
+    assert result.status is Status.UNKNOWN
+    assert result.rules[0].reason_code == "DIGEST_BINDING_UNKNOWN"
+
+
+def test_issuer_identity_does_not_override_invalid_provenance() -> None:
+    rule = PolicyRule(
+        "trusted-issuer",
+        "issuer.identity",
+        parameters=(("issuer", "https://issuer.example"),),
+    )
+    result = evaluate(
+        (rule,),
+        (
+            evidence(
+                "prov-1",
+                kind=EvidenceKind.PROVENANCE,
+                parse=Status.FAILED,
+                authenticity=Status.VERIFIED,
+                issuer="https://issuer.example",
+            ),
+        ),
+    )
+    assert result.status is Status.FAILED
+    assert result.rules[0].reason_code == "ISSUER_EVIDENCE_FAILED"
