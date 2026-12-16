@@ -211,3 +211,35 @@ def test_unperformed_checks_cannot_be_reported_as_successful() -> None:
     )
     with pytest.raises(DomainError):
         build_assessment_report(assessment(), unperformed_checks=(passed,))
+
+
+
+def test_not_applicable_evidence_dimensions_are_not_promoted_to_passed() -> None:
+    item = EvidenceDocument(
+        "signature-1",
+        EvidenceKind.SIGNATURE_BUNDLE,
+        "sigstore-bundle",
+        "bundle.json",
+        Status.PASSED,
+        validation_status=Status.NOT_APPLICABLE,
+        subject_binding_status=Status.UNKNOWN,
+    )
+    source = Assessment(
+        "assessment-crypto",
+        ArtifactSubject("artifact-crypto", (Digest("sha256", "aa"),)),
+        evidence=(item,),
+    )
+    report = build_assessment_report(source)
+    assert report["assessment"]["evidence"][0]["status"] == "not_applicable"
+
+
+def test_digest_projection_matches_digest_v1_schema() -> None:
+    root = Path(__file__).resolve().parents[3]
+    schema = json.loads(
+        (root / "contracts/json-schema/digest-v1.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    digest = digest_to_contract(Digest("sha256", "aabb"))
+    assert set(digest) == set(schema["required"])
+    assert set(digest).issubset(set(schema["properties"]))
