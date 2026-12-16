@@ -111,7 +111,13 @@ export async function sha256(bytes: ArrayBuffer | Uint8Array): Promise<Digest> {
     bytes instanceof Uint8Array
       ? (new Uint8Array(bytes).buffer as ArrayBuffer)
       : bytes.slice(0);
-  const hash = await globalThis.crypto.subtle.digest("SHA-256", input);
+  let hash: ArrayBuffer;
+  try {
+    hash = await globalThis.crypto.subtle.digest("SHA-256", input);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "unknown Web Crypto failure";
+    throw new Error(`WEB_CRYPTO_FAILED: SHA-256 computation failed (${detail}).`);
+  }
   return {
     algorithm: "sha256",
     value: Array.from(new Uint8Array(hash), (byte) =>
