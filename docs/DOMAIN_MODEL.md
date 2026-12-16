@@ -289,12 +289,12 @@ in browser memory; no upload or remote call is made.
   predicate type, `buildDefinition.buildType` and `runDetails.builder.id`.
 
 The browser implementation extracts SHA-256 subject digests only. Its SPDX
-subset additionally requires exactly one described package. Its in-toto
-handling is narrower than the Python adapter: only the SLSA provenance v1
-predicate is supported; other in-toto predicate types are reported as
-unsupported rather than retained as unsupported Python adapter metadata.
-Other algorithms and versions are unsupported; malformed supported structures
-are failed. This is a deliberately bounded subset, not complete JSON Schema
+subset additionally requires exactly one described package. For in-toto, both
+the browser engine and Python adapter accept the Statement v1 envelope only
+when it has exactly one subject and an object-valued predicate; non-SLSA
+predicate types are reported as unsupported by both runtimes. Their diagnostic
+codes and result object shapes are runtime-specific. Other digest algorithms
+and versions are unsupported; malformed supported structures are failed. This is a deliberately bounded subset, not complete JSON Schema
 validation or full standards conformance. The evidence parser caps each JSON
 document at 2 MB.
 
