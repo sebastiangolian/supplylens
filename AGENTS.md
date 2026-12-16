@@ -20,7 +20,7 @@ These instructions apply to the entire repository.
 
 ## Local setup and quality gates
 
-- Requirements: Python 3.12+, uv, Node.js 22.12+, npm 10.9+.
+- Requirements: Python 3.12+, uv, Node.js 22.13+, npm 10.9+.
 - Install JavaScript dependencies with `npm ci`.
 - Install the locked Python development environment with `uv sync --locked --all-groups`.
 - Run the full gate with `npm run check`. It includes formatting checks, ESLint/Ruff, TypeScript/mypy, Vitest/pytest and frontend/Python distribution builds.
