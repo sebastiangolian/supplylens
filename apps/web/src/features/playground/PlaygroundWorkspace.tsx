@@ -228,6 +228,7 @@ export function PlaygroundWorkspace() {
       setSelectedTraceSequence(1);
     } catch (caught) {
       setReport(null);
+      setTrace([]);
       setError(assessmentErrorMessage(caught));
     } finally {
       setBusy(false);
@@ -249,6 +250,7 @@ export function PlaygroundWorkspace() {
       } catch (caught) {
         if (!cancelled) {
           setReport(null);
+          setTrace([]);
           setError(assessmentErrorMessage(caught));
         }
       } finally {
@@ -695,7 +697,7 @@ export function PlaygroundWorkspace() {
                   <li key={event.sequence}>
                     <button type="button" className={selectedTraceSequence === event.sequence ? "trace-step selected" : "trace-step"} aria-current={selectedTraceSequence === event.sequence ? "step" : undefined} onClick={() => setSelectedTraceSequence(event.sequence)}>
                       <span className="trace-step-number">{String(event.sequence).padStart(2, "0")}</span>
-                      <span className="trace-step-copy"><strong>{event.label}</strong><small>{event.stage.replaceAll("-", " ")}</small></span>
+                      <span className="trace-step-copy"><strong>{event.label}</strong><small>{event.stage.replace(/-/g, " ")}</small></span>
                       <span className={`state-tag state-${event.status}`}>{event.status}</span>
                     </button>
                   </li>
