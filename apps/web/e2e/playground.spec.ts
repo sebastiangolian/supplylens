@@ -179,7 +179,7 @@ test(
     await expect(
       page.getByRole("heading", { name: /Inspect an artifact/ }),
     ).toBeVisible();
-    await expect(page).toHaveURL(/\\/supplylens-preview\\/$/);
+    await expect(page).toHaveURL(/\/supplylens-preview\/$/);
 
     const assetPaths = await page
       .locator('script[src], link[rel="stylesheet"][href]')
@@ -192,7 +192,7 @@ test(
       );
     expect(assetPaths.length).toBeGreaterThan(0);
     for (const asset of assetPaths) {
-      expect(new URL(asset).pathname).toMatch(/^\\/supplylens-preview\\//);
+      expect(new URL(asset).pathname).toMatch(/^\/supplylens-preview\//);
     }
     expect(appRequests.length).toBeGreaterThan(0);
     expect(
