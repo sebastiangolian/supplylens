@@ -297,7 +297,7 @@ There is no arrow from the browser playground to the native API in the default P
 Every report must identify its execution environment and capability boundary. The browser report currently declares `execution_mode: "browser_demo"` and `cryptographic_verification: "not_performed"`.
 
 - Planned native report: `execution_mode: "native"`, tool version, report schema version, policy version, verifier/library version and trust profile reference (not secret contents). The current CLI does not produce native assessment reports.
-- Browser report: `execution_mode: "browser_demo"`, demo engine version, `cryptographic_verification: "not_performed"`, supported-subset limitations and simulation flags.
+- Browser report: `execution_mode: "browser_demo"`, `cryptographic_verification: "not_performed"` and supported-subset limitations. The current signature-demo controls are UI-only and are not serialized as findings or simulation flags.
 - Reports must not be interchangeable without retaining this discriminator.
 - A downstream consumer must be able to reject browser-demo reports where native verification is required.
 - Never represent a simulated finding as a native `verified` check.
