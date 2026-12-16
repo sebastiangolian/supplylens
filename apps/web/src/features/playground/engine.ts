@@ -251,15 +251,19 @@ export function parseEvidence(
     format = "spdx";
     version = String(parsed.spdxVersion);
     supported = version === "SPDX-2.3";
-    const packages = parsed.packages;
-    const described = parsed.documentDescribes;
+    const packages: unknown[] = Array.isArray(parsed.packages)
+      ? parsed.packages
+      : [];
+    const described: unknown[] = Array.isArray(parsed.documentDescribes)
+      ? parsed.documentDescribes
+      : [];
     supported =
       supported &&
-      Array.isArray(packages) &&
-      Array.isArray(described) &&
+      Array.isArray(parsed.packages) &&
+      Array.isArray(parsed.documentDescribes) &&
       described.length > 0 &&
       packages.every(
-        (item) =>
+        (item: unknown) =>
           isRecord(item) &&
           nonEmpty(item.name) &&
           (item.checksums === undefined ||
@@ -269,7 +273,9 @@ export function parseEvidence(
       const ids = new Set(packages.filter(isRecord).map((item) => item.SPDXID));
       supported =
         described.length === 1 &&
-        described.every((item) => typeof item === "string" && ids.has(item));
+        described.every(
+          (item: unknown) => typeof item === "string" && ids.has(item),
+        );
     }
   } else if (parsed.bomFormat === "CycloneDX") {
     format = "cyclonedx";
@@ -591,7 +597,7 @@ export function evaluatePolicy(
         throw new Error("POLICY_REQUIREMENT_UNSUPPORTED");
     }
   });
-  const required = results.filter((result, index) => rules[index].required !== false);
+  const required = results.filter((_, index) => rules[index].required !== false);
   let status: Outcome = "passed";
   if (required.some((item) => item.status === "failed" || item.status === "error")) {
     status = "failed";
