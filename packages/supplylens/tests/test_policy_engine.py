@@ -353,3 +353,43 @@ def test_issuer_identity_fails_on_explicit_authenticity_failure() -> None:
     )
     assert result.status is Status.FAILED
     assert result.rules[0].reason_code == "ISSUER_AUTHENTICITY_FAILED"
+
+
+
+def test_digest_match_is_unknown_if_any_evidence_has_no_comparable_digest() -> None:
+    incomparable = PolicyEvidence(
+        "sbom-sha512",
+        EvidenceKind.SBOM,
+        Status.PASSED,
+        Status.PASSED,
+        Status.PASSED,
+        Status.UNKNOWN,
+        (Digest("sha512", "c" * 128),),
+    )
+    result = evaluate(
+        (PolicyRule("digest", "digest.match"),),
+        (evidence("sbom-sha256"), incomparable),
+    )
+    assert result.status is Status.UNKNOWN
+    assert result.rules[0].reason_code == "DIGEST_NOT_COMPARABLE"
+
+
+@pytest.mark.parametrize(
+    ("evidence_id", "issuer"),
+    [(None, None), ("prov-1", 42)],
+)
+def test_policy_evidence_rejects_invalid_identity_types(
+    evidence_id: object, issuer: object
+) -> None:
+    with pytest.raises(DomainError) as error:
+        PolicyEvidence(
+            evidence_id,  # type: ignore[arg-type]
+            EvidenceKind.PROVENANCE,
+            Status.PASSED,
+            Status.PASSED,
+            Status.PASSED,
+            Status.UNKNOWN,
+            (),
+            issuer,  # type: ignore[arg-type]
+        )
+    assert error.value.code is ErrorCode.EMPTY_REQUIRED_VALUE
