@@ -269,7 +269,15 @@ export function parseEvidence(
       supported &&
       Array.isArray(packages) &&
       Array.isArray(described) &&
-      described.length > 0;
+      described.length > 0 &&
+      packages.every(
+        (item) =>
+          isRecord(item) &&
+          nonEmpty(item.name) &&
+          (item.checksums === undefined ||
+            (Array.isArray(item.checksums) &&
+              item.checksums.every(isRecord))),
+      );
     if (supported) {
       const ids = new Set(packages.filter(isRecord).map((item) => item.SPDXID));
       supported =
@@ -284,7 +292,22 @@ export function parseEvidence(
     supported =
       ["1.5", "1.6"].includes(version) &&
       isRecord(parsed.metadata) &&
-      isRecord(parsed.metadata.component);
+      isRecord(parsed.metadata.component) &&
+      (() => {
+        const metadata = parsed.metadata as Record<string, unknown>;
+        const component = metadata.component as Record<string, unknown>;
+        const hashes = component.hashes;
+        const components = parsed.components;
+        return (
+          (hashes === undefined ||
+            (Array.isArray(hashes) && hashes.every(isRecord))) &&
+          (components === undefined ||
+            (Array.isArray(components) &&
+              components.every(
+                (item) => isRecord(item) && nonEmpty(item.name),
+              )))
+        );
+      })();
   } else if (
     parsed._type === "https://in-toto.io/Statement/v1" &&
     parsed.predicateType === "https://slsa.dev/provenance/v1"
@@ -295,7 +318,20 @@ export function parseEvidence(
     supported =
       Array.isArray(parsed.subject) &&
       parsed.subject.length === 1 &&
-      isRecord(parsed.predicate);
+      isRecord(parsed.predicate) &&
+      (() => {
+        const predicate = parsed.predicate as Record<string, unknown>;
+        const buildDefinition = isRecord(predicate.buildDefinition)
+          ? predicate.buildDefinition
+          : {};
+        const runDetails = isRecord(predicate.runDetails)
+          ? predicate.runDetails
+          : {};
+        const builder = isRecord(runDetails.builder)
+          ? runDetails.builder
+          : {};
+        return nonEmpty(buildDefinition.buildType) && nonEmpty(builder.id);
+      })();
   } else if (parsed._type === "https://in-toto.io/Statement/v1") {
     format = "in-toto";
     version = "1";
