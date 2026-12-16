@@ -23,9 +23,7 @@ def spdx_document() -> dict[str, object]:
                 "name": "example.whl",
                 "SPDXID": "SPDXRef-Package",
                 "versionInfo": "1.0.0",
-                "checksums": [
-                    {"algorithm": "SHA256", "checksumValue": "a" * 64}
-                ],
+                "checksums": [{"algorithm": "SHA256", "checksumValue": "a" * 64}],
             }
         ],
     }
@@ -110,9 +108,7 @@ def test_cyclonedx_16_subset_normalizes_metadata_component() -> None:
     assert result.normalized.subject is not None
     assert result.normalized.subject.digests[0].algorithm == "sha256"
     assert result.normalized.components[0].name == "dependency"
-    assert result.normalized.components[0].purl == (
-        "pkg:pypi/dependency@2.0.0"
-    )
+    assert result.normalized.components[0].purl == ("pkg:pypi/dependency@2.0.0")
 
 
 def test_cyclonedx_unsupported_version_has_stable_diagnostic() -> None:
@@ -173,7 +169,6 @@ def test_dispatch_does_not_guess_unknown_formats() -> None:
     result = parse_evidence("custom-format", {})
     assert result.validation.status is Status.UNSUPPORTED
     assert result.diagnostics[0].code == "EVIDENCE_FORMAT_UNSUPPORTED"
-
 
 
 def test_non_sha256_subject_algorithm_is_explicitly_unsupported() -> None:
