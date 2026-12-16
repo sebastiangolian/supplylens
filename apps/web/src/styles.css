@@ -938,7 +938,7 @@ footer span:first-child {
   padding: 7px 9px;
   border-radius: 6px;
   background: #f6f8f6;
-  color: #75837a;
+  color: #52635a;
   font-size: 0.68rem;
 }
 .binding-line strong {
@@ -1077,7 +1077,7 @@ footer span:first-child {
 .rule-evidence {
   display: block;
   margin-top: 6px;
-  color: #7b8b80;
+  color: #52635a;
   font-size: 0.65rem;
   overflow-wrap: anywhere;
 }
@@ -1310,7 +1310,7 @@ textarea {
 }
 .trace-step-number {
   flex: 0 0 27px;
-  color: #74847b;
+  color: #52635a;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   font-weight: 750;
@@ -1326,7 +1326,7 @@ textarea {
   font-size: 0.86rem;
 }
 .trace-step-copy small {
-  color: #738178;
+  color: #52635a;
   font-size: 0.72rem;
   text-transform: capitalize;
 }
@@ -1347,7 +1347,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  color: #738178;
+  color: #52635a;
   font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.07em;
