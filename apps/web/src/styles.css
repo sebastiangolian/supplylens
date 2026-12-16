@@ -244,3 +244,146 @@ footer span:first-child {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+.playground {
+  padding: 28px 0 84px;
+}
+
+.workspace-note {
+  max-width: 760px;
+  color: #5b6b64;
+  line-height: 1.7;
+}
+
+.playground-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.playground-field {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  color: #34483e;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.playground-field input,
+.playground-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #d5dfd7;
+  border-radius: 8px;
+  background: #fff;
+  color: #172321;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.playground-field textarea {
+  resize: vertical;
+}
+
+.playground-field input:focus,
+.playground-field textarea:focus {
+  outline: 2px solid #39836a;
+  outline-offset: 2px;
+}
+
+.playground-actions,
+.playground-result-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.playground-actions button,
+.playground-result-heading button {
+  min-height: 44px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 8px;
+  background: #176b52;
+  color: white;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.playground-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.playground-actions span {
+  color: #718078;
+  font-size: 0.8rem;
+}
+
+.playground-error {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff0ed;
+  color: #9c3025;
+}
+
+.playground-results {
+  margin-top: 28px;
+  padding: 22px;
+  border: 1px solid #d5dfd7;
+  border-radius: 12px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.playground-results h3 {
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.playground-results code,
+.playground-results pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.playground-results li {
+  margin: 9px 0;
+  line-height: 1.55;
+}
+
+.playground-results details {
+  margin-top: 20px;
+}
+
+.playground-results summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.playground-results pre {
+  max-height: 480px;
+  overflow: auto;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f3f6f3;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .playground-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .playground-results {
+    padding: 15px;
+  }
+}
