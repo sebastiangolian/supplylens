@@ -19,6 +19,7 @@ const DEFAULT_POLICY = JSON.stringify(
 export function PlaygroundWorkspace() {
   const [artifactName, setArtifactName] = useState("release-artifact.bin");
   const [artifactText, setArtifactText] = useState("SupplyLens local demo artifact");
+  const [artifactFile, setArtifactFile] = useState<File | null>(null);
   const [evidenceText, setEvidenceText] = useState("");
   const [policyText, setPolicyText] = useState(DEFAULT_POLICY);
   const [report, setReport] = useState<BrowserAssessment | null>(null);
@@ -43,12 +44,25 @@ export function PlaygroundWorkspace() {
       ) {
         throw new Error("POLICY_DOCUMENT_INVALID");
       }
-      const evidence = evidenceText.trim()
-        ? [{ id: "evidence-1", json: evidenceText }]
+      const parsedEvidence: unknown = evidenceText.trim()
+        ? JSON.parse(evidenceText)
         : [];
+      const evidenceItems = Array.isArray(parsedEvidence)
+        ? parsedEvidence
+        : parsedEvidence === undefined || parsedEvidence === null
+          ? []
+          : [parsedEvidence];
+      const evidence = evidenceItems.map((item, index) => {
+        if (typeof item !== "object" || item === null || Array.isArray(item)) {
+          throw new Error("EVIDENCE_DOCUMENT_INVALID");
+        }
+        return { id: `evidence-${index + 1}`, json: JSON.stringify(item) };
+      });
       const result = await assessBrowserInput({
         artifactName,
-        artifactBytes: new TextEncoder().encode(artifactText),
+        artifactBytes: artifactFile
+          ? await artifactFile.arrayBuffer()
+          : new TextEncoder().encode(artifactText),
         evidence,
         policy: {
           id: policyValue.id,
@@ -98,7 +112,19 @@ export function PlaygroundWorkspace() {
           />
         </label>
         <label className="playground-field">
-          <span>Artifact content (UTF-8 demo bytes)</span>
+          <span>Optional local artifact file (preferred for binary artifacts)</span>
+          <input
+            type="file"
+            onChange={(event) => {
+              const file = event.target.files?.[0] ?? null;
+              setArtifactFile(file);
+              if (file) setArtifactName(file.name);
+            }}
+            aria-label="Select local artifact file"
+          />
+        </label>
+        <label className="playground-field">
+          <span>Or artifact content (UTF-8 demo bytes)</span>
           <textarea
             value={artifactText}
             onChange={(event) => setArtifactText(event.target.value)}
@@ -114,7 +140,7 @@ export function PlaygroundWorkspace() {
             rows={10}
             spellCheck={false}
             aria-label="Evidence JSON"
-            placeholder='Paste a supported SBOM or provenance JSON document…'
+            placeholder='Paste one supported SBOM/provenance JSON object or an array of documents…'
           />
         </label>
         <label className="playground-field">
