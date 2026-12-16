@@ -4,11 +4,7 @@
   "title": "SupplyLens Scenario Configuration v1",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "format",
-    "schema_version",
-    "configuration"
-  ],
+  "required": ["format", "schema_version", "configuration"],
   "properties": {
     "format": {
       "const": "supplylens-scenario"
@@ -19,11 +15,7 @@
     "configuration": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "artifact",
-        "evidence",
-        "policy"
-      ],
+      "required": ["artifact", "evidence", "policy"],
       "properties": {
         "artifact": {
           "$ref": "#/$defs/artifact"
@@ -45,10 +37,7 @@
     "artifact": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "name",
-        "content"
-      ],
+      "required": ["name", "content"],
       "properties": {
         "name": {
           "type": "string",
@@ -70,10 +59,7 @@
     "utf8Content": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "encoding",
-        "data"
-      ],
+      "required": ["encoding", "data"],
       "properties": {
         "encoding": {
           "const": "utf-8"
@@ -86,10 +72,7 @@
     "base64Content": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "encoding",
-        "data"
-      ],
+      "required": ["encoding", "data"],
       "properties": {
         "encoding": {
           "const": "base64"
@@ -103,16 +86,10 @@
     "evidence": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind",
-        "content"
-      ],
+      "required": ["kind", "content"],
       "properties": {
         "kind": {
-          "enum": [
-            "sbom",
-            "provenance"
-          ]
+          "enum": ["sbom", "provenance"]
         },
         "content": {
           "type": "string"
@@ -122,11 +99,7 @@
     "policy": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "id",
-        "version",
-        "rules"
-      ],
+      "required": ["id", "version", "rules"],
       "properties": {
         "id": {
           "type": "string",
@@ -151,11 +124,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "id",
-            "requirement",
-            "parameters"
-          ],
+          "required": ["id", "requirement", "parameters"],
           "properties": {
             "id": {
               "type": "string",
@@ -171,16 +140,10 @@
             "parameters": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "kind"
-              ],
+              "required": ["kind"],
               "properties": {
                 "kind": {
-                  "enum": [
-                    "sbom",
-                    "provenance",
-                    "signature_bundle"
-                  ]
+                  "enum": ["sbom", "provenance", "signature_bundle"]
                 }
               }
             }
@@ -189,11 +152,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "id",
-            "requirement",
-            "parameters"
-          ],
+          "required": ["id", "requirement", "parameters"],
           "properties": {
             "id": {
               "type": "string",
@@ -209,16 +168,10 @@
             "parameters": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "kind"
-              ],
+              "required": ["kind"],
               "properties": {
                 "kind": {
-                  "enum": [
-                    "sbom",
-                    "provenance",
-                    "signature_bundle"
-                  ]
+                  "enum": ["sbom", "provenance", "signature_bundle"]
                 }
               }
             }
@@ -227,10 +180,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "id",
-            "requirement"
-          ],
+          "required": ["id", "requirement"],
           "properties": {
             "id": {
               "type": "string",
@@ -253,10 +203,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "id",
-            "requirement"
-          ],
+          "required": ["id", "requirement"],
           "properties": {
             "id": {
               "type": "string",
@@ -279,11 +226,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "id",
-            "requirement",
-            "parameters"
-          ],
+          "required": ["id", "requirement", "parameters"],
           "properties": {
             "id": {
               "type": "string",
@@ -299,9 +242,7 @@
             "parameters": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "issuer"
-              ],
+              "required": ["issuer"],
               "properties": {
                 "issuer": {
                   "type": "string",
