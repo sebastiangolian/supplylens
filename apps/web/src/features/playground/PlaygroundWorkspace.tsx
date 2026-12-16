@@ -342,7 +342,10 @@ export function PlaygroundWorkspace() {
       const parsed = parseScenarioConfiguration(source);
       const importedFile =
         parsed.artifactEncoding === "base64"
-          ? new File([parsed.artifactBytes.slice().buffer as ArrayBuffer], parsed.artifactName, {
+          ? new File(
+              [parsed.artifactBytes.slice().buffer as ArrayBuffer],
+              parsed.artifactName,
+              {
               type: "application/octet-stream",
             })
           : null;
@@ -509,7 +512,11 @@ export function PlaygroundWorkspace() {
             </p>
           )}
           {transferMessage && (
-            <p className="field-hint transfer-feedback" role="status" aria-live="polite">
+            <p
+              className="field-hint transfer-feedback"
+              role="status"
+              aria-live="polite"
+            >
               {transferMessage}
             </p>
           )}
