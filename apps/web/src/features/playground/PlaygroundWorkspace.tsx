@@ -122,6 +122,7 @@ export function PlaygroundWorkspace() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [transferMessage, setTransferMessage] = useState("");
+  const [transferError, setTransferError] = useState("");
   const scenarioImportInputRef = useRef<HTMLInputElement>(null);
   const assessmentRunId = useRef(0);
   const scenarioLoadId = useRef(0);
@@ -293,6 +294,8 @@ export function PlaygroundWorkspace() {
   }, [evaluateCurrentInput, scenarioRevision]);
 
   async function exportScenarioConfiguration() {
+    setTransferMessage("");
+    setTransferError("");
     try {
       const artifactBytes = artifactFile
         ? new Uint8Array(await artifactFile.arrayBuffer())
@@ -320,13 +323,15 @@ export function PlaygroundWorkspace() {
       window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
       setTransferMessage("Scenario configuration exported as JSON.");
     } catch (caught) {
-      setTransferMessage(
+      setTransferError(
         caught instanceof Error ? caught.message : "Scenario export failed.",
       );
     }
   }
 
   async function importScenarioConfiguration(file: File) {
+    setTransferMessage("");
+    setTransferError("");
     try {
       if (file.size > MAX_SCENARIO_FILE_BYTES) {
         throw new Error("Scenario file exceeds the 38 MB import limit.");
@@ -355,7 +360,7 @@ export function PlaygroundWorkspace() {
       setScenarioRevision((revision) => revision + 1);
       setTransferMessage("Scenario configuration imported. Reassessing locally…");
     } catch (caught) {
-      setTransferMessage(
+      setTransferError(
         caught instanceof Error ? caught.message : "Scenario import failed.",
       );
     }
@@ -498,8 +503,13 @@ export function PlaygroundWorkspace() {
             />
           </div>
 
+          {transferError && (
+            <p className="playground-error transfer-feedback" role="alert">
+              {transferError}
+            </p>
+          )}
           {transferMessage && (
-            <p className="field-hint" role="status" aria-live="polite">
+            <p className="field-hint transfer-feedback" role="status" aria-live="polite">
               {transferMessage}
             </p>
           )}
