@@ -87,6 +87,27 @@ def _text(value: object) -> str | None:
     return None
 
 
+def _optional_text(
+    raw: Mapping[str, object],
+    key: str,
+    path: str,
+    issues: list[ValidationIssue],
+) -> str | None:
+    value = raw.get(key)
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value.strip() or None
+    issues.append(
+        ValidationIssue(
+            "INPUT_OPTIONAL_STRING_INVALID",
+            f"{key} must be a string when provided.",
+            path,
+        )
+    )
+    return None
+
+
 def _normalize_digest(
     value: object, path: str
 ) -> tuple[Digest | None, ValidationIssue | None]:
@@ -160,7 +181,9 @@ def _normalize_evidence(
     if evidence_id is None or kind is None or evidence_format is None:
         return None, issues
 
-    format_version = _text(raw.get("format_version"))
+    format_version = _optional_text(
+        raw, "format_version", f"{path}.format_version", issues
+    )
     subject: EvidenceSubject | None = None
     raw_subject = raw.get("subject")
     if raw_subject is not None:
@@ -204,7 +227,10 @@ def _normalize_evidence(
                 if digests and len(digests) == len(raw_digests):
                     try:
                         subject = EvidenceSubject(
-                            tuple(digests), _text(subject_map.get("name"))
+                            tuple(digests),
+                            _optional_text(
+                                subject_map, "name", f"{path}.subject.name", issues
+                            ),
                         )
                     except DomainError:
                         issues.append(
@@ -291,8 +317,10 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
             subject = ArtifactSubject(
                 artifact_id=artifact_id,
                 digests=tuple(artifact_digests),
-                name=_text(payload.get("name")),
-                media_type=_text(payload.get("media_type")),
+                name=_optional_text(payload, "name", "name", issues),
+                media_type=_optional_text(
+                    payload, "media_type", "media_type", issues
+                ),
             )
         except DomainError:
             issues.append(
