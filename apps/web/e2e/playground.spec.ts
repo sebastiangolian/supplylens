@@ -3,10 +3,10 @@ import { expect, test } from "@playwright/test";
 test("visitor can assess, mutate inputs, inspect failures and export a local report", async ({ page }, testInfo) => {
   const externalRequests: string[] = [];
   page.on("request", (request) => {
-    if (!request.url().startsWith("http://127.0.0.1:4173/")) externalRequests.push(request.url());
+    if (!request.url().startsWith("http://127.0.0.1:4173/supplylens-preview/")) externalRequests.push(request.url());
   });
 
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByRole("heading", { name: /Inspect an artifact/ })).toBeVisible();
 
   await page.getByRole("button", { name: "Load example" }).click();
@@ -62,7 +62,7 @@ test("visitor can assess, mutate inputs, inspect failures and export a local rep
 });
 
 test("loaded application remains interactive after the browser goes offline", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByRole("heading", { name: /Inspect an artifact/ })).toBeVisible();
 
   await page.context().setOffline(true);
@@ -75,7 +75,7 @@ test("loaded application remains interactive after the browser goes offline", as
 });
 
 test("missing and malformed evidence stay explicit and signature controls stay simulated", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("combobox", { name: "Example scenario" }).selectOption("missing-provenance");
   await expect(page.getByText(/Assessment updated\. Policy outcome:/)).toBeVisible();
   await expect(page.locator(".evidence-result")).toHaveCount(1);
