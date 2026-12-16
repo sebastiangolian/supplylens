@@ -269,11 +269,6 @@ export function parseEvidence(
     version = "1";
     kind = "provenance";
     supported = Array.isArray(parsed.subject) && parsed.subject.length === 1 && nonEmpty(parsed.predicateType) && isRecord(parsed.predicate);
-  } else if (parsed.predicateType === "https://slsa.dev/provenance/v1") {
-    format = "slsa-provenance";
-    version = "v1";
-    kind = "provenance";
-    supported = Array.isArray(parsed.subject) && parsed.subject.length === 1 && isRecord(parsed.predicate);
   } else {
     return fail(format, "unsupported", "EVIDENCE_FORMAT_UNSUPPORTED");
   }
