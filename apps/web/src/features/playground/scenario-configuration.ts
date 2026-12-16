@@ -180,7 +180,10 @@ function validateEvidence(value: unknown): asserts value is Array<{
     if (size > MAX_EVIDENCE_BYTES) {
       fail(`${item.kind.toUpperCase()} document exceeds the 2 MB size limit.`);
     }
-    if (item.content.trim()) {
+    if (!item.content.trim()) {
+      fail(`${item.kind.toUpperCase()} evidence content must not be empty.`);
+    }
+    {
       let parsed: unknown;
       try {
         parsed = JSON.parse(item.content) as unknown;
@@ -250,7 +253,11 @@ export function createScenarioConfiguration(input: {
 export function serializeScenarioConfiguration(
   configuration: ScenarioConfiguration,
 ): string {
-  return `${JSON.stringify(configuration, null, 2)}\n`;
+  const serialized = `${JSON.stringify(configuration, null, 2)}\n`;
+  if (encoder.encode(serialized).byteLength > MAX_SCENARIO_FILE_BYTES) {
+    fail("Exported scenario exceeds the 38 MB file limit.");
+  }
+  return serialized;
 }
 
 export function parseScenarioConfiguration(source: string): ParsedScenarioConfiguration {
@@ -316,7 +323,7 @@ export function parseScenarioConfiguration(source: string): ParsedScenarioConfig
   const sbomText = configuration.evidence.find((item) => item.kind === "sbom")?.content ?? "";
   const provenanceText =
     configuration.evidence.find((item) => item.kind === "provenance")?.content ?? "";
-  const policySource = JSON.stringify(configuration.policy, null, 2);
+  const policySource = JSON.stringify(configuration.policy);
   if (encoder.encode(policySource).byteLength > MAX_POLICY_BYTES) {
     fail("Policy exceeds the 256 KB size limit.");
   }
