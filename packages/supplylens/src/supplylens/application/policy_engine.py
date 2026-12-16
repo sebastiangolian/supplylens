@@ -70,6 +70,12 @@ class PolicyEvidence:
                 ErrorCode.INVALID_VALUE,
                 "Policy evidence digests must be an immutable tuple of Digest values.",
             )
+        algorithms = [item.algorithm for item in self.subject_digests]
+        if len(algorithms) != len(set(algorithms)):
+            raise DomainError(
+                ErrorCode.DUPLICATE_ID,
+                "Policy evidence cannot repeat subject digest algorithms.",
+            )
         if self.issuer_identity is not None and not self.issuer_identity.strip():
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
@@ -85,10 +91,17 @@ class PolicyContext:
     evidence: tuple[PolicyEvidence, ...]
 
     def __post_init__(self) -> None:
-        if not isinstance(self.evidence, tuple):
+        if not isinstance(self.artifact, ArtifactSubject):
             raise DomainError(
                 ErrorCode.INVALID_VALUE,
-                "Policy evidence must be supplied as an immutable tuple.",
+                "Policy context requires an ArtifactSubject.",
+            )
+        if not isinstance(self.evidence, tuple) or any(
+            not isinstance(item, PolicyEvidence) for item in self.evidence
+        ):
+            raise DomainError(
+                ErrorCode.INVALID_VALUE,
+                "Policy evidence must be an immutable tuple of PolicyEvidence values.",
             )
         if len(self.evidence) > 1000:
             raise DomainError(
