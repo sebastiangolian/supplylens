@@ -73,7 +73,6 @@ function assessmentErrorMessage(error: unknown): string {
   return message;
 }
 
-
 function parseJsonObject(
   source: string,
   label: string,
