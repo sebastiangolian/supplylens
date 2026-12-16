@@ -91,3 +91,27 @@ test("missing and malformed evidence stay explicit and signature controls stay s
   await expect(page.locator(".simulation-status")).toContainText("invalid");
   await expect(page.locator(".simulation-status")).toContainText("Simulated · not verified");
 });
+
+test("production build serves every application asset beneath the configured Pages path", async ({ page }) => {
+  const appRequests: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.origin === "http://127.0.0.1:4173") appRequests.push(url.pathname);
+  });
+
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: /Inspect an artifact/ })).toBeVisible();
+  await expect(page).toHaveURL(/\\/supplylens-preview\\/$/);
+
+  const assetPaths = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll((elements) =>
+    elements.map((element) =>
+      element instanceof HTMLScriptElement ? element.src : (element as HTMLLinkElement).href,
+    ),
+  );
+  expect(assetPaths.length).toBeGreaterThan(0);
+  for (const asset of assetPaths) {
+    expect(new URL(asset).pathname).toMatch(/^\\/supplylens-preview\\//);
+  }
+  expect(appRequests.length).toBeGreaterThan(0);
+  expect(appRequests.every((path) => path.startsWith("/supplylens-preview/"))).toBe(true);
+});
