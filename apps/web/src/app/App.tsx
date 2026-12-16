@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { getProductName } from "../app-config";
 import { CapabilityCard } from "../components/CapabilityCard";
-import { AssessmentWorkspace } from "../features/assessment/AssessmentWorkspace";
 import { PlaygroundWorkspace } from "../features/playground/PlaygroundWorkspace";
 
 const productName = getProductName(import.meta.env.VITE_APP_NAME);
@@ -52,8 +51,8 @@ export default function App() {
         </h1>
         <p className="intro">{intro}</p>
         <div className="hero-actions">
-          <a className="primary-link" href="#assessment">
-            Explore the approach <span aria-hidden="true">↗</span>
+          <a className="primary-link" href="#playground-title">
+            Open the playground <span aria-hidden="true">↗</span>
           </a>
           <span className="version">MVP foundation · v0.1.0</span>
         </div>
@@ -69,9 +68,6 @@ export default function App() {
           ))}
         </div>
       </section>
-      <div id="assessment">
-        <AssessmentWorkspace />
-      </div>
       <PlaygroundWorkspace />
       <footer>
         <span>{productName}</span>
