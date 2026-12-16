@@ -128,3 +128,60 @@ describe("browser assessment engine", () => {
     ).toThrow("POLICY_REQUIREMENT_UNSUPPORTED");
   });
 });
+
+
+describe("browser evidence standards boundaries", () => {
+  it("supports the documented SPDX 2.3 described-package subject subset", () => {
+    const source = JSON.stringify({
+      spdxVersion: "SPDX-2.3",
+      packages: [{
+        name: "release",
+        SPDXID: "SPDXRef-Release",
+        checksums: [{ algorithm: "SHA256", checksumValue: artifactDigest }],
+      }],
+      documentDescribes: ["SPDXRef-Release"],
+    });
+    const result = parseEvidence("spdx", source, {
+      algorithm: "sha256",
+      value: artifactDigest,
+    });
+    expect(result.status).toBe("passed");
+    expect(result.subjectBinding).toBe("passed");
+  });
+
+  it("supports SLSA provenance v1 in an in-toto Statement v1", () => {
+    const source = JSON.stringify({
+      _type: "https://in-toto.io/Statement/v1",
+      subject: [{ name: "release", digest: { sha256: artifactDigest } }],
+      predicateType: "https://slsa.dev/provenance/v1",
+      predicate: { buildDefinition: {}, runDetails: {} },
+    });
+    const result = parseEvidence("provenance", source, {
+      algorithm: "sha256",
+      value: artifactDigest,
+    });
+    expect(result.format).toBe("slsa-provenance");
+    expect(result.status).toBe("passed");
+    expect(result.subjectBinding).toBe("passed");
+  });
+
+  it("does not promote unsupported in-toto predicates or digest algorithms", () => {
+    const statement = JSON.stringify({
+      _type: "https://in-toto.io/Statement/v1",
+      subject: [{ name: "release", digest: { sha256: artifactDigest } }],
+      predicateType: "https://example.invalid/custom/v1",
+      predicate: {},
+    });
+    const unsupportedPredicate = parseEvidence("custom", statement, {
+      algorithm: "sha256",
+      value: artifactDigest,
+    });
+    const unsupportedDigest = parseEvidence(
+      "sha512",
+      cyclonedx(artifactDigest).replace("SHA-256", "SHA-512"),
+      { algorithm: "sha256", value: artifactDigest },
+    );
+    expect(unsupportedPredicate.status).toBe("unsupported");
+    expect(unsupportedDigest.status).toBe("unsupported");
+  });
+});
