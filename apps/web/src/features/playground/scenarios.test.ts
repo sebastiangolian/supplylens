@@ -221,7 +221,9 @@ describe("browser assessment execution trace", () => {
 
 
 describe("visitor-controlled input changes and failure diagnostics", () => {
-  it("recomputes the artifact digest and fails stale evidence after artifact bytes change", async () => {
+  it(
+    "recomputes the artifact digest and fails stale evidence after artifact bytes change",
+    async () => {
     const documents = await createScenarioDocuments("release-ready", ARTIFACT);
     const originalBytes = new TextEncoder().encode(ARTIFACT);
     const changedBytes = new TextEncoder().encode(`${ARTIFACT}\nrevision=visitor-edit`);
@@ -235,8 +237,12 @@ describe("visitor-controlled input changes and failure diagnostics", () => {
       policy,
     });
 
-    const original = await assessBrowserInputWithTrace(makeInput(originalBytes));
-    const changed = await assessBrowserInputWithTrace(makeInput(changedBytes));
+    const original = await assessBrowserInputWithTrace(
+      makeInput(originalBytes),
+    );
+    const changed = await assessBrowserInputWithTrace(
+      makeInput(changedBytes),
+    );
 
     expect(changed.report.assessment.subject.digests[0]?.value).not.toBe(
       original.report.assessment.subject.digests[0]?.value,
