@@ -3,12 +3,14 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+
 from supplylens.domain.artifact import ArtifactSubject
 from supplylens.domain.digest import Digest
 from supplylens.domain.errors import DomainError, ErrorCode
 from supplylens.domain.evidence import EvidenceDocument, EvidenceKind, EvidenceSubject
 from supplylens.domain.status import Status
 from supplylens.domain.validation import ValidationIssue, ValidationResult
+
 
 class ProcessingState(StrEnum):
     """Observable stages of a single in-memory processing run."""
@@ -85,7 +87,9 @@ def _text(value: object) -> str | None:
     return None
 
 
-def _normalize_digest(value: object, path: str) -> tuple[Digest | None, ValidationIssue | None]:
+def _normalize_digest(
+    value: object, path: str
+) -> tuple[Digest | None, ValidationIssue | None]:
     raw = _mapping(value)
     if raw is None:
         return None, ValidationIssue(
@@ -103,7 +107,9 @@ def _normalize_digest(value: object, path: str) -> tuple[Digest | None, Validati
         return Digest(algorithm, digest_value), None
     except DomainError:
         return None, ValidationIssue(
-            "INPUT_DIGEST_INVALID", "Digest algorithm or hexadecimal value is invalid.", path
+            "INPUT_DIGEST_INVALID",
+            "Digest algorithm or hexadecimal value is invalid.",
+            path,
         )
 
 
@@ -116,20 +122,40 @@ def _normalize_evidence(
     kind_text = _text(raw.get("kind"))
     evidence_format = _text(raw.get("format"))
     source_label = _text(raw.get("source_label"))
+
     if evidence_id is None:
-        issues.append(ValidationIssue("EVIDENCE_ID_REQUIRED", "Evidence ID is required.", f"{path}.id"))
+        issues.append(
+            ValidationIssue(
+                "EVIDENCE_ID_REQUIRED", "Evidence ID is required.", f"{path}.id"
+            )
+        )
     if kind_text is None:
-        issues.append(ValidationIssue("EVIDENCE_KIND_REQUIRED", "Evidence kind is required.", f"{path}.kind"))
+        issues.append(
+            ValidationIssue(
+                "EVIDENCE_KIND_REQUIRED", "Evidence kind is required.", f"{path}.kind"
+            )
+        )
     if evidence_format is None:
-        issues.append(ValidationIssue("EVIDENCE_FORMAT_REQUIRED", "Evidence format is required.", f"{path}.format"))
+        issues.append(
+            ValidationIssue(
+                "EVIDENCE_FORMAT_REQUIRED",
+                "Evidence format is required.",
+                f"{path}.format",
+            )
+        )
     if source_label is None:
         source_label = evidence_id or f"evidence-{index}"
+
     try:
         kind = EvidenceKind(kind_text) if kind_text is not None else None
     except ValueError:
         kind = None
         issues.append(
-            ValidationIssue("EVIDENCE_KIND_UNSUPPORTED", "Evidence kind is not supported.", f"{path}.kind")
+            ValidationIssue(
+                "EVIDENCE_KIND_UNSUPPORTED",
+                "Evidence kind is not supported.",
+                f"{path}.kind",
+            )
         )
     if evidence_id is None or kind is None or evidence_format is None:
         return None, issues
@@ -141,13 +167,21 @@ def _normalize_evidence(
         subject_map = _mapping(raw_subject)
         if subject_map is None:
             issues.append(
-                ValidationIssue("EVIDENCE_SUBJECT_NOT_OBJECT", "Evidence subject must be an object.", f"{path}.subject")
+                ValidationIssue(
+                    "EVIDENCE_SUBJECT_NOT_OBJECT",
+                    "Evidence subject must be an object.",
+                    f"{path}.subject",
+                )
             )
         else:
             raw_digests = subject_map.get("digests")
             if not isinstance(raw_digests, list):
                 issues.append(
-                    ValidationIssue("EVIDENCE_SUBJECT_DIGESTS_REQUIRED", "Evidence subject digests must be an array.", f"{path}.subject.digests")
+                    ValidationIssue(
+                        "EVIDENCE_SUBJECT_DIGESTS_REQUIRED",
+                        "Evidence subject digests must be an array.",
+                        f"{path}.subject.digests",
+                    )
                 )
             else:
                 digests: list[Digest] = []
@@ -161,11 +195,18 @@ def _normalize_evidence(
                         digests.append(digest)
                 if digests and len(digests) == len(raw_digests):
                     try:
-                        subject = EvidenceSubject(tuple(digests), _text(subject_map.get("name")))
+                        subject = EvidenceSubject(
+                            tuple(digests), _text(subject_map.get("name"))
+                        )
                     except DomainError:
                         issues.append(
-                            ValidationIssue("EVIDENCE_SUBJECT_INVALID", "Evidence subject violates domain invariants.", f"{path}.subject")
+                            ValidationIssue(
+                                "EVIDENCE_SUBJECT_INVALID",
+                                "Evidence subject violates domain invariants.",
+                                f"{path}.subject",
+                            )
                         )
+
     document = EvidenceDocument(
         evidence_id=evidence_id,
         kind=kind,
@@ -205,25 +246,39 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
 
     artifact_id = _text(payload.get("artifact_id"))
     if artifact_id is None:
-        issues.append(ValidationIssue("ARTIFACT_ID_REQUIRED", "Artifact ID is required.", "artifact_id"))
+        issues.append(
+            ValidationIssue(
+                "ARTIFACT_ID_REQUIRED", "Artifact ID is required.", "artifact_id"
+            )
+        )
 
     raw_digests = payload.get("artifact_digests")
     artifact_digests: list[Digest] = []
     raw_digest_count = len(raw_digests) if isinstance(raw_digests, list) else 0
     if not isinstance(raw_digests, list) or not raw_digests:
         issues.append(
-            ValidationIssue("ARTIFACT_DIGESTS_REQUIRED", "At least one artifact digest is required.", "artifact_digests")
+            ValidationIssue(
+                "ARTIFACT_DIGESTS_REQUIRED",
+                "At least one artifact digest is required.",
+                "artifact_digests",
+            )
         )
     else:
         for index, raw_digest in enumerate(raw_digests):
-            digest, issue = _normalize_digest(raw_digest, f"artifact_digests[{index}]")
+            digest, issue = _normalize_digest(
+                raw_digest, f"artifact_digests[{index}]"
+            )
             if issue is not None:
                 issues.append(issue)
             elif digest is not None:
                 artifact_digests.append(digest)
 
     subject: ArtifactSubject | None = None
-    if artifact_id is not None and artifact_digests and len(artifact_digests) == raw_digest_count:
+    if (
+        artifact_id is not None
+        and artifact_digests
+        and len(artifact_digests) == raw_digest_count
+    ):
         try:
             subject = ArtifactSubject(
                 artifact_id=artifact_id,
@@ -233,19 +288,31 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
             )
         except DomainError:
             issues.append(
-                ValidationIssue("ARTIFACT_SUBJECT_INVALID", "Artifact subject violates domain invariants.", "artifact_digests")
+                ValidationIssue(
+                    "ARTIFACT_SUBJECT_INVALID",
+                    "Artifact subject violates domain invariants.",
+                    "artifact_digests",
+                )
             )
 
     raw_evidence = payload.get("evidence", [])
     normalized_evidence: list[EvidenceDocument] = []
     if not isinstance(raw_evidence, list):
-        issues.append(ValidationIssue("EVIDENCE_NOT_ARRAY", "Evidence must be an array.", "evidence"))
+        issues.append(
+            ValidationIssue(
+                "EVIDENCE_NOT_ARRAY", "Evidence must be an array.", "evidence"
+            )
+        )
     else:
         for index, raw_item in enumerate(raw_evidence):
             evidence_map = _mapping(raw_item)
             if evidence_map is None:
                 issues.append(
-                    ValidationIssue("EVIDENCE_NOT_OBJECT", "Evidence entry must be an object.", f"evidence[{index}]")
+                    ValidationIssue(
+                        "EVIDENCE_NOT_OBJECT",
+                        "Evidence entry must be an object.",
+                        f"evidence[{index}]",
+                    )
                 )
                 continue
             document, document_issues = _normalize_evidence(evidence_map, index)
@@ -277,20 +344,29 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
     evidence_ids = [item.evidence_id for item in normalized_evidence]
     if len(evidence_ids) != len(set(evidence_ids)):
         semantic_issues.append(
-            ValidationIssue("EVIDENCE_ID_DUPLICATE", "Evidence IDs must be unique.", "evidence")
+            ValidationIssue(
+                "EVIDENCE_ID_DUPLICATE",
+                "Evidence IDs must be unique.",
+                "evidence",
+            )
         )
     for index, document in enumerate(normalized_evidence):
         if document.subject is not None:
             algorithms = [item.algorithm for item in document.subject.digests]
             if len(algorithms) != len(set(algorithms)):
                 semantic_issues.append(
-                    ValidationIssue("EVIDENCE_DIGEST_ALGORITHM_DUPLICATE", "Evidence subject repeats a digest algorithm.", f"evidence[{index}].subject.digests")
+                    ValidationIssue(
+                        "EVIDENCE_DIGEST_ALGORITHM_DUPLICATE",
+                        "Evidence subject repeats a digest algorithm.",
+                        f"evidence[{index}].subject.digests",
+                    )
                 )
 
     state = transition(state, ProcessingState.SEMANTICALLY_VALIDATED)
     states.append(state)
     semantic = ValidationResult(
-        Status.FAILED if semantic_issues else Status.PASSED, tuple(semantic_issues)
+        Status.FAILED if semantic_issues else Status.PASSED,
+        tuple(semantic_issues),
     )
     issues.extend(semantic_issues)
     if semantic_issues:
@@ -324,7 +400,8 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
                 algorithm
                 for algorithm in comparable
                 if any(
-                    digest.algorithm == algorithm and digest.value == artifact_by_algorithm[algorithm]
+                    digest.algorithm == algorithm
+                    and digest.value == artifact_by_algorithm[algorithm]
                     for digest in document.subject.digests
                 )
             )
@@ -334,13 +411,17 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
                 correlation_status = Status.PASSED
             else:
                 correlation_status = Status.FAILED
-        correlations.append(EvidenceCorrelation(document.evidence_id, correlation_status, matched))
+        correlations.append(
+            EvidenceCorrelation(document.evidence_id, correlation_status, matched)
+        )
 
     state = transition(state, ProcessingState.CORRELATED)
     states.append(state)
     evidence_outcomes = tuple(
         status
-        for document, correlation in zip(normalized_evidence, correlations, strict=True)
+        for document, correlation in zip(
+            normalized_evidence, correlations, strict=True
+        )
         for status in (
             document.parse_status,
             document.validation_status,
