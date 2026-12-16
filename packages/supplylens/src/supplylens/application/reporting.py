@@ -14,7 +14,6 @@ from supplylens.domain.digest import Digest
 from supplylens.domain.errors import DomainError, ErrorCode
 from supplylens.domain.status import Status
 
-
 REPORT_SCHEMA_VERSION = "1"
 DIGEST_SCHEMA_VERSION = "1"
 
