@@ -3,9 +3,7 @@ import { describe, expect, it } from "vitest";
 import App from "./App";
 
 describe("App", () => {
-  it(
-    "renders the product promise, architecture and bootstrap state",
-    () => {
+  it("renders the product promise, architecture and bootstrap state", () => {
       const markup = renderToStaticMarkup(<App />);
       expect(markup).toContain("Trust the evidence.");
       expect(markup).toContain("Understand the gaps.");
@@ -16,6 +14,5 @@ describe("App", () => {
       expect(markup).toContain(
         "The browser playground will use the shared report contract",
       );
-    },
-  );
+  });
 });
