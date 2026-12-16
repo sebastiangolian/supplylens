@@ -109,27 +109,28 @@ test(
 test(
   "loaded application remains interactive after the browser goes offline",
   async ({ page }) => {
-  await page.goto("./");
-  await expect(
-    page.getByRole("heading", { name: /Inspect an artifact/ }),
-  ).toBeVisible();
+    await page.goto("./");
+    await expect(
+      page.getByRole("heading", { name: /Inspect an artifact/ }),
+    ).toBeVisible();
 
-  await page.context().setOffline(true);
-  await page.getByRole("button", { name: "Load example" }).click();
-  await expect(
-    page.getByText(/Assessment updated\. Policy outcome:/),
-  ).toBeVisible();
-  await expect(page.locator(".digest-card code")).toBeVisible();
-  const offlineDownload = page.waitForEvent("download");
-  await page
-    .getByRole("button", {
-      name: "Download current assessment report as JSON",
-    })
-    .click();
-  expect((await offlineDownload).suggestedFilename()).toBe(
-    "supplylens-assessment-report-v1.json",
-  );
-});
+    await page.context().setOffline(true);
+    await page.getByRole("button", { name: "Load example" }).click();
+    await expect(
+      page.getByText(/Assessment updated\. Policy outcome:/),
+    ).toBeVisible();
+    await expect(page.locator(".digest-card code")).toBeVisible();
+    const offlineDownload = page.waitForEvent("download");
+    await page
+      .getByRole("button", {
+        name: "Download current assessment report as JSON",
+      })
+      .click();
+    expect((await offlineDownload).suggestedFilename()).toBe(
+      "supplylens-assessment-report-v1.json",
+    );
+  },
+);
 
 test(
   "missing and malformed evidence stay explicit and signature controls stay simulated",
