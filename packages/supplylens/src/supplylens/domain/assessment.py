@@ -72,7 +72,3 @@ class Assessment:
                     ErrorCode.INVALID_VALUE,
                     "Verification check references evidence outside this assessment.",
                 )
-        if self.policy is not None:
-            policy_rule_ids = {result.rule_id for result in self.policy.rules}
-            if not policy_rule_ids:
-                return
