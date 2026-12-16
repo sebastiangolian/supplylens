@@ -27,7 +27,7 @@ const capabilities = [
 
 export default function App() {
   useEffect(() => {
-    document.title = productName;
+    document.title = `${productName} — Software Supply Chain Evidence Analyzer`;
   }, []);
 
   return (
