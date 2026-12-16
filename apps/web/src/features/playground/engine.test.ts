@@ -167,10 +167,7 @@ describe("browser assessment engine", () => {
 
   it("rejects unknown policy requirements", () => {
     expect(() =>
-      evaluatePolicy(
-        [{ id: "bad", requirement: "user.javascript" as never }],
-        [],
-      ),
+      evaluatePolicy([{ id: "bad", requirement: "user.javascript" as never }], []),
     ).toThrow("POLICY_REQUIREMENT_UNSUPPORTED");
   });
 });
