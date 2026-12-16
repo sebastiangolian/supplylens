@@ -331,10 +331,13 @@ export function PlaygroundWorkspace() {
       if (file.size > MAX_SCENARIO_FILE_BYTES) {
         throw new Error("Scenario file exceeds the 38 MB import limit.");
       }
-      const parsed = parseScenarioConfiguration(await file.text());
+      const source = new TextDecoder("utf-8", { fatal: true }).decode(
+        await file.arrayBuffer(),
+      );
+      const parsed = parseScenarioConfiguration(source);
       const importedFile =
         parsed.artifactEncoding === "base64"
-          ? new File([parsed.artifactBytes], parsed.artifactName, {
+          ? new File([parsed.artifactBytes.slice().buffer as ArrayBuffer], parsed.artifactName, {
               type: "application/octet-stream",
             })
           : null;
