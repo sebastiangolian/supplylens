@@ -338,7 +338,16 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
 
     state = transition(state, ProcessingState.CORRELATED)
     states.append(state)
-    overall = _aggregate(tuple(item.status for item in correlations))
+    evidence_outcomes = tuple(
+        status
+        for document, correlation in zip(normalized_evidence, correlations, strict=True)
+        for status in (
+            document.parse_status,
+            document.validation_status,
+            correlation.status,
+        )
+    )
+    overall = _aggregate(evidence_outcomes)
     state = transition(state, ProcessingState.AGGREGATED)
     states.append(state)
     return ProcessingResult(
