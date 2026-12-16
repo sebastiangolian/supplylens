@@ -1,0 +1,71 @@
+import { expect, test } from "@playwright/test";
+
+test("visitor can assess, mutate inputs, inspect failures and export a local report", async ({ page }, testInfo) => {
+  const externalRequests: string[] = [];
+  page.on("request", (request) => {
+    if (!request.url().startsWith("http://127.0.0.1:4173/")) externalRequests.push(request.url());
+  });
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /Inspect an artifact/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Load example" }).click();
+  await expect(page.getByText(/Assessment updated\. Policy outcome:/)).toBeVisible();
+  await expect(page.locator(".evidence-result")).toHaveCount(2);
+
+  const digest = page.locator(".digest-card code");
+  await expect(digest).toBeVisible();
+  const originalDigest = await digest.textContent();
+
+  await page.getByRole("textbox", { name: "Artifact content" }).fill("SupplyLens changed artifact bytes");
+  await expect(digest).not.toHaveText(originalDigest ?? "");
+  const changedDigest = await digest.textContent();
+  expect(changedDigest).not.toBe(originalDigest);
+
+  await page.getByRole("combobox", { name: "Example scenario" }).selectOption("digest-mismatch");
+  await expect(page.getByText(/subject binding: failed/i)).toBeVisible();
+
+  const policy = page.getByRole("textbox", { name: "Policy definition" });
+  await policy.fill("{ invalid json");
+  await expect(page.getByRole("alert")).toContainText(/invalid JSON syntax/i);
+
+  await policy.fill(JSON.stringify({
+    id: "browser-e2e-policy",
+    version: "1",
+    rules: [{ id: "sbom-required", requirement: "evidence.required", parameters: { kind: "sbom" } }],
+  }, null, 2));
+  await expect(page.getByText(/Assessment updated\. Policy outcome:/)).toBeVisible();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download current assessment report as JSON" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("supplylens-assessment-report-v1.json");
+  const downloadPath = testInfo.outputPath(download.suggestedFilename());
+  await download.saveAs(downloadPath);
+  const report = JSON.parse(await (await import("node:fs/promises")).readFile(downloadPath, "utf8")) as {
+    execution_mode: string;
+    cryptographic_verification: string;
+    assessment: { subject: { digests: Array<{ value: string }> } };
+  };
+  expect(report.execution_mode).toBe("browser_demo");
+  expect(report.cryptographic_verification).toBe("not_performed");
+  expect(report.assessment.subject.digests[0]?.value).toBe(changedDigest);
+
+  expect(externalRequests).toEqual([]);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.screenshot({ path: testInfo.outputPath("playground-desktop.png"), fullPage: true });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({ path: testInfo.outputPath("playground-mobile.png"), fullPage: true });
+});
+
+test("cached application remains interactive after the browser goes offline", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /Inspect an artifact/ })).toBeVisible();
+
+  await page.context().setOffline(true);
+  await page.getByRole("button", { name: "Load example" }).click();
+  await expect(page.getByText(/Assessment updated\. Policy outcome:/)).toBeVisible();
+  await expect(page.locator(".digest-card code")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download current assessment report as JSON" })).toBeVisible();
+});
