@@ -64,9 +64,14 @@ class RuleResult:
     status: Status
     explanation: str
     evidence_refs: tuple[str, ...] = ()
+    reason_code: str = "POLICY_RULE_RESULT"
 
     def __post_init__(self) -> None:
-        if not self.rule_id.strip() or not self.explanation.strip():
+        if (
+            not self.rule_id.strip()
+            or not self.explanation.strip()
+            or not self.reason_code.strip()
+        ):
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
                 "Rule result ID and explanation must not be empty.",
