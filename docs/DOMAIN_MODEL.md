@@ -25,6 +25,135 @@ Missing, unknown and unsupported states are not successes. Parsing, schema
 validation, subject binding, cryptographic authenticity and policy compliance
 remain separate dimensions.
 
+## Public domain and application API
+
+The Python public entry points are exported from
+`supplylens.domain` and `supplylens.application`. The latter exports:
+
+- `process_assessment(input_mapping)` — normalize and process one in-memory
+  artifact/evidence description, returning an immutable `ProcessingResult`.
+- `transition(current, target)` — validate one explicit
+  `ProcessingState` transition.
+- `evaluate_policy(policy, context)` — evaluate a versioned `Policy` against
+  normalized `PolicyContext` facts. It does not interpret expressions or run
+  user-supplied code.
+- The report and digest functions listed above.
+
+`ProcessingResult` contains the normalized artifact subject (when available),
+evidence descriptors, structural and semantic `ValidationResult` values,
+per-evidence `EvidenceCorrelation` values, aggregate `Status`, final state,
+the ordered transition trace and validation issues. The pipeline is a pure
+in-memory application service; file access, command-line concerns and UI state
+belong to adapters outside the domain package.
+
+### Processing pipeline and states
+
+The pipeline progresses through the following explicit stages:
+
+1. `received` — raw mapping accepted as the input boundary.
+2. `normalized` — fields, identifiers and digest values normalized.
+3. `structurally_validated` — required shapes and types checked.
+4. `semantically_validated` — domain invariants and supported relationships
+   checked.
+5. `correlated` — evidence subject digests compared with artifact digests.
+6. `aggregated` — deterministic overall status and diagnostics produced.
+
+A structural or semantic rejection can terminate at `rejected`. The
+`transition()` function rejects transitions outside this graph with
+`DOMAIN_INVALID_VALUE`. The transition trace is part of the result, not a
+wall-clock event log. Input mapping order, timestamps and environment details
+do not define assessment semantics.
+
+Digest correlation compares algorithms that are present on both the artifact
+and evidence subject. A conflicting comparable digest fails correlation;
+missing subject digests remain missing; evidence with no common algorithm
+remains indeterminate rather than being assumed to match. A match is a
+content-identity relationship, not proof of who produced or signed the
+artifact.
+
+### Status semantics
+
+The shared Python `Status` vocabulary is:
+
+| Status | Meaning | Can satisfy a positive requirement? |
+|---|---|---|
+| `verified` | A specifically defined verification has established its claim | Only for that verification |
+| `passed` | The named supported check passed | Yes, for that check |
+| `failed` | A check ran and found a contradiction or invalid result | No |
+| `missing` | Required evidence or information was not supplied | No |
+| `unknown` | Available facts cannot establish the result | No |
+| `unsupported` | Format, version, algorithm or semantic feature is outside the implemented subset | No |
+| `error` | Processing could not complete normally | No |
+| `not_applicable` | The check does not apply or was explicitly not performed | No |
+
+Parsing, structural validation, semantic validation, digest binding,
+authenticity and policy compliance are independent dimensions. Presence,
+well-formedness or digest equality alone never implies authenticity.
+Aggregations are conservative: failed/error/unsupported/missing/unknown
+outcomes are not silently promoted to `passed` or `verified`.
+
+### Stable error and diagnostic codes
+
+Python domain construction errors use `DomainError.code` from
+`supplylens.domain.errors.ErrorCode`. These identifiers are stable machine
+contracts; human-readable exception messages may evolve.
+
+| Code | Used for |
+|---|---|
+| `DOMAIN_INVALID_VALUE` | Invalid domain value or forbidden state transition |
+| `DOMAIN_INVALID_DIGEST` | Invalid digest algorithm/value |
+| `DOMAIN_DUPLICATE_ID` | Duplicate domain identifiers or digest keys |
+| `DOMAIN_EMPTY_REQUIRED_VALUE` | Required identity, name or field is blank |
+| `DOMAIN_INVALID_POLICY` | Invalid policy definition or result collection |
+| `DOMAIN_INVALID_RULE` | Invalid declarative rule or parameters |
+| `DOMAIN_INVALID_VALIDATION_RESULT` | Inconsistent validation status/findings |
+
+Pipeline input problems are represented as `ValidationIssue` values with
+stable `code`, `message` and optional JSON-like `path`, rather than leaking
+parser or UI exceptions. Examples include `INPUT_DIGEST_NOT_OBJECT`,
+`INPUT_DIGEST_FIELDS_REQUIRED`, `INPUT_DIGEST_INVALID`,
+`EVIDENCE_ID_REQUIRED`, `EVIDENCE_KIND_REQUIRED`,
+`EVIDENCE_FORMAT_REQUIRED`, `EVIDENCE_KIND_UNSUPPORTED`,
+`EVIDENCE_SUBJECT_NOT_OBJECT` and
+`EVIDENCE_SUBJECT_DIGESTS_EMPTY`. Evidence adapter diagnostics distinguish
+malformed input from unsupported formats, versions and predicates. Policy
+rule outcomes use stable reason codes such as
+`EVIDENCE_REQUIRED_MISSING`, `DIGEST_MISMATCH`,
+`DIGEST_NOT_COMPARABLE`, `PROVENANCE_MISSING` and
+`ISSUER_IDENTITY_UNVERIFIED`.
+
+Consumers should branch on codes/statuses, never on message text. Diagnostic
+codes are scoped to their producing API; they are not interchangeable with
+Python exception codes or report schema versions.
+
+## Standards coverage and contract versioning
+
+The implemented adapters deliberately accept bounded subsets, not every
+valid document allowed by each upstream specification:
+
+| Standard | Implemented subset | Important exclusions |
+|---|---|---|
+| SPDX | SPDX 2.3 JSON, described package and checksum extraction | Other versions, unsupported structures and non-JSON serializations |
+| CycloneDX | JSON 1.5 and 1.6, metadata component and supported hash extraction | Other versions and unsupported semantic structures |
+| in-toto | Statement v1 with one subject and JSON predicate | Other statement versions and unsupported predicate types |
+| SLSA provenance | in-toto Statement v1 with SLSA provenance v1 predicate and required build/builder fields | Other predicate versions and unsupported provenance shapes |
+
+The adapter stages are intentionally distinct: parse the JSON, validate the
+supported structural subset, normalize the relevant subject facts, then
+correlate digests. None of those steps authenticates the producer. Unknown
+formats, versions and predicates retain explicit unsupported diagnostics;
+malformed supported structures are failures.
+
+The shared contract schemas under `contracts/json-schema/` are authoritative
+for transferable JSON shapes. Current versions are `digest-v1`,
+`assessment-report-v1` and policy schema version `1`. Python exports
+`DIGEST_SCHEMA_VERSION`, `REPORT_SCHEMA_VERSION` and
+`POLICY_SCHEMA_VERSION`. Version changes require a new compatible contract
+schema and fixtures; serializers reject unsupported requested versions rather
+than silently changing output shape. The shared cross-runtime policy fixture
+`contracts/test-vectors/policy-parity-v1.json` captures the expected
+overlapping policy outcomes for Python and TypeScript.
+
 ## Report API
 
 The application reporting module is
