@@ -3,7 +3,9 @@
 from dataclasses import dataclass
 
 from supplylens.domain.artifact import ArtifactSubject
+from supplylens.domain.errors import DomainError, ErrorCode
 from supplylens.domain.evidence import EvidenceDocument
+from supplylens.domain.policy import PolicyEvaluation
 from supplylens.domain.status import Status
 
 
@@ -16,11 +18,25 @@ class VerificationCheck:
     status: Status
     reason_code: str
     message: str
+    evidence_refs: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for field_name in ("check_id", "kind", "reason_code", "message"):
             if not getattr(self, field_name).strip():
-                raise ValueError(f"{field_name} must not be empty.")
+                raise DomainError(
+                    ErrorCode.EMPTY_REQUIRED_VALUE,
+                    f"{field_name} must not be empty.",
+                )
+        if len(self.evidence_refs) != len(set(self.evidence_refs)):
+            raise DomainError(
+                ErrorCode.DUPLICATE_ID,
+                "Evidence references in a check must be unique.",
+            )
+        if any(not ref.strip() for ref in self.evidence_refs):
+            raise DomainError(
+                ErrorCode.INVALID_VALUE,
+                "Evidence references must not be blank.",
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,13 +47,31 @@ class Assessment:
     subject: ArtifactSubject
     evidence: tuple[EvidenceDocument, ...] = ()
     checks: tuple[VerificationCheck, ...] = ()
+    policy: PolicyEvaluation | None = None
 
     def __post_init__(self) -> None:
         if not self.assessment_id.strip():
-            raise ValueError("Assessment ID must not be empty.")
+            raise DomainError(
+                ErrorCode.EMPTY_REQUIRED_VALUE,
+                "Assessment ID must not be empty.",
+            )
         evidence_ids = [item.evidence_id for item in self.evidence]
         if len(evidence_ids) != len(set(evidence_ids)):
-            raise ValueError("Evidence IDs must be unique within an assessment.")
+            raise DomainError(
+                ErrorCode.DUPLICATE_ID,
+                "Evidence IDs must be unique within an assessment.",
+            )
         check_ids = [item.check_id for item in self.checks]
         if len(check_ids) != len(set(check_ids)):
-            raise ValueError("Check IDs must be unique within an assessment.")
+            raise DomainError(
+                ErrorCode.DUPLICATE_ID,
+                "Check IDs must be unique within an assessment.",
+            )
+        evidence_id_set = set(evidence_ids)
+        for check in self.checks:
+            unknown_refs = set(check.evidence_refs) - evidence_id_set
+            if unknown_refs:
+                raise DomainError(
+                    ErrorCode.INVALID_VALUE,
+                    "Verification check references evidence outside this assessment.",
+                )

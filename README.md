@@ -4,7 +4,7 @@
 
 SupplyLens is an open-source, local-first software supply-chain evidence analyzer. It is designed to help maintainers and consumers inspect whether SBOMs, build provenance and signing evidence relate to one exact artifact, what checks were actually performed, and why a declared release policy passed, failed or remained inconclusive.
 
-> **Project status:** foundational application bootstrap. The repository currently contains the Python package/CLI scaffold, React/TypeScript application shell, shared JSON contracts and developer tooling. Full evidence parsing, native Sigstore verification, policy evaluation, report generation, local API and the interactive assessment playground are planned follow-on work; this bootstrap does not claim those capabilities are implemented.
+> **Project status:** the repository now includes an immutable Python domain model, deterministic assessment pipeline, supported-subset evidence adapters, declarative policy evaluation, versioned assessment/digest reporting, and a browser-only TypeScript playground for local SHA-256 and constrained evidence/policy processing. Native signature, certificate-chain and transparency-log verification must be treated as a separate capability and is not performed by the browser demo. See the [implemented domain model and API](docs/DOMAIN_MODEL.md) for exact coverage and limitations.
 
 ## Why SupplyLens?
 

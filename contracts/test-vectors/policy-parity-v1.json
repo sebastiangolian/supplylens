@@ -1,0 +1,147 @@
+{
+  "schema_version": "1",
+  "description": "Shared policy parity vectors for the overlapping deterministic Python and browser TypeScript rule semantics.",
+  "cases": [
+    {
+      "id": "digest-match",
+      "rule": {
+        "id": "digest",
+        "requirement": "digest.match"
+      },
+      "evidence": [
+        {
+          "id": "sbom-1",
+          "kind": "sbom",
+          "status": "passed",
+          "subject_binding": "passed",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected": "passed"
+    },
+    {
+      "id": "digest-mismatch",
+      "rule": {
+        "id": "digest",
+        "requirement": "digest.match"
+      },
+      "evidence": [
+        {
+          "id": "sbom-1",
+          "kind": "sbom",
+          "status": "passed",
+          "subject_binding": "failed",
+          "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "expected": "failed"
+    },
+    {
+      "id": "digest-subject-missing",
+      "rule": {
+        "id": "digest",
+        "requirement": "digest.match"
+      },
+      "evidence": [
+        {
+          "id": "sbom-1",
+          "kind": "sbom",
+          "status": "passed",
+          "subject_binding": "missing"
+        }
+      ],
+      "expected": "missing"
+    },
+    {
+      "id": "required-sbom-missing",
+      "rule": {
+        "id": "required",
+        "requirement": "evidence.required",
+        "parameters": {
+          "kind": "sbom"
+        }
+      },
+      "evidence": [],
+      "expected": "missing"
+    },
+    {
+      "id": "required-sbom-present",
+      "rule": {
+        "id": "required",
+        "requirement": "evidence.required",
+        "parameters": {
+          "kind": "sbom"
+        }
+      },
+      "evidence": [
+        {
+          "id": "sbom-1",
+          "kind": "sbom",
+          "status": "passed",
+          "subject_binding": "passed",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected": "passed"
+    },
+    {
+      "id": "schema-invalid",
+      "rule": {
+        "id": "schema",
+        "requirement": "schema.valid",
+        "parameters": {
+          "kind": "sbom"
+        }
+      },
+      "evidence": [
+        {
+          "id": "sbom-1",
+          "kind": "sbom",
+          "status": "failed",
+          "subject_binding": "passed",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected": "failed"
+    },
+    {
+      "id": "provenance-present",
+      "rule": {
+        "id": "provenance",
+        "requirement": "provenance.present"
+      },
+      "evidence": [
+        {
+          "id": "prov-1",
+          "kind": "provenance",
+          "status": "passed",
+          "subject_binding": "passed",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected": "passed"
+    },
+    {
+      "id": "issuer-claim-not-authenticated",
+      "rule": {
+        "id": "issuer",
+        "requirement": "issuer.identity",
+        "parameters": {
+          "issuer": "https://issuer.example"
+        }
+      },
+      "evidence": [
+        {
+          "id": "prov-1",
+          "kind": "provenance",
+          "status": "passed",
+          "subject_binding": "passed",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "issuer": "https://issuer.example",
+          "authenticity": "unknown"
+        }
+      ],
+      "expected": "unknown"
+    }
+  ]
+}
