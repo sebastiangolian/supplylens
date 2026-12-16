@@ -2,16 +2,18 @@
 
 import pytest
 
-from supplylens.domain.errors import DomainError
-from supplylens.domain.status import Status
 from supplylens.application.pipeline import (
     ProcessingState,
     process_assessment,
     transition,
 )
+from supplylens.domain.errors import DomainError
+from supplylens.domain.status import Status
 
 
-def payload(*, artifact_value: str = "ab12", evidence_subject: object = None) -> dict[str, object]:
+def payload(
+    *, artifact_value: str = "ab12", evidence_subject: object = None
+) -> dict[str, object]:
     evidence: dict[str, object] = {
         "id": "prov-1",
         "kind": "provenance",
@@ -22,14 +24,20 @@ def payload(*, artifact_value: str = "ab12", evidence_subject: object = None) ->
         evidence["subject"] = evidence_subject
     return {
         "artifact_id": "artifact-1",
-        "artifact_digests": [{"algorithm": "SHA256", "value": artifact_value.upper()}],
+        "artifact_digests": [
+            {"algorithm": "SHA256", "value": artifact_value.upper()}
+        ],
         "evidence": [evidence],
     }
 
 
 def test_pipeline_normalizes_input_and_correlates_matching_digest() -> None:
     result = process_assessment(
-        payload(evidence_subject={"digests": [{"algorithm": "sha256", "value": "AB12"}]})
+        payload(
+            evidence_subject={
+                "digests": [{"algorithm": "sha256", "value": "AB12"}]
+            }
+        )
     )
     assert result.subject is not None
     assert result.subject.digests[0].value == "ab12"
@@ -50,7 +58,11 @@ def test_missing_subject_remains_missing_and_never_passes() -> None:
 
 def test_unknown_digest_algorithm_remains_unknown() -> None:
     result = process_assessment(
-        payload(evidence_subject={"digests": [{"algorithm": "sha512", "value": "cd34"}]})
+        payload(
+            evidence_subject={
+                "digests": [{"algorithm": "sha512", "value": "cd34"}]
+            }
+        )
     )
     assert result.correlations[0].status is Status.UNKNOWN
     assert result.status is Status.UNKNOWN
@@ -58,7 +70,11 @@ def test_unknown_digest_algorithm_remains_unknown() -> None:
 
 def test_mismatching_subject_digest_fails_correlation() -> None:
     result = process_assessment(
-        payload(evidence_subject={"digests": [{"algorithm": "sha256", "value": "ffff"}]})
+        payload(
+            evidence_subject={
+                "digests": [{"algorithm": "sha256", "value": "ffff"}]
+            }
+        )
     )
     assert result.correlations[0].status is Status.FAILED
     assert result.status is Status.FAILED
@@ -94,18 +110,24 @@ def test_semantic_duplicate_evidence_ids_are_rejected() -> None:
 
 def test_pipeline_is_deterministic_for_identical_input() -> None:
     source = payload(
-        evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab12"}]}
+        evidence_subject={
+            "digests": [{"algorithm": "sha256", "value": "ab12"}]
+        }
     )
     assert process_assessment(source) == process_assessment(source)
 
 
 def test_different_artifact_input_changes_result() -> None:
     source = payload(
-        evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab12"}]}
+        evidence_subject={
+            "digests": [{"algorithm": "sha256", "value": "ab12"}]
+        }
     )
     changed = payload(
         artifact_value="ff00",
-        evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab12"}]},
+        evidence_subject={
+            "digests": [{"algorithm": "sha256", "value": "ab12"}]
+        },
     )
     assert process_assessment(source).status is Status.UNKNOWN
     assert process_assessment(changed).status is Status.FAILED
