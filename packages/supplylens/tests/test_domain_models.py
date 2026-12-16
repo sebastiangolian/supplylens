@@ -89,7 +89,11 @@ def test_assessment_rejects_checks_referencing_unknown_evidence() -> None:
 
     subject = ArtifactSubject("artifact-1", (Digest("sha256", "aa"),))
     check = VerificationCheck(
-        "check-1", "presence", Status.PASSED, "EVIDENCE_PRESENT", "Evidence found.",
+        "check-1",
+        "presence",
+        Status.PASSED,
+        "EVIDENCE_PRESENT",
+        "Evidence found.",
         evidence_refs=("not-in-assessment",),
     )
     with pytest.raises(DomainError) as error:
