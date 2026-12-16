@@ -6,6 +6,8 @@ from supplylens.domain.artifact import ArtifactSubject
 from supplylens.domain.evidence import EvidenceDocument
 from supplylens.domain.errors import DomainError, ErrorCode
 from supplylens.domain.policy import PolicyEvaluation
+from supplylens.domain.status import Status
+
 
 @dataclass(frozen=True, slots=True)
 class VerificationCheck:
