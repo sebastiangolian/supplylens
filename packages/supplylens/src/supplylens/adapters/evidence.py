@@ -107,6 +107,9 @@ def _parse_json(source: str | Mapping[str, object]) -> tuple[
     return document, ()
 
 
+_SUPPORTED_DIGEST_ALGORITHMS = frozenset({"sha256"})
+
+
 def _digest_subject(
     name: object, raw_digests: object, path: str
 ) -> tuple[EvidenceSubject | None, tuple[AdapterDiagnostic, ...]]:
@@ -135,6 +138,24 @@ def _digest_subject(
             )
             continue
         canonical_algorithm = algorithm.strip().lower().replace("-", "")
+        if canonical_algorithm not in _SUPPORTED_DIGEST_ALGORITHMS:
+            diagnostics.append(
+                _diagnostic(
+                    "EVIDENCE_SUBJECT_DIGEST_ALGORITHM_UNSUPPORTED",
+                    "Only SHA-256 subject digests are supported by this adapter subset.",
+                    f"{path}.{algorithm}",
+                )
+            )
+            continue
+        if len(raw_value) != 64:
+            diagnostics.append(
+                _diagnostic(
+                    "EVIDENCE_SUBJECT_DIGEST_INVALID",
+                    "SHA-256 digest values must contain exactly 64 hexadecimal characters.",
+                    f"{path}.{algorithm}",
+                )
+            )
+            continue
         try:
             digests.append(Digest(canonical_algorithm, raw_value))
         except DomainError:
@@ -276,7 +297,15 @@ def parse_spdx(source: str | Mapping[str, object]) -> AdapterResult:
             for checksum in checksums:
                 checksum_map = _mapping(checksum)
                 if checksum_map is None:
-                    continue
+                    return _failure(
+                        EvidenceFormat.SPDX,
+                        _diagnostic(
+                            "SPDX_CHECKSUM_INVALID",
+                            "Every SPDX checksum entry must be an object.",
+                            f"packages.{package_id}.checksums",
+                        ),
+                        version=version,
+                    )
                 algorithm = _text(checksum_map.get("algorithm"))
                 value = _text(checksum_map.get("checksumValue"))
                 if algorithm is not None and value is not None:
@@ -351,7 +380,15 @@ def parse_cyclonedx(source: str | Mapping[str, object]) -> AdapterResult:
         for item in hashes:
             hash_map = _mapping(item)
             if hash_map is None:
-                continue
+                return _failure(
+                    EvidenceFormat.CYCLONEDX,
+                    _diagnostic(
+                        "CYCLONEDX_HASH_INVALID",
+                        "Every CycloneDX hash entry must be an object.",
+                        "metadata.component.hashes",
+                    ),
+                    version=version,
+                )
             algorithm = _text(hash_map.get("alg"))
             value = _text(hash_map.get("content"))
             if algorithm is not None and value is not None:
