@@ -101,13 +101,13 @@ The product identity and deployment path are configuration values, not assumptio
 
 For a local web build, Vite reads the following optional variables:
 
-- `VITE_PRODUCT_NAME` — display name; defaults to `SupplyLens`.
+- `VITE_APP_NAME` — display name; defaults to `SupplyLens`.
 - `VITE_BASE_PATH` — absolute deployment path beginning with one slash; defaults to `/`. A trailing slash is normalized.
 
 Example:
 
 ```bash
-VITE_PRODUCT_NAME="SupplyLens Preview" VITE_BASE_PATH="/preview/" npm run build:web
+VITE_APP_NAME="SupplyLens Preview" VITE_BASE_PATH="/preview/" npm run build:web
 ```
 
 GitHub Pages deployment is handled by the repository's Pages workflow. The built static app must be served under the configured base path (including when the repository name changes); it does not require a Python server.
