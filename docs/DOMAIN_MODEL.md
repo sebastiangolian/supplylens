@@ -109,7 +109,6 @@ The JSON Schemas under `contracts/json-schema/` remain authoritative. The
 example at `contracts/examples/assessment-report-empty-v1.json` is illustrative
 contract data, not a real assessment result.
 
-
 ## Browser and Node-compatible TypeScript engine
 
 The browser-safe engine is implemented in
