@@ -142,6 +142,7 @@ describe("browser assessment engine", () => {
       );
     },
   );
+
   it("rejects unsupported policy versions and rule parameters", async () => {
     await expect(
       assessBrowserInput({
@@ -172,55 +173,55 @@ describe("browser assessment engine", () => {
   it(
     "rejects oversized artifacts and excessive evidence collections before processing",
     async () => {
-    await expect(
-      assessBrowserInput({
-        artifactName: "large.bin",
-        artifactBytes: new Uint8Array(25_000_001),
-        evidence: [],
-        policy: {
-          id: "baseline",
-          version: "1",
-          rules: [{ id: "digest", requirement: "digest.match" }],
-        },
-      }),
-    ).rejects.toThrow("ARTIFACT_SIZE_LIMIT_EXCEEDED");
+      await expect(
+        assessBrowserInput({
+          artifactName: "large.bin",
+          artifactBytes: new Uint8Array(25_000_001),
+          evidence: [],
+          policy: {
+            id: "baseline",
+            version: "1",
+            rules: [{ id: "digest", requirement: "digest.match" }],
+          },
+        }),
+      ).rejects.toThrow("ARTIFACT_SIZE_LIMIT_EXCEEDED");
 
-    await expect(
-      assessBrowserInput({
-        artifactName: "artifact.bin",
-        artifactBytes: new Uint8Array(),
-        evidence: Array.from({ length: 101 }, (_, index) => ({
-          id: `evidence-${index}`,
-          json: "{}",
-        })),
-        policy: {
-          id: "baseline",
-          version: "1",
-          rules: [{ id: "digest", requirement: "digest.match" }],
-        },
-      }),
-    ).rejects.toThrow("EVIDENCE_COUNT_LIMIT_EXCEEDED");
+      await expect(
+        assessBrowserInput({
+          artifactName: "artifact.bin",
+          artifactBytes: new Uint8Array(),
+          evidence: Array.from({ length: 101 }, (_, index) => ({
+            id: `evidence-${index}`,
+            json: "{}",
+          })),
+          policy: {
+            id: "baseline",
+            version: "1",
+            rules: [{ id: "digest", requirement: "digest.match" }],
+          },
+        }),
+      ).rejects.toThrow("EVIDENCE_COUNT_LIMIT_EXCEEDED");
     },
   );
 
   it(
     "rejects duplicate policy rule identifiers at the public assessment boundary",
     async () => {
-    await expect(
-      assessBrowserInput({
-        artifactName: "artifact.bin",
-        artifactBytes: new Uint8Array(),
-        evidence: [],
-        policy: {
-          id: "baseline",
-          version: "1",
-          rules: [
-            { id: "same", requirement: "digest.match" },
-            { id: "same", requirement: "provenance.present" },
-          ],
-        },
-      }),
-    ).rejects.toThrow("POLICY_RULE_ID_INVALID");
+      await expect(
+        assessBrowserInput({
+          artifactName: "artifact.bin",
+          artifactBytes: new Uint8Array(),
+          evidence: [],
+          policy: {
+            id: "baseline",
+            version: "1",
+            rules: [
+              { id: "same", requirement: "digest.match" },
+              { id: "same", requirement: "provenance.present" },
+            ],
+          },
+        }),
+      ).rejects.toThrow("POLICY_RULE_ID_INVALID");
     },
   );
 
@@ -358,6 +359,7 @@ describe("browser engine fail-closed and failure boundaries", () => {
       expect(evaluatePolicy([rule], [invalid]).status).toBe("failed");
     },
   );
+
   it(
     "does not pass schema validity when any supplied matching document is invalid",
     () => {
@@ -373,12 +375,19 @@ describe("browser engine fail-closed and failure boundaries", () => {
       };
       expect(
         evaluatePolicy(
-          [{ id: "schema", requirement: "schema.valid", parameters: { kind: "sbom" } }],
+          [
+            {
+              id: "schema",
+              requirement: "schema.valid",
+              parameters: { kind: "sbom" },
+            },
+          ],
           [good, bad],
         ).status,
       ).toBe("failed");
     },
   );
+
   it(
     "rejects empty rule lists and duplicate evidence IDs at assessment boundary",
     async () => {
@@ -388,7 +397,9 @@ describe("browser engine fail-closed and failure boundaries", () => {
         evidence: [],
         policy: { id: "baseline", version: "1", rules: [] },
       };
-      await expect(assessBrowserInput(base)).rejects.toThrow("POLICY_RULE_COUNT_INVALID");
+      await expect(assessBrowserInput(base)).rejects.toThrow(
+        "POLICY_RULE_COUNT_INVALID",
+      );
       await expect(
         assessBrowserInput({
           ...base,
@@ -405,6 +416,7 @@ describe("browser engine fail-closed and failure boundaries", () => {
       ).rejects.toThrow("EVIDENCE_ID_DUPLICATE");
     },
   );
+
   it(
     "changes the computed artifact digest when the supplied bytes change",
     async () => {
