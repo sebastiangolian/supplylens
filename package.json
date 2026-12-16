@@ -1,0 +1,16 @@
+{
+  "name": "supplylens-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/web"],
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10.9.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @supplylens/web",
+    "build": "npm run build --workspace @supplylens/web",
+    "typecheck": "npm run typecheck --workspace @supplylens/web",
+    "preview": "npm run preview --workspace @supplylens/web"
+  }
+}
