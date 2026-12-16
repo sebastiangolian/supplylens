@@ -127,7 +127,11 @@ def _digest_subject(
             ),
         )
     digests: list[Digest] = []
-    for algorithm, raw_value in sorted(raw_digests.items()):
+    entries = sorted(
+        raw_digests.items(),
+        key=lambda item: str(item[0]),
+    )
+    for algorithm, raw_value in entries:
         if not isinstance(algorithm, str) or not isinstance(raw_value, str):
             diagnostics.append(
                 _diagnostic(
@@ -466,13 +470,18 @@ def _normalize_slsa_predicate(
     builder = _mapping(predicate.get("runDetails"))
     builder = _mapping(builder.get("builder")) if builder else None
     builder_id = _text(builder.get("id")) if builder else None
-    build_type = _text(predicate.get("buildDefinition"))
+    build_definition = _mapping(predicate.get("buildDefinition"))
+    build_type = (
+        _text(build_definition.get("buildType"))
+        if build_definition is not None
+        else None
+    )
     if builder_id is None or build_type is None:
         return _failure(
             evidence_format,
             _diagnostic(
                 "SLSA_PROVENANCE_REQUIRED_FIELDS_MISSING",
-                "SLSA v1 requires runDetails.builder.id and buildDefinition.",
+                "SLSA v1 requires runDetails.builder.id and buildDefinition.buildType.",
                 "predicate",
             ),
             version=statement_version,
@@ -494,16 +503,20 @@ def _normalize_slsa_predicate(
 
 def parse_slsa_provenance(source: str | Mapping[str, object]) -> AdapterResult:
     """Parse a SLSA provenance v1 predicate in an in-toto Statement v1."""
-    result = parse_intoto_statement(source)
-    if result.format is not EvidenceFormat.IN_TOTO:
-        return result
-    if result.validation.status is Status.UNSUPPORTED:
-        return result
-    if result.normalized is None:
-        return result
-    if dict(result.normalized.attributes).get("predicate_type") != (
-        "https://slsa.dev/provenance/v1"
-    ):
+    document, parse_diagnostics = _parse_json(source)
+    if document is None:
+        return _failure(None, parse_diagnostics[0], parse_status=Status.FAILED)
+    if _text(document.get("_type")) != "https://in-toto.io/Statement/v1":
+        return _failure(
+            EvidenceFormat.SLSA_PROVENANCE,
+            _diagnostic(
+                "INTOTO_STATEMENT_TYPE_UNSUPPORTED",
+                "SLSA provenance must be carried by in-toto Statement v1.",
+                "_type",
+            ),
+            version=_text(document.get("_type")),
+        )
+    if _text(document.get("predicateType")) != "https://slsa.dev/provenance/v1":
         return _failure(
             EvidenceFormat.SLSA_PROVENANCE,
             _diagnostic(
@@ -513,11 +526,37 @@ def parse_slsa_provenance(source: str | Mapping[str, object]) -> AdapterResult:
             ),
             version="v1",
         )
-    document, diagnostics = _parse_json(source)
-    if document is None:
-        return _failure(None, diagnostics[0], parse_status=Status.FAILED)
+    subjects = document.get("subject")
+    if not isinstance(subjects, list) or len(subjects) != 1:
+        return _failure(
+            EvidenceFormat.SLSA_PROVENANCE,
+            _diagnostic(
+                "INTOTO_SUBJECT_CARDINALITY_UNSUPPORTED",
+                "The MVP supports exactly one in-toto subject.",
+                "subject",
+            ),
+            version="v1",
+        )
+    subject_map = _mapping(subjects[0])
+    if subject_map is None:
+        return _failure(
+            EvidenceFormat.SLSA_PROVENANCE,
+            _diagnostic(
+                "INTOTO_SUBJECT_INVALID",
+                "in-toto subject must be an object.",
+                "subject[0]",
+            ),
+            version="v1",
+        )
+    subject, diagnostics = _digest_subject(
+        subject_map.get("name"), subject_map.get("digest"), "subject[0].digest"
+    )
+    if diagnostics or subject is None:
+        return _failure(
+            EvidenceFormat.SLSA_PROVENANCE, diagnostics[0], version="v1"
+        )
     predicate = _mapping(document.get("predicate"))
-    if predicate is None or result.normalized.subject is None:
+    if predicate is None:
         return _failure(
             EvidenceFormat.SLSA_PROVENANCE,
             _diagnostic(
@@ -529,7 +568,7 @@ def parse_slsa_provenance(source: str | Mapping[str, object]) -> AdapterResult:
         )
     return _normalize_slsa_predicate(
         predicate,
-        result.normalized.subject,
+        subject,
         EvidenceFormat.SLSA_PROVENANCE,
         "v1",
     )
@@ -540,8 +579,10 @@ def parse_evidence(
 ) -> AdapterResult:
     """Dispatch an input document without guessing unknown format names."""
     try:
+        if not isinstance(evidence_format, str):
+            raise ValueError
         selected = EvidenceFormat(evidence_format.strip().lower())
-    except (ValueError, AttributeError):
+    except ValueError:
         return _failure(
             None,
             _diagnostic(
