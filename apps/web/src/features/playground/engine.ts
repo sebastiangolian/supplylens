@@ -86,6 +86,8 @@ export interface BrowserAssessment {
 }
 
 const MAX_EVIDENCE_BYTES = 2_000_000;
+const MAX_ARTIFACT_BYTES = 25_000_000;
+const MAX_EVIDENCE_DOCUMENTS = 100;
 const MAX_RULES = 100;
 const SUPPORTED_KINDS = new Set<EvidenceKind>([
   "sbom",
@@ -626,8 +628,27 @@ export async function assessBrowserInput(input: {
   if (input.policy.version !== "1") {
     throw new Error("POLICY_VERSION_UNSUPPORTED");
   }
+  if (!(input.artifactBytes instanceof ArrayBuffer) && !(input.artifactBytes instanceof Uint8Array)) {
+    throw new Error("ARTIFACT_BYTES_INVALID");
+  }
+  if (input.artifactBytes.byteLength > MAX_ARTIFACT_BYTES) {
+    throw new Error("ARTIFACT_SIZE_LIMIT_EXCEEDED");
+  }
   if (!Array.isArray(input.evidence)) {
     throw new Error("EVIDENCE_COLLECTION_INVALID");
+  }
+  if (input.evidence.length > MAX_EVIDENCE_DOCUMENTS) {
+    throw new Error("EVIDENCE_COUNT_LIMIT_EXCEEDED");
+  }
+  if (!Array.isArray(input.policy.rules) || input.policy.rules.length === 0 || input.policy.rules.length > MAX_RULES) {
+    throw new Error("POLICY_RULE_COUNT_INVALID");
+  }
+  const ruleIds = new Set<string>();
+  for (const rule of input.policy.rules) {
+    if (!isRecord(rule) || !nonEmpty(rule.id) || ruleIds.has(rule.id)) {
+      throw new Error("POLICY_RULE_ID_INVALID");
+    }
+    ruleIds.add(rule.id);
   }
   const evidenceIds = new Set<string>();
   for (const item of input.evidence) {
