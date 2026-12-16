@@ -22,6 +22,7 @@ def spdx_document() -> dict[str, object]:
             {
                 "name": "example.whl",
                 "SPDXID": "SPDXRef-Package",
+                "versionInfo": "1.0.0",
                 "checksums": [
                     {"algorithm": "SHA256", "checksumValue": "a" * 64}
                 ],
@@ -41,7 +42,14 @@ def cyclonedx_document() -> dict[str, object]:
                 "hashes": [{"alg": "SHA-256", "content": "a" * 64}],
             }
         },
-        "components": [],
+        "components": [
+            {
+                "type": "library",
+                "name": "dependency",
+                "version": "2.0.0",
+                "purl": "pkg:pypi/dependency@2.0.0",
+            }
+        ],
     }
 
 
@@ -72,6 +80,8 @@ def test_spdx_23_subset_normalizes_described_package_subject() -> None:
     assert result.normalized.format is EvidenceFormat.SPDX
     assert result.normalized.subject is not None
     assert result.normalized.subject.digests[0].algorithm == "sha256"
+    assert result.normalized.components[0].name == "example.whl"
+    assert result.normalized.components[0].version == "1.0.0"
     assert result.authenticity is AuthenticityStatus.NOT_EVALUATED
     assert result.authenticity_status is Status.UNKNOWN
 
@@ -99,6 +109,10 @@ def test_cyclonedx_16_subset_normalizes_metadata_component() -> None:
     assert result.normalized is not None
     assert result.normalized.subject is not None
     assert result.normalized.subject.digests[0].algorithm == "sha256"
+    assert result.normalized.components[0].name == "dependency"
+    assert result.normalized.components[0].purl == (
+        "pkg:pypi/dependency@2.0.0"
+    )
 
 
 def test_cyclonedx_unsupported_version_has_stable_diagnostic() -> None:
