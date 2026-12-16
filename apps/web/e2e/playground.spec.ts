@@ -122,6 +122,69 @@ test("visitor can assess, mutate inputs, inspect failures and export a local rep
   });
 });
 
+test("scenario sharing stays file-based and warns about sensitive content", async ({
+  page,
+}, testInfo) => {
+  const externalRequests: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (!["http://127.0.0.1:4173", "http://localhost:4173"].includes(url.origin)) {
+      externalRequests.push(url.origin);
+    }
+  });
+
+  await page.goto("./");
+  await expect(
+    page.getByText(/never uploaded or placed in a share URL/i),
+  ).toBeVisible();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export scenario JSON" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("supplylens-scenario-v1.json");
+
+  const downloadPath = testInfo.outputPath(download.suggestedFilename());
+  await download.saveAs(downloadPath);
+  const scenario = JSON.parse(
+    await (await import("node:fs/promises")).readFile(downloadPath, "utf8"),
+  ) as Record<string, unknown>;
+  expect(Object.keys(scenario).sort()).toEqual([
+    "configuration",
+    "format",
+    "schema_version",
+  ]);
+  expect(scenario).not.toHaveProperty("shareUrl");
+  expect(scenario).not.toHaveProperty("signatureDemo");
+  expect(scenario).not.toHaveProperty("report");
+  expect(scenario).not.toHaveProperty("trace");
+  expect(externalRequests).toEqual([]);
+});
+
+test("scenario import is keyboard operable and invalid files preserve the workspace", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const artifactName = page.getByRole("textbox", { name: "Artifact name" });
+  await artifactName.fill("keep-current-workspace.bin");
+
+  const chooserPromise = page.waitForEvent("filechooser");
+  const importButton = page.getByRole("button", { name: "Import scenario JSON" });
+  await importButton.focus();
+  await page.keyboard.press("Enter");
+  const chooser = await chooserPromise;
+  await chooser.setFiles({
+    name: "malformed-scenario.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"format":"supplylens-scenario","schema_version":"99"}'),
+  });
+
+  await expect(page.getByRole("alert")).toContainText(
+    "Scenario file must contain only",
+  );
+  await expect(artifactName).toHaveValue("keep-current-workspace.bin");
+  await expect(importButton).toBeVisible();
+});
+
 test("loaded application remains interactive after the browser goes offline", async ({
   page,
 }) => {
