@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 const productName = import.meta.env.VITE_APP_NAME || "SupplyLens";
 
 const capabilities = [
@@ -19,6 +21,10 @@ const capabilities = [
 ];
 
 export default function App() {
+  useEffect(() => {
+    document.title = productName;
+  }, []);
+
   return (
     <main className="shell">
       <nav className="topbar" aria-label="Main navigation">

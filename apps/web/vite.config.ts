@@ -1,5 +1,4 @@
 import { defineConfig, loadEnv } from "vite";
-import react from "@vitejs/plugin-react";
 
 function normalizeBasePath(value: string | undefined): string {
   const base = (value || "/").trim();
@@ -10,9 +9,9 @@ function normalizeBasePath(value: string | undefined): string {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "");
+  const env = loadEnv(mode, process.cwd(), "VITE_");
   return {
     base: normalizeBasePath(env.VITE_BASE_PATH),
-    plugins: [react()],
+    esbuild: { jsx: "automatic" },
   };
 });
