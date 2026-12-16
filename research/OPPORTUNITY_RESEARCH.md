@@ -53,7 +53,7 @@ Evidence labels used below:
 | S6 | [in-toto Attestation Framework](https://github.com/in-toto/attestation/blob/main/spec/README.md) | Spec v1.2 shown by project; accessed 2026-12-16 | Attestation data model |
 | S7 | [SPDX Specifications](https://spdx.dev/use/specifications/) | SPDX 3.0 listed current; accessed 2026-12-16 | SBOM standard and interoperability |
 | S8 | [CycloneDX Specification](https://cyclonedx.org/specification/overview/) | Official specification; accessed 2026-12-16 | Alternative BOM format |
-| S9 | [NIST SP 800-218 SSDF](https://csrc.nist.gov/pubs/sp/800/218/final) | Published 2022-02 | Secure development practices |
+| S9 | [NIST SP 800-218 SSDF](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf) | Published 2022-02 | Secure development practices |
 | S10 | [OpenSSF Scorecard](https://scorecard.dev/) | Official project; accessed 2026-12-16 | Open-source security signals |
 | S11 | [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/) | 2026 edition; resource dated 2025-12-09 | Agentic threat landscape |
 | S12 | [MCP 2026-07-28 specification announcement](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/blog/content/posts/2026-07-28-spec-ga/index.md) | 2026-07-28 | Protocol evolution and interoperability |
