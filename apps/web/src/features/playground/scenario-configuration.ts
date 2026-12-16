@@ -104,7 +104,9 @@ function validatePolicy(value: unknown): asserts value is {
   for (const candidate of value.rules) {
     if (
       !isRecord(candidate) ||
-      Object.keys(candidate).some((key) => !["id", "requirement", "required", "parameters"].includes(key)) ||
+      Object.keys(candidate).some(
+        (key) => !["id", "requirement", "required", "parameters"].includes(key),
+      ) ||
       typeof candidate.id !== "string" ||
       !candidate.id.trim() ||
       candidate.id.length > 128 ||
@@ -114,7 +116,9 @@ function validatePolicy(value: unknown): asserts value is {
       !requirements.has(candidate.requirement) ||
       (candidate.required !== undefined && typeof candidate.required !== "boolean")
     ) {
-      fail("Policy contains an invalid rule, duplicate rule id or unsupported requirement.");
+      fail(
+        "Policy contains an invalid rule, duplicate rule id or unsupported requirement.",
+      );
     }
     ids.add(candidate.id);
 
@@ -132,7 +136,9 @@ function validatePolicy(value: unknown): asserts value is {
         typeof parameter !== "string" ||
         parameter.length > 512
       ) {
-        fail("Policy parameter keys must be at most 64 characters and values at most 512 characters.");
+        fail(
+          "Policy parameter keys must be at most 64 characters and values at most 512 characters.",
+        );
       }
     }
 
@@ -148,7 +154,9 @@ function validatePolicy(value: unknown): asserts value is {
       keys.length !== expected.length ||
       expected.some((key) => !Object.prototype.hasOwnProperty.call(parameters, key))
     ) {
-      fail(`Policy requirement "${candidate.requirement}" has missing or unsupported parameters.`);
+      fail(
+        `Policy requirement "${candidate.requirement}" has missing or unsupported parameters.`,
+      );
     }
     if (
       expected[0] === "kind" &&
@@ -198,7 +206,9 @@ function validateEvidence(value: unknown): asserts value is Array<{
         fail(`${item.kind.toUpperCase()} document contains invalid JSON.`);
       }
       if (!isRecord(parsed)) {
-        fail(`${item.kind.toUpperCase()} document must have a JSON object at its root.`);
+        fail(
+          `${item.kind.toUpperCase()} document must have a JSON object at its root.`,
+        );
       }
     }
   }
@@ -231,7 +241,9 @@ export function createScenarioConfiguration(input: {
   validatePolicy(policy);
 
   const evidence = [
-    ...(input.sbomText.trim() ? [{ kind: "sbom" as const, content: input.sbomText }] : []),
+    ...(input.sbomText.trim()
+      ? [{ kind: "sbom" as const, content: input.sbomText }]
+      : []),
     ...(input.provenanceText.trim()
       ? [{ kind: "provenance" as const, content: input.provenanceText }]
       : []),
@@ -242,7 +254,9 @@ export function createScenarioConfiguration(input: {
     input.artifactEncoding === "utf-8"
       ? {
           encoding: "utf-8",
-          data: input.artifactText ?? new TextDecoder("utf-8", { fatal: true }).decode(input.artifactBytes),
+          data:
+            input.artifactText ??
+            new TextDecoder("utf-8", { fatal: true }).decode(input.artifactBytes),
         }
       : { encoding: "base64", data: encodeBase64(input.artifactBytes) };
 
@@ -267,7 +281,9 @@ export function serializeScenarioConfiguration(
   return serialized;
 }
 
-export function parseScenarioConfiguration(source: string): ParsedScenarioConfiguration {
+export function parseScenarioConfiguration(
+  source: string,
+): ParsedScenarioConfiguration {
   if (encoder.encode(source).byteLength > MAX_SCENARIO_FILE_BYTES) {
     fail("Scenario file exceeds the 38 MB import limit.");
   }
@@ -287,7 +303,9 @@ export function parseScenarioConfiguration(source: string): ParsedScenarioConfig
     fail("This file is not a SupplyLens scenario configuration.");
   }
   if (value.schema_version !== SCENARIO_SCHEMA_VERSION) {
-    fail(`Unsupported scenario schema version: ${String(value.schema_version)}. This playground supports version 1.`);
+    fail(
+      `Unsupported scenario schema version: ${String(value.schema_version)}. This playground supports version 1.`,
+    );
   }
 
   const configuration = value.configuration;
@@ -339,7 +357,8 @@ export function parseScenarioConfiguration(source: string): ParsedScenarioConfig
 
   validateEvidence(configuration.evidence);
   validatePolicy(configuration.policy);
-  const sbomText = configuration.evidence.find((item) => item.kind === "sbom")?.content ?? "";
+  const sbomText =
+    configuration.evidence.find((item) => item.kind === "sbom")?.content ?? "";
   const provenanceText =
     configuration.evidence.find((item) => item.kind === "provenance")?.content ?? "";
   const policySource = JSON.stringify(configuration.policy);
