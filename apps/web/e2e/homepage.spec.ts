@@ -180,11 +180,11 @@ for (const viewport of viewports) {
     }));
     expect(
       dimensions.documentWidth,
-      `document width ${dimensions.documentWidth}px exceeds viewport ${dimensions.viewportWidth}px`,
+      `doc ${dimensions.documentWidth}px > ${dimensions.viewportWidth}px`,
     ).toBeLessThanOrEqual(dimensions.viewportWidth);
     expect(
       dimensions.bodyWidth,
-      `body width ${dimensions.bodyWidth}px exceeds viewport ${dimensions.viewportWidth}px`,
+      `body ${dimensions.bodyWidth}px > ${dimensions.viewportWidth}px`,
     ).toBeLessThanOrEqual(dimensions.viewportWidth);
 
     const accessibility = await new AxeBuilder({ page })
