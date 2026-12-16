@@ -24,7 +24,7 @@ class ArtifactSubject:
         if not isinstance(self.digests, tuple) or not self.digests:
             raise DomainError(
                 ErrorCode.INVALID_VALUE,
-                "Artifact subject requires a non-empty immutable digest tuple.",
+                "Artifact subject requires at least one digest in an immutable tuple.",
             )
         if any(not isinstance(item, Digest) for item in self.digests):
             raise DomainError(ErrorCode.INVALID_VALUE, "Artifact digests must be Digest values.")
