@@ -287,8 +287,9 @@ export function PlaygroundWorkspace() {
               if (file) setArtifactName(file.name);
               invalidateReport();
             }} aria-label="Select local artifact file" />
-            {artifactFile && <span className="field-hint">Selected: {artifactFile.name} · {(artifactFile.size / 1_000_000).toFixed(2)} MB <button type="button" className="inline-button" onClick={() => { setArtifactFile(null); setFileInputKey((key) => key + 1); }}>Remove file</button></span>}
+            
           </label>
+          {artifactFile && <p className="field-hint" role="status">Selected file: {artifactFile.name} <button type="button" className="inline-button" onClick={() => { setArtifactFile(null); setFileInputKey((key) => key + 1); }}>Remove selected file</button></p>}
           <label className="playground-field">
             <span>Or UTF-8 artifact content</span>
             <textarea value={artifactText} onChange={(event) => { setArtifactText(event.target.value); setArtifactFile(null); invalidateReport(); }} rows={3} aria-label="Artifact content" />
