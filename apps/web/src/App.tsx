@@ -30,9 +30,7 @@ export default function App() {
     <main className="shell">
       <nav className="topbar" aria-label="Main navigation">
         <a className="wordmark" href="./" aria-label={`${productName} home`}>
-          <span className="mark" aria-hidden="true">
-            S
-          </span>
+          <span className="mark" aria-hidden="true">S</span>
           <span>{productName}</span>
         </a>
         <span className="status">
