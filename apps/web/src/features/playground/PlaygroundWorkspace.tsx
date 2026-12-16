@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createScenarioDocuments, type Scenario } from "./scenarios";
 import {
   assessBrowserInputWithTrace,
-  sha256,
   type BrowserAssessment,
   type ExecutionTraceEvent,
   type PolicyRule,
