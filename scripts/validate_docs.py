@@ -161,7 +161,9 @@ def validate_selected_concept(documents: dict[str, str]) -> None:
     ):
         content = documents[path]
         require("SupplyLens" in content, f"{path}: selected product name is missing.")
-        require("Open-Source Software Supply Chain Evidence Analyzer" in content,
+        require(content.startswith("# SupplyLens"), f"{path}: document title must identify SupplyLens.")
+    for path in ("docs/PRODUCT_SPEC.md", "docs/ROADMAP.md", "docs/QUALITY_GATES.md"):
+        require("Open-Source Software Supply Chain Evidence Analyzer" in documents[path],
                 f"{path}: canonical product identity is missing.")
 
     product = documents["docs/PRODUCT_SPEC.md"]
