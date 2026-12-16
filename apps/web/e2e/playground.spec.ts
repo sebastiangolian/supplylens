@@ -61,7 +61,7 @@ test("visitor can assess, mutate inputs, inspect failures and export a local rep
   await page.screenshot({ path: testInfo.outputPath("playground-mobile.png"), fullPage: true });
 });
 
-test("cached application remains interactive after the browser goes offline", async ({ page }) => {
+test("loaded application remains interactive after the browser goes offline", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Inspect an artifact/ })).toBeVisible();
 
