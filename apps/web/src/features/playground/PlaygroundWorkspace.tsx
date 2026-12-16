@@ -151,8 +151,8 @@ export function PlaygroundWorkspace() {
         </label>
         <label className="playground-field">
           <span>
-            Evidence JSON (SPDX 2.3, CycloneDX 1.5/1.6, in-toto Statement v1 / SLSA
-            v1)
+            Evidence JSON (SPDX 2.3, CycloneDX 1.5/1.6,
+            in-toto Statement v1 / SLSA v1)
           </span>
           <textarea
             value={evidenceText}
@@ -160,7 +160,7 @@ export function PlaygroundWorkspace() {
             rows={10}
             spellCheck={false}
             aria-label="Evidence JSON"
-            placeholder="Paste one supported SBOM/provenance JSON object or an array of documents…"
+            placeholder="Paste supported JSON object or array…"
           />
         </label>
         <label className="playground-field">
