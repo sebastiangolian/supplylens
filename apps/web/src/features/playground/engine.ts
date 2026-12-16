@@ -127,6 +127,45 @@ function digestList(value: unknown): Digest[] {
   return result;
 }
 
+function hasUnsupportedDigestAlgorithm(
+  document: Record<string, unknown>,
+  format: string,
+): boolean {
+  let digestMaps: unknown[] = [];
+  if (format === "spdx") {
+    const packages = Array.isArray(document.packages) ? document.packages : [];
+    const described = Array.isArray(document.documentDescribes)
+      ? document.documentDescribes
+      : [];
+    digestMaps = packages
+      .filter((item) => isRecord(item) && described.includes(item.SPDXID))
+      .flatMap((item) => {
+        if (!isRecord(item) || !Array.isArray(item.checksums)) return [];
+        return item.checksums.flatMap((checksum) => {
+          if (!isRecord(checksum) || !nonEmpty(checksum.algorithm)) return [];
+          return [checksum.algorithm];
+        });
+      });
+  } else if (format === "cyclonedx") {
+    const metadata = isRecord(document.metadata) ? document.metadata : {};
+    const component = isRecord(metadata.component) ? metadata.component : {};
+    const hashes = Array.isArray(component.hashes) ? component.hashes : [];
+    digestMaps = hashes.flatMap((item) =>
+      isRecord(item) && nonEmpty(item.alg) ? [item.alg] : [],
+    );
+  } else {
+    const subjects = Array.isArray(document.subject) ? document.subject : [];
+    const subject = isRecord(subjects[0]) ? subjects[0] : {};
+    const digest = isRecord(subject.digest) ? subject.digest : {};
+    digestMaps = Object.keys(digest);
+  }
+  return digestMaps.some(
+    (algorithm) =>
+      typeof algorithm !== "string" ||
+      algorithm.toLowerCase().replaceAll("-", "") !== "sha256",
+  );
+}
+
 function extractSubject(document: Record<string, unknown>, format: string): Digest[] {
   if (format === "spdx") {
     const packages = Array.isArray(document.packages) ? document.packages : [];
@@ -264,6 +303,18 @@ export function parseEvidence(
       subjectBinding: "unknown",
       subjectDigests: [],
       diagnostics: ["INTOTO_PREDICATE_UNSUPPORTED"],
+    };
+  }
+  if (hasUnsupportedDigestAlgorithm(parsed, format)) {
+    return {
+      id,
+      kind,
+      format,
+      formatVersion: version,
+      status: "unsupported",
+      subjectBinding: "unknown",
+      subjectDigests: [],
+      diagnostics: ["EVIDENCE_SUBJECT_DIGEST_ALGORITHM_UNSUPPORTED"],
     };
   }
   const subjectDigests = extractSubject(parsed, format);
