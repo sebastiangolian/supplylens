@@ -1,0 +1,161 @@
+"""Conformance and negative tests for supported evidence adapter subsets."""
+
+from supplylens.adapters.evidence import (
+    AuthenticityStatus,
+    EvidenceFormat,
+    parse_cyclonedx,
+    parse_evidence,
+    parse_intoto_statement,
+    parse_slsa_provenance,
+    parse_spdx,
+)
+from supplylens.domain.status import Status
+
+
+def spdx_document() -> dict[str, object]:
+    return {
+        "spdxVersion": "SPDX-2.3",
+        "SPDXID": "SPDXRef-DOCUMENT",
+        "name": "example",
+        "documentDescribes": ["SPDXRef-Package"],
+        "packages": [
+            {
+                "name": "example.whl",
+                "SPDXID": "SPDXRef-Package",
+                "checksums": [
+                    {"algorithm": "SHA256", "checksumValue": "a" * 64}
+                ],
+            }
+        ],
+    }
+
+
+def cyclonedx_document() -> dict[str, object]:
+    return {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "metadata": {
+            "component": {
+                "type": "application",
+                "name": "example.whl",
+                "hashes": [{"alg": "SHA-256", "content": "a" * 64}],
+            }
+        },
+        "components": [],
+    }
+
+
+def intoto_document(
+    *, predicate_type: str = "https://slsa.dev/provenance/v1"
+) -> dict[str, object]:
+    return {
+        "_type": "https://in-toto.io/Statement/v1",
+        "subject": [
+            {
+                "name": "example.whl",
+                "digest": {"sha256": "a" * 64},
+            }
+        ],
+        "predicateType": predicate_type,
+        "predicate": {
+            "buildDefinition": {"buildType": "https://example.test/build/v1"},
+            "runDetails": {"builder": {"id": "https://builder.example.test"}},
+        },
+    }
+
+
+def test_spdx_23_subset_normalizes_described_package_subject() -> None:
+    result = parse_spdx(spdx_document())
+    assert result.parse_status is Status.PASSED
+    assert result.validation.status is Status.PASSED
+    assert result.normalized is not None
+    assert result.normalized.format is EvidenceFormat.SPDX
+    assert result.normalized.subject is not None
+    assert result.normalized.subject.digests[0].algorithm == "sha256"
+    assert result.authenticity is AuthenticityStatus.NOT_EVALUATED
+    assert result.authenticity_status is Status.UNKNOWN
+
+
+def test_spdx_unsupported_version_is_not_treated_as_valid() -> None:
+    document = spdx_document()
+    document["spdxVersion"] = "SPDX-3.0"
+    result = parse_spdx(document)
+    assert result.validation.status is Status.UNSUPPORTED
+    assert result.normalized is None
+    assert result.diagnostics[0].code == "SPDX_VERSION_UNSUPPORTED"
+
+
+def test_spdx_malformed_package_entry_does_not_crash() -> None:
+    document = spdx_document()
+    document["packages"] = [None]
+    result = parse_spdx(document)
+    assert result.validation.status is Status.FAILED
+    assert result.normalized is None
+
+
+def test_cyclonedx_16_subset_normalizes_metadata_component() -> None:
+    result = parse_cyclonedx(cyclonedx_document())
+    assert result.validation.status is Status.PASSED
+    assert result.normalized is not None
+    assert result.normalized.subject is not None
+    assert result.normalized.subject.digests[0].algorithm == "sha256"
+
+
+def test_cyclonedx_unsupported_version_has_stable_diagnostic() -> None:
+    document = cyclonedx_document()
+    document["specVersion"] = "1.7"
+    result = parse_cyclonedx(document)
+    assert result.validation.status is Status.UNSUPPORTED
+    assert result.diagnostics[0].code == "CYCLONEDX_VERSION_UNSUPPORTED"
+
+
+def test_intoto_statement_preserves_unsupported_predicate_diagnostic() -> None:
+    result = parse_intoto_statement(
+        intoto_document(predicate_type="https://example.test/unknown/v1")
+    )
+    assert result.validation.status is Status.UNSUPPORTED
+    assert result.normalized is None
+    assert result.diagnostics[0].code == "INTOTO_PREDICATE_UNSUPPORTED"
+
+
+def test_intoto_supported_statement_normalizes_slsa_v1_claims() -> None:
+    result = parse_intoto_statement(intoto_document())
+    assert result.validation.status is Status.PASSED
+    assert result.normalized is not None
+    assert result.normalized.kind.value == "provenance"
+    assert dict(result.normalized.attributes)["builder_id"] == (
+        "https://builder.example.test"
+    )
+
+
+def test_slsa_provenance_v1_adapter_is_independent_format_entrypoint() -> None:
+    result = parse_slsa_provenance(intoto_document())
+    assert result.format is EvidenceFormat.SLSA_PROVENANCE
+    assert result.validation.status is Status.PASSED
+    assert result.normalized is not None
+    assert dict(result.normalized.attributes)["build_type"] == (
+        "https://example.test/build/v1"
+    )
+
+
+def test_slsa_unsupported_predicate_is_reported_as_unsupported() -> None:
+    result = parse_slsa_provenance(
+        intoto_document(predicate_type="https://slsa.dev/provenance/v0.2")
+    )
+    assert result.format is EvidenceFormat.SLSA_PROVENANCE
+    assert result.validation.status is Status.UNSUPPORTED
+    assert result.diagnostics[0].code == "SLSA_PREDICATE_UNSUPPORTED"
+
+
+def test_malformed_json_is_parse_failure_not_authenticity_failure() -> None:
+    result = parse_spdx("{not-json")
+    assert result.parse_status is Status.FAILED
+    assert result.validation.status is Status.FAILED
+    assert result.authenticity_status is Status.UNKNOWN
+    assert result.diagnostics[0].code == "EVIDENCE_JSON_MALFORMED"
+
+
+def test_dispatch_does_not_guess_unknown_formats() -> None:
+    result = parse_evidence("custom-format", {})
+    assert result.validation.status is Status.UNSUPPORTED
+    assert result.diagnostics[0].code == "EVIDENCE_FORMAT_UNSUPPORTED"
