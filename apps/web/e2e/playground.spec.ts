@@ -69,7 +69,9 @@ test("cached application remains interactive after the browser goes offline", as
   await page.getByRole("button", { name: "Load example" }).click();
   await expect(page.getByText(/Assessment updated\. Policy outcome:/)).toBeVisible();
   await expect(page.locator(".digest-card code")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Download current assessment report as JSON" })).toBeVisible();
+  const offlineDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download current assessment report as JSON" }).click();
+  expect((await offlineDownload).suggestedFilename()).toBe("supplylens-assessment-report-v1.json");
 });
 
 test("missing and malformed evidence stay explicit and signature controls stay simulated", async ({ page }) => {
