@@ -1,0 +1,279 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  color: #eaf0f2;
+  background: #101820;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --muted: #9aaab2;
+  --accent: #b7f36b;
+  --line: rgba(224, 239, 242, 0.13);
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.shell {
+  width: min(1120px, calc(100% - 64px));
+  margin: 0 auto;
+}
+
+.topbar {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.wordmark {
+  display: inline-flex;
+  gap: 11px;
+  align-items: center;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  color: #101820;
+  background: var(--accent);
+  font-weight: 800;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 14px #b7f36688;
+}
+
+.hero {
+  padding: 112px 0 120px;
+  max-width: 800px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin: 26px 0 22px;
+  font-size: clamp(44px, 7vw, 78px);
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+}
+
+h1 span {
+  color: #91a3ac;
+}
+
+.intro {
+  max-width: 590px;
+  color: #b4c1c6;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 36px;
+}
+
+.primary-link {
+  display: inline-flex;
+  gap: 20px;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: #14200f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.version {
+  color: #80919a;
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.capabilities {
+  padding: 40px 0 100px;
+  border-top: 1px solid var(--line);
+}
+
+.section-heading {
+  margin-bottom: 34px;
+}
+
+h2 {
+  margin: 14px 0 0;
+  font-size: clamp(25px, 4vw, 38px);
+  letter-spacing: -0.045em;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.capability {
+  min-height: 190px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #15212a;
+}
+
+.card-number {
+  color: var(--accent);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+h3 {
+  margin: 32px 0 9px;
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+
+.capability p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+footer {
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  color: #82939b;
+  font-size: 11px;
+}
+
+footer span:first-child {
+  color: #eaf0f2;
+  font-weight: 700;
+}
+
+@media (max-width: 680px) {
+  .shell {
+    width: min(100% - 36px, 560px);
+  }
+
+  .topbar {
+    height: 68px;
+  }
+
+  .status {
+    font-size: 10px;
+  }
+
+  .hero {
+    padding: 82px 0 88px;
+  }
+
+  .hero-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 17px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .capability {
+    min-height: 160px;
+  }
+
+  h3 {
+    margin-top: 22px;
+  }
+
+  footer {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    padding: 18px 0;
+  }
+}
+
+.workspace,
+.playground {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 36px;
+  align-items: start;
+  padding: 40px 0;
+  border-top: 1px solid var(--line);
+}
+
+.workspace h2,
+.playground h2 {
+  font-size: clamp(22px, 3vw, 30px);
+}
+
+.workspace-note {
+  max-width: 560px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+@media (max-width: 680px) {
+  .workspace,
+  .playground {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

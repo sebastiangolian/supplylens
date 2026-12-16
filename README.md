@@ -1,25 +1,149 @@
-# SupplyLens — Open-Source Software Supply Chain Evidence Analyzer
+# SupplyLens
 
-This repository contains the research, product specification and technical architecture for **SupplyLens**, the selected flagship open-source portfolio project. SupplyLens analyzes software supply-chain evidence for one exact artifact, correlating artifact digests, SBOMs, build provenance, signatures and explicit policy requirements.
+**Understand the evidence behind a software artifact.**
 
-The research comparison selected SupplyLens as the unique winner with a weighted score of **8.70/10**. The current repository phase defines the product and implementation plan; it does not yet contain the application implementation.
+SupplyLens is an open-source, local-first software supply-chain evidence analyzer. It is designed to help maintainers and consumers inspect whether SBOMs, build provenance and signing evidence relate to one exact artifact, what checks were actually performed, and why a declared release policy passed, failed or remained inconclusive.
 
-## Documentation
+> **Project status:** foundational application bootstrap. The repository currently contains the Python package/CLI scaffold, React/TypeScript application shell, shared JSON contracts and developer tooling. Full evidence parsing, native Sigstore verification, policy evaluation, report generation, local API and the interactive assessment playground are planned follow-on work; this bootstrap does not claim those capabilities are implemented.
 
-- [Product specification](docs/PRODUCT_SPEC.md) — vision, users, journeys, MVP, non-goals and success measures.
-- [Technical architecture](docs/ARCHITECTURE.md) — system boundaries, domain model, data contracts, API/CLI, adapters and processing flows.
-- [Demo playground boundary](docs/DEMO_PLAYGROUND.md) — real browser-side behavior, simulated signature scenarios and no-credentials journey.
-- [Security and reliability](docs/SECURITY_RELIABILITY.md) — threat model, input limits, trust roots, privacy and operational controls.
-- [Implementation roadmap](docs/ROADMAP.md) — milestones M0–M8 and their exit criteria.
-- [Non-functional requirements and CI gates](docs/QUALITY_GATES.md) — measurable targets and automated acceptance evidence.
-- [Architecture Decision Records](docs/adr/) — technology, local-first execution, trust boundary, standards, policy engine and Pages demo decisions.
-- [Opportunity research](research/OPPORTUNITY_RESEARCH.md) — market/problem research and candidate concepts.
-- [Idea comparison](research/IDEA_COMPARISON.md) — weighted scorecard and selected winner.
+## Why SupplyLens?
 
-## Product boundary
+A software release may include several independent evidence documents: an SBOM, build provenance and a signature/attestation. Individually well-formed documents can still refer to another artifact, assert an unexpected identity, omit required claims or fail a consumer's policy.
 
-SupplyLens is an evidence analyzer, not a malware scanner or universal software-safety certification. The planned native Python toolchain performs supported parsing and configured cryptographic verification locally. The planned GitHub Pages playground performs real bounded SHA-256 hashing, evidence matching and representative policy evaluation in the browser; it does not claim native Sigstore verification.
+SupplyLens is intended to make those distinctions visible. It is an evidence-correlation layer, not an artifact registry, SBOM generator, vulnerability scanner, malware detector or universal software-safety certification.
 
-## Validation
+Core principles:
 
-Pull requests run research and documentation validation, including required-file/section checks, Markdown lint, relative/external link checks and Mermaid syntax validation. Application-specific test commands in the roadmap and quality gates are implementation targets, not claims that application code already exists.
+- **Artifact-specific:** assessments are scoped to the exact artifact and its digest.
+- **Evidence before assertion:** show the checks and source evidence behind each conclusion.
+- **Explicit trust:** signer identity, issuer, trust roots and policy are configuration, never hidden defaults.
+- **Unknown is not safe:** missing and unsupported evidence are not treated as successful verification.
+- **Reproducible:** equivalent normalized inputs and configuration should produce equivalent reports.
+- **Local-first:** process user-selected artifacts locally by default, without a hosted account or telemetry.
+- **Honest browser demo:** distinguish real browser-side computation from illustrative signature scenarios and native cryptographic verification.
+
+## Architecture
+
+The repository is a monorepo with explicit runtime boundaries:
+
+| Area | Responsibility |
+|---|---|
+| `packages/supplylens/` | Python domain/application package and CLI; future native evidence adapters and cryptographic verification |
+| `apps/web/` | React + TypeScript UI and static GitHub Pages playground |
+| `contracts/` | Versioned, language-neutral JSON Schemas and examples shared across runtimes |
+| `fixtures/` | Deterministic test evidence and artifact fixtures; never production trust material |
+| `tests/` | Cross-runtime conformance and end-to-end tests |
+| `docs/adr/` | Accepted architecture decisions |
+
+The Python core is the authoritative native path. CLI and any future local API should use the same application services. The browser application is a separate, bounded runtime: the planned Pages demo can perform local SHA-256, supported-subset validation, subject matching and constrained demo-policy evaluation, but it does not perform native Sigstore certificate-chain or transparency-log verification and must not claim that it does.
+
+Read the [product specification](docs/PRODUCT_SPEC.md), [technical architecture](docs/ARCHITECTURE.md), [repository structure](docs/REPOSITORY_STRUCTURE.md), [demo boundary](docs/DEMO_PLAYGROUND.md), [security and reliability requirements](docs/SECURITY_RELIABILITY.md) and [implementation roadmap](docs/ROADMAP.md) for details. The six accepted decisions are in [docs/adr](docs/adr/).
+
+## Requirements
+
+- Python **3.12+**
+- [uv](https://docs.astral.sh/uv/) for reproducible Python environments and builds
+- Node.js **22.13+**
+- npm **10.9+**
+
+Versions of project dependencies are pinned in `pyproject.toml` / `uv.lock` and the npm manifests / `package-lock.json`.
+
+## Quick start
+
+Clone the repository, then from its root:
+
+```bash
+npm ci
+uv sync --locked --all-groups
+```
+
+Start the web development server:
+
+```bash
+npm run dev
+```
+
+The Python package and CLI can be exercised in the managed environment:
+
+```bash
+uv run supplylens --help
+```
+
+## Commands
+
+Run these commands from the repository root.
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Vite development server for the web workspace |
+| `npm run preview` | Preview the production web build |
+| `npm run format` | Apply Prettier and Ruff formatters |
+| `npm run format:check` | Check formatting without modifying files |
+| `npm run lint` | Run ESLint and Ruff |
+| `npm run typecheck` | Run TypeScript and mypy checks |
+| `npm run test` | Run Vitest and pytest |
+| `npm run build` | Build the static web application and Python distributions |
+| `npm run check` | Run the complete formatting, lint, type, test and build gate |
+
+Python-specific commands:
+
+```bash
+uv run ruff check packages/supplylens
+uv run ruff format --check packages/supplylens
+uv run mypy
+uv run pytest
+uv build
+```
+
+## Configuration and GitHub Pages
+
+The product identity and deployment path are configuration values, not assumptions based on this repository's temporary name.
+
+For a local web build, Vite reads the following optional variables:
+
+- `VITE_APP_NAME` — display name; defaults to `SupplyLens`.
+- `VITE_BASE_PATH` — absolute deployment path beginning with one slash; defaults to `/`. A trailing slash is normalized.
+
+Example:
+
+```bash
+VITE_APP_NAME="SupplyLens Preview" VITE_BASE_PATH="/preview/" npm run build:web
+```
+
+The static frontend build is prepared for GitHub Pages through the configurable base path. A Pages deployment workflow is not part of this bootstrap step; deployment wiring belongs to the dedicated publication work. The built app must be served under the configured base path (including when the repository name changes) and does not require a Python server.
+
+Do not place secrets in `VITE_*` variables: Vite embeds these values into public client-side assets.
+
+## Testing and CI
+
+GitHub Actions runs the application quality workflow on pull requests and branch pushes. It uses npm and uv caches, locked dependency installation, read-only repository permissions and the same root quality gate documented above.
+
+The full local equivalent is:
+
+```bash
+npm ci
+uv sync --locked --all-groups
+npm run check
+```
+
+The repository also retains separate documentation and research validation workflows; application changes should not weaken or replace those checks.
+
+## Security and privacy
+
+- Do not commit credentials, API tokens, private keys, real private artifacts or production trust roots.
+- Local environment files are ignored by Git; commit only non-secret examples.
+- Treat evidence documents, manifests, archives and policies as untrusted input.
+- Never treat parser success, evidence presence or digest matching as proof of signer authenticity.
+- Keep `verified`, `passed`, `failed`, `missing`, `unknown`, `unsupported`, `error` and `not_applicable` semantically distinct.
+- The browser demo must explicitly identify simulated signature outcomes and its cryptographic limitations.
+- Keep default workflows local and free of telemetry or implicit network uploads.
+
+See [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [security/reliability requirements](docs/SECURITY_RELIABILITY.md).
+
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before making changes. Architectural changes to trust boundaries, evidence standards, policy semantics or deployment should be supported by an ADR.
+
+## License
+
+SupplyLens is released under the [MIT License](LICENSE).
