@@ -132,6 +132,11 @@ def _validate_rule(rule: PolicyRule) -> Requirement:
         ) from error
 
     parameters = _parameters(rule)
+    if any(not value.strip() for value in parameters.values()):
+        raise DomainError(
+            ErrorCode.INVALID_RULE,
+            "Policy rule parameter values must not be blank.",
+        )
     allowed = {
         Requirement.EVIDENCE_REQUIRED: {"kind"},
         Requirement.DIGEST_MATCH: set(),
