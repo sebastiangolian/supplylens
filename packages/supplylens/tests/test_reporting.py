@@ -216,7 +216,6 @@ def test_unperformed_checks_cannot_be_reported_as_successful() -> None:
         build_assessment_report(assessment(), unperformed_checks=(passed,))
 
 
-
 def test_not_applicable_evidence_dimensions_are_not_promoted_to_passed() -> None:
     item = EvidenceDocument(
         "signature-1",
