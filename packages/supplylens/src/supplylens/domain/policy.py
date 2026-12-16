@@ -27,6 +27,17 @@ class PolicyRule:
                 ErrorCode.EMPTY_REQUIRED_VALUE,
                 "Policy rule ID and requirement must not be empty.",
             )
+        if not isinstance(self.parameters, tuple) or any(
+            not isinstance(item, tuple)
+            or len(item) != 2
+            or not isinstance(item[0], str)
+            or not isinstance(item[1], str)
+            for item in self.parameters
+        ):
+            raise DomainError(
+                ErrorCode.INVALID_RULE,
+                "Rule parameters must be an immutable tuple of string pairs.",
+            )
         keys = [key for key, _ in self.parameters]
         if len(keys) != len(set(keys)):
             raise DomainError(
@@ -70,6 +81,13 @@ class Policy:
                 ErrorCode.INVALID_POLICY,
                 "A policy must contain between 1 and 100 rules.",
             )
+        if not isinstance(self.rules, tuple) or any(
+            not isinstance(rule, PolicyRule) for rule in self.rules
+        ):
+            raise DomainError(
+                ErrorCode.INVALID_POLICY,
+                "Policy rules must be an immutable tuple of PolicyRule values.",
+            )
         ids = [rule.rule_id for rule in self.rules]
         if len(ids) != len(set(ids)):
             raise DomainError(
@@ -98,6 +116,14 @@ class RuleResult:
                 ErrorCode.EMPTY_REQUIRED_VALUE,
                 "Rule result ID and explanation must not be empty.",
             )
+        if not isinstance(self.evidence_refs, tuple) or any(
+            not isinstance(ref, str) or not ref.strip()
+            for ref in self.evidence_refs
+        ):
+            raise DomainError(
+                ErrorCode.INVALID_VALUE,
+                "Evidence references must be an immutable tuple of non-empty strings.",
+            )
         if len(self.evidence_refs) != len(set(self.evidence_refs)):
             raise DomainError(
                 ErrorCode.DUPLICATE_ID,
@@ -119,6 +145,13 @@ class PolicyEvaluation:
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
                 "Policy evaluation identity must not be empty.",
+            )
+        if not isinstance(self.rules, tuple) or any(
+            not isinstance(result, RuleResult) for result in self.rules
+        ):
+            raise DomainError(
+                ErrorCode.INVALID_POLICY,
+                "Policy results must be an immutable tuple of RuleResult values.",
             )
         ids = [result.rule_id for result in self.rules]
         if len(ids) != len(set(ids)):
