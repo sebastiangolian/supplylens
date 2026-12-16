@@ -215,6 +215,20 @@ describe("browser evidence standards boundaries", () => {
     expect(result.subjectBinding).toBe("passed");
   });
 
+  it("fails malformed supported evidence structures", () => {
+    const malformedSlsa = parseEvidence(
+      "slsa",
+      JSON.stringify({
+        _type: "https://in-toto.io/Statement/v1",
+        subject: [{ name: "release", digest: { sha256: artifactDigest } }],
+        predicateType: "https://slsa.dev/provenance/v1",
+        predicate: { buildDefinition: {}, runDetails: {} },
+      }),
+      { algorithm: "sha256", value: artifactDigest },
+    );
+    expect(malformedSlsa.status).toBe("failed");
+  });
+
   it("rejects unsupported in-toto predicates and digest algorithms", () => {
     const statement = JSON.stringify({
       _type: "https://in-toto.io/Statement/v1",
