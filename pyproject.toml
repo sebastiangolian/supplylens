@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "supplylens"
+version = "0.1.0"
+description = "Understand the evidence behind a software artifact."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "SupplyLens contributors" }]
+dependencies = []
+
+[project.scripts]
+supplylens = "supplylens.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "packages/supplylens/src" }
+
+[tool.setuptools.packages.find]
+where = ["packages/supplylens/src"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages/supplylens/tests"]
+pythonpath = ["packages/supplylens/src"]
