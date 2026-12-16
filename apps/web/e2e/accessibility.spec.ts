@@ -10,41 +10,73 @@ const viewports = [
   { width: 1440, height: 900, name: "desktop" },
 ];
 
-test("all form controls have accessible names and navigation is keyboard reachable", async ({ page }) => {
-  await page.goto("./");
-  await expect(page.getByRole("main")).toBeVisible();
-  await page.keyboard.press("Tab");
-  const skipLink = page.getByRole("link", { name: "Skip to main content" });
-  await expect(skipLink).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#main-content$/);
+test(
+  "all form controls have accessible names and navigation is keyboard reachable",
+  async ({ page }) => {
+    await page.goto("./");
+    await expect(page.getByRole("main")).toBeVisible();
+    await page.keyboard.press("Tab");
+    const skipLink = page.getByRole("link", { name: "Skip to main content" });
+    await expect(skipLink).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#main-content$/);
 
-  await expect(page.getByRole("combobox", { name: /Example scenario/ })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: /Artifact name/ })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: /Or UTF-8 artifact content/ })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: /SBOM document/ })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: /Provenance document/ })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: /Policy definition/ })).toBeVisible();
-  await expect(page.getByLabel("Select local artifact file")).toBeAttached();
-});
+    await expect(
+      page.getByRole("combobox", { name: /Example scenario/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: /Artifact name/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: /Or UTF-8 artifact content/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: /SBOM document/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: /Provenance document/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: /Policy definition/ }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Select local artifact file")).toBeAttached();
+  },
+);
 
 for (const viewport of viewports) {
-  test("has no horizontal overflow and passes axe at " + viewport.name, async ({ page }) => {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.goto("./");
-    await expect(page.getByRole("heading", { name: /Inspect an artifact/ })).toBeVisible();
+  test(
+    "has no horizontal overflow and passes axe at " + viewport.name,
+    async ({ page }) => {
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await page.goto("./");
+      await expect(
+        page.getByRole("heading", { name: /Inspect an artifact/ }),
+      ).toBeVisible();
 
-    const dimensions = await page.evaluate(() => ({
-      documentWidth: document.documentElement.scrollWidth,
-      viewportWidth: document.documentElement.clientWidth,
-      bodyWidth: document.body.scrollWidth,
-    }));
-    expect(dimensions.documentWidth, "document must not overflow horizontally").toBeLessThanOrEqual(dimensions.viewportWidth);
-    expect(dimensions.bodyWidth, "body must not overflow horizontally").toBeLessThanOrEqual(dimensions.viewportWidth);
+      const dimensions = await page.evaluate(() => ({
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: document.documentElement.clientWidth,
+        bodyWidth: document.body.scrollWidth,
+      }));
+      expect(
+        dimensions.documentWidth,
+        "document must not overflow horizontally",
+      ).toBeLessThanOrEqual(dimensions.viewportWidth);
+      expect(
+        dimensions.bodyWidth,
+        "body must not overflow horizontally",
+      ).toBeLessThanOrEqual(dimensions.viewportWidth);
 
-    const accessibility = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    expect(accessibility.violations, JSON.stringify(accessibility.violations, null, 2)).toEqual([]);
-  });
+      const accessibility = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(
+        accessibility.violations,
+        JSON.stringify(accessibility.violations, null, 2),
+      ).toEqual([]);
+    },
+  );
 }
