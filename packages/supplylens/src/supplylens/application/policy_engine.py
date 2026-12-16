@@ -194,9 +194,7 @@ def _status_for_evidence(evidence: PolicyEvidence) -> Status:
     return Status.PASSED
 
 
-def _evaluate_evidence_required(
-    rule: PolicyRule, context: PolicyContext
-) -> RuleResult:
+def _evaluate_evidence_required(rule: PolicyRule, context: PolicyContext) -> RuleResult:
     kind = EvidenceKind(_parameters(rule)["kind"])
     matches = tuple(item for item in context.evidence if item.kind is kind)
     refs = tuple(item.evidence_id for item in matches)
@@ -240,9 +238,7 @@ def _evaluate_evidence_required(
     )
 
 
-def _evaluate_schema_valid(
-    rule: PolicyRule, context: PolicyContext
-) -> RuleResult:
+def _evaluate_schema_valid(rule: PolicyRule, context: PolicyContext) -> RuleResult:
     kind = EvidenceKind(_parameters(rule)["kind"])
     matches = tuple(item for item in context.evidence if item.kind is kind)
     refs = tuple(item.evidence_id for item in matches)
@@ -299,9 +295,7 @@ def _evaluate_digest_match(context: PolicyContext, rule: PolicyRule) -> RuleResu
             "At least one supplied evidence document has no subject digest.",
             refs,
         )
-    artifact_digests = {
-        item.algorithm: item.value for item in context.artifact.digests
-    }
+    artifact_digests = {item.algorithm: item.value for item in context.artifact.digests}
     all_comparable = True
     for evidence in matches:
         evidence_digests = {
@@ -483,9 +477,7 @@ def _evaluate_issuer(rule: PolicyRule, context: PolicyContext) -> RuleResult:
 
 def _aggregate(results: tuple[RuleResult, ...]) -> Status:
     required = tuple(
-        result
-        for result in results
-        if result.status is not Status.NOT_APPLICABLE
+        result for result in results if result.status is not Status.NOT_APPLICABLE
     )
     if not required:
         return Status.NOT_APPLICABLE
