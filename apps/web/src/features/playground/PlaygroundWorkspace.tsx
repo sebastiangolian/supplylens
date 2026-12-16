@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createScenarioDocuments, type Scenario } from "./scenarios";
 import {
   assessBrowserInputWithTrace,
@@ -115,8 +115,11 @@ export function PlaygroundWorkspace() {
   const [selectedTraceSequence, setSelectedTraceSequence] = useState(1);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const assessmentRunId = useRef(0);
 
   function invalidateReport() {
+    assessmentRunId.current += 1;
+    setBusy(true);
     setReport(null);
     setTrace([]);
     setSelectedTraceSequence(1);
@@ -219,46 +222,53 @@ export function PlaygroundWorkspace() {
   ]);
 
   async function runAssessment() {
+    const runId = ++assessmentRunId.current;
     setBusy(true);
     setError("");
     try {
       const execution = await evaluateCurrentInput();
-      setReport(execution.report);
-      setTrace(execution.trace);
-      setSelectedTraceSequence(1);
+      if (runId === assessmentRunId.current) {
+        setReport(execution.report);
+        setTrace(execution.trace);
+        setSelectedTraceSequence(1);
+      }
     } catch (caught) {
-      setReport(null);
-      setTrace([]);
-      setError(assessmentErrorMessage(caught));
+      if (runId === assessmentRunId.current) {
+        setReport(null);
+        setTrace([]);
+        setError(assessmentErrorMessage(caught));
+      }
     } finally {
-      setBusy(false);
+      if (runId === assessmentRunId.current) setBusy(false);
     }
   }
 
   useEffect(() => {
     let cancelled = false;
     const timer = window.setTimeout(async () => {
+      const runId = ++assessmentRunId.current;
       setBusy(true);
       setError("");
       try {
         const execution = await evaluateCurrentInput();
-        if (!cancelled) {
+        if (!cancelled && runId === assessmentRunId.current) {
           setReport(execution.report);
           setTrace(execution.trace);
           setSelectedTraceSequence(1);
         }
       } catch (caught) {
-        if (!cancelled) {
+        if (!cancelled && runId === assessmentRunId.current) {
           setReport(null);
           setTrace([]);
           setError(assessmentErrorMessage(caught));
         }
       } finally {
-        if (!cancelled) setBusy(false);
+        if (!cancelled && runId === assessmentRunId.current) setBusy(false);
       }
     }, 350);
     return () => {
       cancelled = true;
+      assessmentRunId.current += 1;
       window.clearTimeout(timer);
     };
   }, [evaluateCurrentInput]);
@@ -393,6 +403,7 @@ export function PlaygroundWorkspace() {
                 const file = event.target.files?.[0] ?? null;
                 if (file && file.size > MAX_ARTIFACT_BYTES) {
                   setReport(null);
+                  setTrace([]);
                   setError("Selected file exceeds the 25 MB size limit.");
                   event.target.value = "";
                   return;
@@ -413,6 +424,7 @@ export function PlaygroundWorkspace() {
                 onClick={() => {
                   setArtifactFile(null);
                   setFileInputKey((key) => key + 1);
+                  invalidateReport();
                 }}
               >
                 Remove selected file
@@ -715,12 +727,15 @@ export function PlaygroundWorkspace() {
                     <div className="trace-navigation">
                       <button type="button" className="secondary-button" disabled={selected.sequence <= 1} onClick={() => setSelectedTraceSequence(selected.sequence - 1)}>Previous stage</button>
                       <button type="button" className="secondary-button" disabled={selected.sequence >= trace.length} onClick={() => setSelectedTraceSequence(selected.sequence + 1)}>Next stage</button>
+                      <button type="button" className="secondary-button" onClick={() => setSelectedTraceSequence(1)}>Reset inspection</button>
+                      <button type="button" disabled={busy} onClick={() => { setSelectedTraceSequence(1); void runAssessment(); }}>Replay assessment</button>
                     </div>
                   </article>
                 );
               })()}
             </div>
-          ) : <p className="trace-empty">{busy ? "Execution trace is being produced by the local engine…" : "Run an assessment to inspect its processing stages and intermediate results."}</p>}
+          ) : <p className="trace-empty">{busy ? "Inputs changed or replay started — the local engine is recalculating the trace…" : error ? "The latest inputs could not be assessed. Correct the input to regenerate the trace." : "Run an assessment to inspect its processing stages and intermediate results."}</p>}
+          {report && <div className="trace-replay-actions"><button type="button" className="secondary-button" onClick={() => setSelectedTraceSequence(1)}>Reset to first stage</button><button type="button" disabled={busy} onClick={() => { setSelectedTraceSequence(1); void runAssessment(); }}>Replay from beginning</button></div>}
           <div className="trace-legend" aria-label="Execution status legend">
             {["passed", "failed", "missing", "unknown"].map((status) => <span key={status} className={`state-tag state-${status}`}>{status}</span>)}
             <span className="state-tag state-simulated">simulated · not verified</span>
