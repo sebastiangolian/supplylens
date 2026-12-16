@@ -10,8 +10,7 @@ export const MAX_POLICY_RULES = 100;
 export const MAX_SCENARIO_FILE_BYTES = 38_000_000;
 
 type ArtifactContent =
-  | { encoding: "utf-8"; data: string }
-  | { encoding: "base64"; data: string };
+  { encoding: "utf-8"; data: string } | { encoding: "base64"; data: string };
 
 export interface ScenarioConfiguration {
   format: typeof SCENARIO_FORMAT;
@@ -297,9 +296,7 @@ export function parseScenarioConfiguration(
     fail("Scenario file must contain a JSON object.");
   }
   if (!hasExactKeys(value, ["format", "schema_version", "configuration"])) {
-    fail(
-      "Scenario file must contain only format, schema_version and configuration.",
-    );
+    fail("Scenario file must contain only format, schema_version and configuration.");
   }
   if (value.format !== SCENARIO_FORMAT) {
     fail("This file is not a SupplyLens scenario configuration.");
@@ -362,8 +359,7 @@ export function parseScenarioConfiguration(
   const sbomText =
     configuration.evidence.find((item) => item.kind === "sbom")?.content ?? "";
   const provenanceText =
-    configuration.evidence.find((item) => item.kind === "provenance")?.content ??
-    "";
+    configuration.evidence.find((item) => item.kind === "provenance")?.content ?? "";
   const policySource = JSON.stringify(configuration.policy);
   if (encoder.encode(policySource).byteLength > MAX_POLICY_BYTES) {
     fail("Policy exceeds the 256 KB size limit.");
