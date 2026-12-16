@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { createScenarioDocuments, type Scenario } from "./scenarios";
 import {
-  assessBrowserInput,
+  assessBrowserInputWithTrace,
   sha256,
   type BrowserAssessment,
+  type ExecutionTraceEvent,
   type PolicyRule,
 } from "./engine";
 
@@ -110,11 +111,15 @@ export function PlaygroundWorkspace() {
     outcome: "presented",
   });
   const [report, setReport] = useState<BrowserAssessment | null>(null);
+  const [trace, setTrace] = useState<ExecutionTraceEvent[]>([]);
+  const [selectedTraceSequence, setSelectedTraceSequence] = useState(1);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   function invalidateReport() {
     setReport(null);
+    setTrace([]);
+    setSelectedTraceSequence(1);
     setError("");
   }
 
@@ -126,6 +131,8 @@ export function PlaygroundWorkspace() {
     setFileInputKey((key) => key + 1);
     setError("");
     setReport(null);
+    setTrace([]);
+    setSelectedTraceSequence(1);
     try {
       const documents = await createScenarioDocuments(next, DEFAULT_ARTIFACT_TEXT);
       setSbomText(documents.sbom);
@@ -139,7 +146,7 @@ export function PlaygroundWorkspace() {
     }
   }
 
-  const evaluateCurrentInput = useCallback(async (): Promise<BrowserAssessment> => {
+  const evaluateCurrentInput = useCallback(async () => {
     if (!artifactName.trim()) throw new Error("Enter an artifact name.");
     if (artifactName.length > 255)
       throw new Error("Artifact name must be 255 characters or fewer.");
@@ -192,7 +199,7 @@ export function PlaygroundWorkspace() {
     if (evidence.length > MAX_EVIDENCE_DOCUMENTS)
       throw new Error("The 100-document evidence limit was exceeded.");
 
-    return assessBrowserInput({
+    return assessBrowserInputWithTrace({
       artifactName: artifactName.trim(),
       artifactBytes,
       evidence,
@@ -215,7 +222,10 @@ export function PlaygroundWorkspace() {
     setBusy(true);
     setError("");
     try {
-      setReport(await evaluateCurrentInput());
+      const execution = await evaluateCurrentInput();
+      setReport(execution.report);
+      setTrace(execution.trace);
+      setSelectedTraceSequence(1);
     } catch (caught) {
       setReport(null);
       setError(assessmentErrorMessage(caught));
@@ -230,8 +240,12 @@ export function PlaygroundWorkspace() {
       setBusy(true);
       setError("");
       try {
-        const nextReport = await evaluateCurrentInput();
-        if (!cancelled) setReport(nextReport);
+        const execution = await evaluateCurrentInput();
+        if (!cancelled) {
+          setReport(execution.report);
+          setTrace(execution.trace);
+          setSelectedTraceSequence(1);
+        }
       } catch (caught) {
         if (!cancelled) {
           setReport(null);
@@ -663,6 +677,53 @@ export function PlaygroundWorkspace() {
               </p>
             </div>
           )}
+        </section>
+
+        <section className="execution-panel" aria-labelledby="execution-title" aria-describedby="execution-description">
+          <div className="execution-panel-heading">
+            <div>
+              <p className="eyebrow">LIVE EXECUTION TRACE</p>
+              <h3 id="execution-title">How the assessment reached its decision</h3>
+              <p id="execution-description">Ordered events emitted by the browser assessment engine. Select a stage to inspect its actual result and diagnostic.</p>
+            </div>
+            <span className="trace-count">{trace.length} events</span>
+          </div>
+          {report && trace.length > 0 ? (
+            <div className="trace-layout">
+              <ol className="trace-steps" aria-label="Assessment processing stages">
+                {trace.map((event) => (
+                  <li key={event.sequence}>
+                    <button type="button" className={selectedTraceSequence === event.sequence ? "trace-step selected" : "trace-step"} aria-current={selectedTraceSequence === event.sequence ? "step" : undefined} onClick={() => setSelectedTraceSequence(event.sequence)}>
+                      <span className="trace-step-number">{String(event.sequence).padStart(2, "0")}</span>
+                      <span className="trace-step-copy"><strong>{event.label}</strong><small>{event.stage.replaceAll("-", " ")}</small></span>
+                      <span className={`state-tag state-${event.status}`}>{event.status}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              {(() => {
+                const selected = trace.find((event) => event.sequence === selectedTraceSequence) ?? trace[0];
+                return (
+                  <article className="trace-inspector" aria-live="polite" aria-atomic="true">
+                    <div className="trace-inspector-top"><span>EVENT {String(selected.sequence).padStart(2, "0")} / {String(trace.length).padStart(2, "0")}</span><span className={`state-tag state-${selected.status}`}>{selected.status}</span></div>
+                    <h4>{selected.label}</h4>
+                    <p>{selected.detail}</p>
+                    {selected.reason_code && <p className="trace-code">Diagnostic: <code>{selected.reason_code}</code></p>}
+                    {selected.subject_id && <p className="trace-code">Subject: <code>{selected.subject_id}</code></p>}
+                    <div className="trace-navigation">
+                      <button type="button" className="secondary-button" disabled={selected.sequence <= 1} onClick={() => setSelectedTraceSequence(selected.sequence - 1)}>Previous stage</button>
+                      <button type="button" className="secondary-button" disabled={selected.sequence >= trace.length} onClick={() => setSelectedTraceSequence(selected.sequence + 1)}>Next stage</button>
+                    </div>
+                  </article>
+                );
+              })()}
+            </div>
+          ) : <p className="trace-empty">{busy ? "Execution trace is being produced by the local engine…" : "Run an assessment to inspect its processing stages and intermediate results."}</p>}
+          <div className="trace-legend" aria-label="Execution status legend">
+            {["passed", "failed", "missing", "unknown"].map((status) => <span key={status} className={`state-tag state-${status}`}>{status}</span>)}
+            <span className="state-tag state-simulated">simulated · not verified</span>
+          </div>
+          <p className="trace-boundary"><strong>Cryptographic boundary:</strong> SHA-256 is computed locally with Web Crypto. Signature, certificate-chain, issuer and transparency-log verification are not performed; any signature demo state is illustrative only.</p>
         </section>
 
         <section
