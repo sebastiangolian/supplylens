@@ -45,7 +45,14 @@ def _status_for_evidence(parse: Status, validation: Status) -> Status:
     ):
         if status in (parse, validation):
             return status
-    return Status.PASSED
+    if Status.NOT_APPLICABLE in (parse, validation):
+        return Status.NOT_APPLICABLE
+    if parse in (Status.PASSED, Status.VERIFIED) and validation in (
+        Status.PASSED,
+        Status.VERIFIED,
+    ):
+        return Status.PASSED
+    return Status.UNKNOWN
 
 
 def _check_record(check: VerificationCheck) -> dict[str, object]:
