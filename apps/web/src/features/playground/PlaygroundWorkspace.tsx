@@ -151,7 +151,7 @@ export function PlaygroundWorkspace() {
         </label>
         <label className="playground-field">
           <span>
-            Evidence JSON (SPDX 2.3, CycloneDX 1.5, in-toto Statement v1 / SLSA
+            Evidence JSON (SPDX 2.3, CycloneDX 1.5/1.6, in-toto Statement v1 / SLSA
             v1)
           </span>
           <textarea
