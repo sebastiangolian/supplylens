@@ -728,19 +728,74 @@ export function PlaygroundWorkspace() {
                 ))}
               </ol>
               {(() => {
-                const selected = trace.find((event) => event.sequence === selectedTraceSequence) ?? trace[0];
+                const selected =
+                  trace.find((event) => event.sequence === selectedTraceSequence) ??
+                  trace[0];
                 return (
-                  <article className="trace-inspector" aria-live="polite" aria-atomic="true">
-                    <div className="trace-inspector-top"><span>EVENT {String(selected.sequence).padStart(2, "0")} / {String(trace.length).padStart(2, "0")}</span><span className={`state-tag state-${selected.status}`}>{selected.status}</span></div>
+                  <article
+                    className="trace-inspector"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
+                    <div className="trace-inspector-top">
+                      <span>
+                        EVENT {String(selected.sequence).padStart(2, "0")} /{" "}
+                        {String(trace.length).padStart(2, "0")}
+                      </span>
+                      <span className={`state-tag state-${selected.status}`}>
+                        {selected.status}
+                      </span>
+                    </div>
                     <h4>{selected.label}</h4>
                     <p>{selected.detail}</p>
-                    {selected.reason_code && <p className="trace-code">Diagnostic: <code>{selected.reason_code}</code></p>}
-                    {selected.subject_id && <p className="trace-code">Subject: <code>{selected.subject_id}</code></p>}
+                    {selected.reason_code && (
+                      <p className="trace-code">
+                        Diagnostic: <code>{selected.reason_code}</code>
+                      </p>
+                    )}
+                    {selected.subject_id && (
+                      <p className="trace-code">
+                        Subject: <code>{selected.subject_id}</code>
+                      </p>
+                    )}
                     <div className="trace-navigation">
-                      <button type="button" className="secondary-button" disabled={selected.sequence <= 1} onClick={() => setSelectedTraceSequence(selected.sequence - 1)}>Previous stage</button>
-                      <button type="button" className="secondary-button" disabled={selected.sequence >= trace.length} onClick={() => setSelectedTraceSequence(selected.sequence + 1)}>Next stage</button>
-                      <button type="button" className="secondary-button" onClick={() => setSelectedTraceSequence(1)}>Reset inspection</button>
-                      <button type="button" disabled={busy} onClick={() => { setSelectedTraceSequence(1); void runAssessment(); }}>Replay assessment</button>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        disabled={selected.sequence <= 1}
+                        onClick={() =>
+                          setSelectedTraceSequence(selected.sequence - 1)
+                        }
+                      >
+                        Previous stage
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        disabled={selected.sequence >= trace.length}
+                        onClick={() =>
+                          setSelectedTraceSequence(selected.sequence + 1)
+                        }
+                      >
+                        Next stage
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => setSelectedTraceSequence(1)}
+                      >
+                        Reset inspection
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          setSelectedTraceSequence(1);
+                          void runAssessment();
+                        }}
+                      >
+                        Replay assessment
+                      </button>
                     </div>
                   </article>
                 );
