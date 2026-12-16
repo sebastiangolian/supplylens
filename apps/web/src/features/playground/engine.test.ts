@@ -306,12 +306,20 @@ describe("shared Python/TypeScript policy contract vectors", () => {
       format: item.kind === "provenance" ? "slsa-provenance" : "cyclonedx",
       status: item.status as EvidenceResult["status"],
       subjectBinding: item.subject_binding as EvidenceResult["subjectBinding"],
-      subjectDigests: item.digest ? [{ algorithm: "sha256", value: item.digest }] : [],
+      subjectDigests:
+        "digest" in item && typeof item.digest === "string"
+          ? [{ algorithm: "sha256", value: item.digest }]
+          : [],
       diagnostics: [],
     }));
-    const rule = {
-      ...vector.rule,
+    const rule: PolicyRule = {
+      id: vector.rule.id,
       requirement: vector.rule.requirement as PolicyRule["requirement"],
+      ...("parameters" in vector.rule && vector.rule.parameters
+        ? {
+            parameters: vector.rule.parameters as Record<string, string>,
+          }
+        : {}),
     };
     expect(evaluatePolicy([rule], evidence).status).toBe(vector.expected);
   });
