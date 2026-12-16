@@ -14,7 +14,7 @@ Requirements:
 
 - Python 3.12 or newer
 - [uv](https://docs.astral.sh/uv/)
-- Node.js 22.12 or newer
+- Node.js 22.13 or newer
 - npm 10.9 or newer
 
 From the repository root:
