@@ -31,6 +31,20 @@ function policyText(): string {
   return json(DEFAULT_POLICY);
 }
 
+function assessmentErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : "Assessment could not be completed.";
+  if (message.includes("WEB_CRYPTO_UNAVAILABLE")) {
+    return "Web Crypto is unavailable in this browser context. Open the playground in a secure context (HTTPS or localhost) to compute SHA-256.";
+  }
+  if (message.includes("EVIDENCE_FORMAT_UNSUPPORTED") || message.includes("EVIDENCE_VERSION_UNSUPPORTED") || message.includes("INTOTO_PREDICATE_UNSUPPORTED")) {
+    return "The evidence format, version or predicate is not supported by this browser demo. No successful validation is claimed.";
+  }
+  if (message.includes("EVIDENCE_JSON_MALFORMED") || message.includes("EVIDENCE_ROOT_NOT_OBJECT")) {
+    return "An evidence document contains invalid JSON or does not have a JSON object at its root.";
+  }
+  return message;
+}
+
 async function scenarioDocuments(scenario: Scenario, artifactText: string) {
   const digest = await sha256(new TextEncoder().encode(artifactText));
   const subjectDigest = scenario === "digest-mismatch" ? "0".repeat(64) : digest.value;
@@ -174,7 +188,7 @@ export function PlaygroundWorkspace() {
       setReport(await evaluateCurrentInput());
     } catch (caught) {
       setReport(null);
-      setError(caught instanceof Error ? caught.message : "Assessment could not be completed.");
+      setError(assessmentErrorMessage(caught));
     } finally {
       setBusy(false);
     }
@@ -191,7 +205,7 @@ export function PlaygroundWorkspace() {
       } catch (caught) {
         if (!cancelled) {
           setReport(null);
-          setError(caught instanceof Error ? caught.message : "Assessment could not be completed.");
+          setError(assessmentErrorMessage(caught));
         }
       } finally {
         if (!cancelled) setBusy(false);
@@ -210,8 +224,11 @@ export function PlaygroundWorkspace() {
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = "supplylens-assessment-report-v1.json";
+    anchor.style.display = "none";
+    document.body.append(anchor);
     anchor.click();
-    URL.revokeObjectURL(url);
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
   }
 
   const evidenceCount = report?.assessment.evidence.length ?? 0;
@@ -351,7 +368,7 @@ export function PlaygroundWorkspace() {
                 <ul className="limitations-list">{report.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul>
               </div>
             </>
-          ) : <div className="empty-workspace"><span className="empty-icon" aria-hidden="true">⌁</span><strong>Analysis is ready when you are</strong><p>Run the assessment to see the artifact digest, per-document validation, subject relationships, checks and execution boundaries here.</p></div>}
+          ) : <div className="empty-workspace"><span className="empty-icon" aria-hidden="true">⌁</span><strong>{busy ? "Assessment in progress" : error ? "Results unavailable" : "Preparing local assessment"}</strong><p>{error ? "No stale result is shown or exported. Fix the input or browser capability issue to retry." : "The current input is assessed locally. An empty evidence collection is reported as missing, never as verified."}</p></div>}
         </section>
 
         <section className="workbench-panel decision-panel" aria-labelledby="decision-title">
@@ -388,12 +405,12 @@ export function PlaygroundWorkspace() {
           ))}</div> : <p className="empty-state compact-empty">Policy results will appear here after a local run.</p>}
           <div className="playground-actions">
             <button type="button" onClick={() => void runAssessment()} disabled={busy}>{busy ? "Assessing locally…" : "Re-run assessment"}</button>
-            {report && <button className="secondary-button" type="button" onClick={downloadReport}>Download JSON report</button>}
+            {report && <button className="secondary-button" type="button" onClick={downloadReport} aria-label="Download current assessment report as JSON">Download JSON report</button>}
           </div>
           <p className="privacy-note"><span aria-hidden="true">●</span> No network · No credentials · No uploads</p>
         </section>
       </div>
-      {error && <p className="playground-error" role="alert">{error}</p>}
+      {error && <div className="playground-error" role="alert"><strong>Assessment unavailable</strong><p>{error}</p><span>The previous report has been cleared. Correct the input and the local assessment will run again automatically.</span></div>}
       {report && <details className="raw-report"><summary>Inspect complete assessment-report-v1 JSON</summary><pre>{JSON.stringify(report, null, 2)}</pre></details>}
     </section>
   );
