@@ -296,22 +296,6 @@ def _evaluate_digest_match(context: PolicyContext, rule: PolicyRule) -> RuleResu
             "At least one supplied evidence document has no subject digest.",
             refs,
         )
-    binding_statuses = tuple(item.subject_binding_status for item in matches)
-    for status in (
-        Status.ERROR,
-        Status.FAILED,
-        Status.UNSUPPORTED,
-        Status.MISSING,
-        Status.UNKNOWN,
-    ):
-        if status in binding_statuses:
-            return _result(
-                rule,
-                status,
-                f"DIGEST_BINDING_{status.value.upper()}",
-                "At least one evidence subject binding has not passed.",
-                refs,
-            )
     artifact_digests = {
         item.algorithm: item.value for item in context.artifact.digests
     }
@@ -333,6 +317,22 @@ def _evaluate_digest_match(context: PolicyContext, rule: PolicyRule) -> RuleResu
                 Status.FAILED,
                 "DIGEST_MISMATCH",
                 "At least one evidence subject digest conflicts with the artifact.",
+                refs,
+            )
+    binding_statuses = tuple(item.subject_binding_status for item in matches)
+    for status in (
+        Status.ERROR,
+        Status.FAILED,
+        Status.UNSUPPORTED,
+        Status.MISSING,
+        Status.UNKNOWN,
+    ):
+        if status in binding_statuses:
+            return _result(
+                rule,
+                status,
+                f"DIGEST_BINDING_{status.value.upper()}",
+                "At least one evidence subject binding has not passed.",
                 refs,
             )
     if not comparable:
@@ -430,7 +430,10 @@ def _evaluate_issuer(rule: PolicyRule, context: PolicyContext) -> RuleResult:
                 rule,
                 status,
                 f"ISSUER_EVIDENCE_{status.value.upper()}",
-                "Provenance must parse and pass supported validation before issuer checks.",
+                (
+                    "Provenance must parse and pass supported validation "
+                    "before issuer checks."
+                ),
                 refs,
             )
     for status in (Status.ERROR, Status.FAILED, Status.UNSUPPORTED, Status.MISSING):
