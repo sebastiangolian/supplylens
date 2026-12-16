@@ -43,7 +43,7 @@ function configuration(
 describe("scenario configuration v1", () => {
   it(
     "exports only the explicit configuration allowlist, never UI/report metadata",
-      () => {
+    () => {
       const source = configuration();
       const serialized = serializeScenarioConfiguration(source);
       const parsed = JSON.parse(serialized) as Record<string, unknown>;
@@ -138,7 +138,7 @@ describe("scenario configuration v1", () => {
 
   it(
     "rejects duplicate evidence kinds, too many rules and non-canonical Base64",
-      () => {
+    () => {
       const duplicate = JSON.parse(
         serializeScenarioConfiguration(configuration({ provenanceText: '{"p":1}' })),
       );
@@ -194,7 +194,7 @@ describe("scenario configuration v1", () => {
 
   it(
     "measures evidence limits in UTF-8 bytes rather than JavaScript characters",
-      () => {
+    () => {
       const multibyteEvidence = JSON.stringify({
         payload: "é".repeat(Math.floor(MAX_EVIDENCE_BYTES / 2)),
       });
@@ -223,7 +223,7 @@ describe("scenario configuration v1", () => {
 
   it(
     "rejects unsafe object shapes, prototype-like keys and non-scalar policy parameters",
-      () => {
+    () => {
       const valid = JSON.parse(
         serializeScenarioConfiguration(configuration()),
       ) as Record<string, unknown>;
@@ -241,7 +241,7 @@ describe("scenario configuration v1", () => {
         "only format, schema_version and configuration",
       );
       expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
-  
+
       const withNestedParameter = JSON.parse(JSON.stringify(valid)) as {
         configuration: {
           policy: {
@@ -257,7 +257,7 @@ describe("scenario configuration v1", () => {
       ).toThrow(
         "parameter keys must be at most 64 characters",
       );
-  
+
       const withUnexpectedEvidence = JSON.parse(JSON.stringify(valid)) as {
         configuration: { evidence: Array<Record<string, unknown>> };
       };
@@ -295,7 +295,7 @@ describe("scenario configuration v1", () => {
 
   it(
     "round-trips an imported configuration into the real browser assessment engine",
-      async () => {
+    async () => {
       const artifactText = [
         "SupplyLens demo release",
         "payment-service=payments-api",
@@ -341,7 +341,7 @@ describe("scenario configuration v1", () => {
         ],
         policy: JSON.parse(imported.policySource),
       };
-  
+
       const report = await assessBrowserInput(input);
       expect(report.execution_mode).toBe("browser_demo");
       expect(report.assessment.evidence).toHaveLength(2);
@@ -358,7 +358,7 @@ describe("scenario configuration v1", () => {
 
   it(
     "accepts exact rule, parameter and artifact-name limits and rejects the next value",
-      () => {
+    () => {
       const rulesAtLimit = {
         id: "p",
         version: "1",
@@ -376,7 +376,7 @@ describe("scenario configuration v1", () => {
       expect(() =>
         configuration({ artifactName: "a".repeat(256) }),
       ).toThrow("1–255 characters");
-  
+
       const issuerAtLimit = {
         id: "p",
         version: "1",
