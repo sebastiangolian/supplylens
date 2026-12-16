@@ -16,7 +16,13 @@ class PolicyRule:
     parameters: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
-        if not self.rule_id.strip() or not self.requirement.strip():
+        if (
+            not self.rule_id.strip()
+            or not self.requirement.strip()
+            or len(self.rule_id) > 128
+            or len(self.requirement) > 64
+            or len(self.parameters) > 8
+        ):
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
                 "Policy rule ID and requirement must not be empty.",
@@ -27,7 +33,13 @@ class PolicyRule:
                 ErrorCode.INVALID_RULE,
                 "Rule parameter keys must be unique.",
             )
-        if any(not key.strip() for key in keys):
+        if any(
+            not key.strip()
+            or len(key) > 64
+            or not value.strip()
+            or len(value) > 512
+            for key, value in self.parameters
+        ):
             raise DomainError(
                 ErrorCode.INVALID_RULE,
                 "Rule parameter keys must not be blank.",
@@ -43,10 +55,20 @@ class Policy:
     rules: tuple[PolicyRule, ...]
 
     def __post_init__(self) -> None:
-        if not self.policy_id.strip() or not self.version.strip():
+        if (
+            not self.policy_id.strip()
+            or not self.version.strip()
+            or len(self.policy_id) > 128
+            or len(self.version) > 32
+        ):
             raise DomainError(
                 ErrorCode.EMPTY_REQUIRED_VALUE,
                 "Policy ID and version must not be empty.",
+            )
+        if not self.rules or len(self.rules) > 100:
+            raise DomainError(
+                ErrorCode.INVALID_POLICY,
+                "A policy must contain between 1 and 100 rules.",
             )
         ids = [rule.rule_id for rule in self.rules]
         if len(ids) != len(set(ids)):
