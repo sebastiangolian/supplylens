@@ -44,6 +44,9 @@ jobs:
       - name: Install locked Python development dependencies
         run: uv sync --locked --all-groups
 
+      - name: Validate product and architecture documentation
+        run: uv run python scripts/validate_docs.py
+
       - name: Run formatting, lint, type checks, tests and production builds
         run: npm run check
 
