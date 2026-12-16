@@ -34,7 +34,6 @@ Supply-chain evidence spans different document families and evolves over time. S
 - Native cryptographic verification remains separate from parsing and subject matching.
 - New formats or predicates require fixtures, compatibility review and an explicit scope decision.
 
-
 ## MVP compatibility matrix
 
 The initial Python adapter implementation intentionally supports this narrow JSON subset:
