@@ -116,6 +116,7 @@ export function PlaygroundWorkspace() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const assessmentRunId = useRef(0);
+  const scenarioLoadId = useRef(0);
 
   function invalidateReport() {
     assessmentRunId.current += 1;
@@ -127,6 +128,7 @@ export function PlaygroundWorkspace() {
   }
 
   async function applyScenario(next: Scenario) {
+    const scenarioId = ++scenarioLoadId.current;
     assessmentRunId.current += 1;
     setBusy(true);
     setScenario(next);
@@ -140,15 +142,19 @@ export function PlaygroundWorkspace() {
     setSelectedTraceSequence(1);
     try {
       const documents = await createScenarioDocuments(next, DEFAULT_ARTIFACT_TEXT);
-      setSbomText(documents.sbom);
-      setProvenanceText(documents.provenance);
+      if (scenarioId === scenarioLoadId.current) {
+        setSbomText(documents.sbom);
+        setProvenanceText(documents.provenance);
+      }
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "Could not prepare the selected scenario.",
-      );
-      setBusy(false);
+      if (scenarioId === scenarioLoadId.current) {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "Could not prepare the selected scenario.",
+        );
+        setBusy(false);
+      }
     }
   }
 
@@ -405,6 +411,8 @@ export function PlaygroundWorkspace() {
               onChange={(event) => {
                 const file = event.target.files?.[0] ?? null;
                 if (file && file.size > MAX_ARTIFACT_BYTES) {
+                  assessmentRunId.current += 1;
+                  setBusy(false);
                   setReport(null);
                   setTrace([]);
                   setError("Selected file exceeds the 25 MB size limit.");
