@@ -433,6 +433,15 @@ def _evaluate_issuer(rule: PolicyRule, context: PolicyContext) -> RuleResult:
                 "Provenance must parse and pass supported validation before issuer checks.",
                 refs,
             )
+    for status in (Status.ERROR, Status.FAILED, Status.UNSUPPORTED, Status.MISSING):
+        if any(item.authenticity_status is status for item in provenance):
+            return _result(
+                rule,
+                status,
+                f"ISSUER_AUTHENTICITY_{status.value.upper()}",
+                "Native authenticity verification did not establish a trusted issuer.",
+                refs,
+            )
     if not verified:
         return _result(
             rule,
