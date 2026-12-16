@@ -247,9 +247,7 @@ def _evaluate_schema_valid(
 
 
 def _evaluate_digest_match(context: PolicyContext, rule: PolicyRule) -> RuleResult:
-    matches = tuple(
-        item for item in context.evidence if item.subject_digests
-    )
+    matches = context.evidence
     refs = tuple(item.evidence_id for item in matches)
     if not matches:
         return _result(
@@ -258,7 +256,17 @@ def _evaluate_digest_match(context: PolicyContext, rule: PolicyRule) -> RuleResu
             "DIGEST_SUBJECT_MISSING",
             "No evidence subject digest is available for correlation.",
         )
-    artifact_digests = {item.algorithm: item.value for item in context.artifact.digests}
+    if any(not item.subject_digests for item in matches):
+        return _result(
+            rule,
+            Status.MISSING,
+            "DIGEST_SUBJECT_MISSING",
+            "At least one supplied evidence document has no subject digest.",
+            refs,
+        )
+    artifact_digests = {
+        item.algorithm: item.value for item in context.artifact.digests
+    }
     comparable = False
     for evidence in matches:
         evidence_digests = {
