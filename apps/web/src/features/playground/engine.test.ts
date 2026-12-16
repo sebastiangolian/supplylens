@@ -167,8 +167,9 @@ describe("browser assessment engine", () => {
     ).toThrow("POLICY_RULE_PARAMETERS_INVALID");
   });
 
-
-  it("rejects oversized artifacts and excessive evidence collections before processing", async () => {
+  it(
+    "rejects oversized artifacts and excessive evidence collections before processing",
+    async () => {
     await expect(
       assessBrowserInput({
         artifactName: "large.bin",
@@ -197,9 +198,12 @@ describe("browser assessment engine", () => {
         },
       }),
     ).rejects.toThrow("EVIDENCE_COUNT_LIMIT_EXCEEDED");
-  });
+    },
+  );
 
-  it("rejects duplicate policy rule identifiers at the public assessment boundary", async () => {
+  it(
+    "rejects duplicate policy rule identifiers at the public assessment boundary",
+    async () => {
     await expect(
       assessBrowserInput({
         artifactName: "artifact.bin",
@@ -215,11 +219,15 @@ describe("browser assessment engine", () => {
         },
       }),
     ).rejects.toThrow("POLICY_RULE_ID_INVALID");
-  });
+    },
+  );
 
   it("rejects unknown policy requirements", () => {
     expect(() =>
-      evaluatePolicy([{ id: "bad", requirement: "user.javascript" as never }], []),
+      evaluatePolicy(
+        [{ id: "bad", requirement: "user.javascript" as never }],
+        [],
+      ),
     ).toThrow("POLICY_REQUIREMENT_UNSUPPORTED");
   });
 });
@@ -319,7 +327,6 @@ describe("shared Python/TypeScript policy contract vectors", () => {
     expect(evaluatePolicy([rule], evidence).status).toBe(vector.expected);
   });
 });
-
 
 describe("browser engine fail-closed and failure boundaries", () => {
   it("does not promote unsupported or invalid evidence to a required-evidence pass", () => {
