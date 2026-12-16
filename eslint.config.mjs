@@ -20,7 +20,11 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ["eslint.config.mjs", "apps/web/vite.config.ts", "apps/web/vitest.config.ts"],
+    files: [
+      "eslint.config.mjs",
+      "apps/web/vite.config.ts",
+      "apps/web/vitest.config.ts",
+    ],
     languageOptions: {
       globals: globals.node,
     },
