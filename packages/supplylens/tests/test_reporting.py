@@ -1,6 +1,7 @@
 """Assessment report contract, determinism and trust-boundary tests."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -160,3 +161,53 @@ def test_canonical_json_rejects_non_json_values_and_non_finite_numbers() -> None
         canonical_json({"value": object()})  # type: ignore[dict-item]
     with pytest.raises(DomainError):
         canonical_json({"value": float("nan")})
+
+
+
+def test_generated_report_matches_existing_v1_schema_shape() -> None:
+    root = Path(__file__).resolve().parents[3]
+    schema = json.loads(
+        (root / "contracts/json-schema/assessment-report-v1.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    report = build_assessment_report(assessment())
+    assert set(report) == set(schema["required"])
+    assert report["schema_version"] == schema["properties"]["schema_version"]["const"]
+    assert report["execution_mode"] in schema["properties"]["execution_mode"]["enum"]
+    assert (
+        report["cryptographic_verification"]
+        == schema["properties"]["cryptographic_verification"]["enum"][1]
+    )
+    report_assessment = report["assessment"]
+    assert set(report_assessment).issubset(
+        set(schema["properties"]["assessment"]["properties"])
+    )
+    for evidence in report_assessment["evidence"]:
+        assert set(evidence).issubset(
+            set(
+                schema["properties"]["assessment"]["properties"]["evidence"]["items"][
+                    "properties"
+                ]
+            )
+        )
+    for check in report_assessment["checks"]:
+        assert set(check).issubset(
+            set(
+                schema["properties"]["assessment"]["properties"]["checks"]["items"][
+                    "properties"
+                ]
+            )
+        )
+
+
+def test_unperformed_checks_cannot_be_reported_as_successful() -> None:
+    passed = VerificationCheck(
+        "signature",
+        "signature_verification",
+        Status.PASSED,
+        "SIGNATURE_PASSED",
+        "Signature passed.",
+    )
+    with pytest.raises(DomainError):
+        build_assessment_report(assessment(), unperformed_checks=(passed,))
