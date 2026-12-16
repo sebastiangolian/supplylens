@@ -275,9 +275,7 @@ flowchart TD
     SHA --> Bind[Digest subject binding]
     JSON --> Bind
     Bind --> Policy[Deterministic demo policy evaluator]
-    Sim[Fixed signature teaching fixtures] --> Label[Simulated / not checked]
     Policy --> Report[Browser-demo JSON report]
-    Label --> Report
     Report --> Download[Download locally]
     NativeUser[Local user / CI] --> CLI[Python CLI]
     NativeUser --> API[Optional loopback API]
@@ -314,7 +312,22 @@ Every report must identify its execution environment and capability boundary. Th
 - Use bundled fixtures and avoid external scripts/CDNs in the critical execution path.
 - If Web Crypto is unavailable, show an actionable unsupported-runtime message; never substitute an unverified digest.
 
-## 10. Acceptance criteria
+## 10. Automated browser validation and screenshot evidence
+
+The repository runs the production Vite build under the configured `/supplylens-preview/` base path before launching Playwright. The browser workflow checks:
+
+- keyboard reachability of the skip link and accessible names for the form controls;
+- keyboard activation of scenario selection, execution-stage navigation and trace reset;
+- axe-core WCAG 2.0/2.1 A/AA rules on the rendered assessment view at 320, 375, 430, 768, 1024 and 1440 CSS pixels;
+- horizontal overflow at each of those viewport widths;
+- the complete visitor journey, report export, malformed and missing evidence, replay determinism, and local-only operation;
+- continued assessment and JSON export after the already-loaded page is switched offline.
+
+Each viewport test writes a full-page PNG to Playwright's `test-results` output directory. The `Browser accessibility and responsive checks` GitHub Actions job uploads `test-results/` and `playwright-report/` as the `playground-browser-evidence` artifact (14-day retention), including screenshots and failure diagnostics. Screenshots are generated from the production build on every CI run rather than committed as brittle binary snapshots.
+
+The `Application quality gates` job runs `npm run check`, which includes formatting checks, lint, Python and TypeScript type checks, Vitest/Pytest and production builds. The accessibility job separately installs pinned Playwright and axe dependencies, installs Chromium and executes `apps/web/playwright.config.ts`.
+
+## 11. Acceptance criteria
 
 The playground design is ready for implementation when all criteria below can be verified:
 
@@ -325,14 +338,14 @@ The playground design is ready for implementation when all criteria below can be
 - [ ] A visitor can modify policy rules and observe updated per-rule results and explanations.
 - [ ] Missing evidence never silently passes a required rule.
 - [ ] Signature scenarios are labeled simulated and never show native cryptographic `verified`.
-- [ ] The UI states that native Sigstore verification is available only through the supported Python backend/CLI.
+- [ ] The UI clearly states that native Sigstore verification is not implemented in the current repository revision; any future verifier must be a separate, explicitly configured capability.
 - [ ] The visitor can export the current assessment as JSON with execution mode and limitations.
 - [ ] Core demo operation requires no API key, account, backend or upload.
 - [ ] No artifact/evidence content is sent over the network during the assessment.
 - [ ] Input limits and malformed-input handling are tested.
 - [ ] Browser and native reports cannot be confused because execution mode is explicit.
 
-## 11. Implementation sequence
+## 12. Implementation sequence
 
 1. Define a shared, versioned demo report schema and reason-code vocabulary.
 2. Implement browser SHA-256 and artifact input with limits.
