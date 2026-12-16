@@ -97,12 +97,13 @@ No browser operation verifies a signature, certificate chain, Fulcio identity, i
 
 The playground accepts JSON evidence from text editors or local files and validates only the explicitly supported demo subset.
 
-Supported interactive inputs for the first playground:
+Current browser workbench inputs:
 
-- A compact CycloneDX JSON SBOM example (component inventory and metadata).
-- A compact SPDX JSON example (document/package identity and supported checksums).
-- An in-toto Statement-shaped provenance example with a supported SLSA predicate subset.
-- A simple SupplyLens policy document using the demo policy schema.
+- A compact CycloneDX 1.5 SBOM example (component metadata and SHA-256 subject digest).
+- An in-toto Statement v1 with the SLSA provenance v1 predicate subset.
+- A constrained SupplyLens policy document. The browser evaluator currently supports `evidence.required`, `digest.match`, `schema.valid`, `provenance.present` and `issuer.identity`; the issuer rule deliberately returns `unknown` because no identity is authenticated.
+
+SPDX 2.3 is supported by the Python evidence adapter, but it is not currently exposed as an interactive browser input.
 
 For each document, show:
 - detected format and version (or "unknown");
@@ -232,9 +233,9 @@ Required browser report metadata:
 
 The example is illustrative; the final JSON Schema must define the exact shape. Include the computed digest, evidence parse/validation/binding statuses, policy and per-rule explanations, scenario/simulation flags, supported-subset limitations and a timestamp only if the product accepts non-deterministic metadata. Do not include raw artifact bytes by default. Do not include secrets or claim a native verification.
 
-## 6. Native backend and CLI: cryptographic verification boundary
+## 6. Future native verifier: cryptographic verification boundary (not implemented)
 
-Native execution is the authoritative path for supported cryptographic checks.
+The following is the intended native-verifier design, not an available feature in the current repository revision. No native Sigstore verifier, assessment CLI command or local API is implemented yet.
 
 ### Native verification responsibilities
 
@@ -297,9 +298,9 @@ flowchart TD
 
 There is no arrow from the browser playground to the native API in the default Pages workflow. The browser demo is self-contained and cannot delegate cryptographic verification to a hidden hosted service.
 
-## 8. Report compatibility and provenance of results
+## 8. Report compatibility and provenance of results (contract requirements)
 
-Every report must identify its execution environment and capability boundary.
+Every report must identify its execution environment and capability boundary. The browser report currently declares `execution_mode: "browser_demo"` and `cryptographic_verification: "not_performed"`.
 
 - Native report: `execution_mode: "native"`, tool version, report schema version, policy version, verifier/library version and trust profile reference (not secret contents).
 - Browser report: `execution_mode: "browser_demo"`, demo engine version, `cryptographic_verification: "not_performed"`, supported-subset limitations and simulation flags.
