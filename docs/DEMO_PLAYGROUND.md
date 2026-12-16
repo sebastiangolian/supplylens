@@ -89,13 +89,13 @@ No browser operation verifies a signature, certificate chain, Fulcio identity, i
 - Visitor selects a local file or enters sample bytes/text in an editor.
 - The browser reads the selected bytes via the File API and computes SHA-256 with `crypto.subtle.digest("SHA-256", bytes)`.
 - The digest displayed in the UI is the computed digest, not a visitor-supplied claim.
-- If the visitor also supplies an expected digest, compare it to the computed digest and show an explicit match/mismatch result.
+- Compare the computed artifact digest with SHA-256 subject values extracted from the supplied supported evidence.
 - The artifact bytes remain in browser memory; do not upload them to a server.
 - Enforce a documented maximum file size and handle unsupported browser crypto contexts gracefully.
 
 ### 3.2 Evidence parsing and validation
 
-The playground accepts JSON evidence from text editors or local files and validates only the explicitly supported demo subset.
+The current browser workbench accepts JSON evidence in text editors and validates only the explicitly supported demo subset. Local file selection is currently provided for the artifact, not for SBOM or provenance documents.
 
 Current browser workbench inputs:
 
@@ -105,13 +105,7 @@ Current browser workbench inputs:
 
 SPDX 2.3 is supported by the Python evidence adapter, but it is not currently exposed as an interactive browser input.
 
-For each document, show:
-- detected format and version (or "unknown");
-- JSON parse outcome;
-- supported-subset validation outcome;
-- fields actually interpreted;
-- unsupported or ignored fields;
-- subject digest, if present.
+The execution trace and assessment report expose the detected evidence format, supported-subset validation status, subject-binding status and available diagnostic codes. The current UI does not provide a complete field-by-field schema diff or a listing of every ignored field.
 
 A successful JSON parse is not a successful schema validation. A valid document is not automatically bound to the selected artifact.
 
@@ -302,7 +296,7 @@ There is no arrow from the browser playground to the native API in the default P
 
 Every report must identify its execution environment and capability boundary. The browser report currently declares `execution_mode: "browser_demo"` and `cryptographic_verification: "not_performed"`.
 
-- Native report: `execution_mode: "native"`, tool version, report schema version, policy version, verifier/library version and trust profile reference (not secret contents).
+- Planned native report: `execution_mode: "native"`, tool version, report schema version, policy version, verifier/library version and trust profile reference (not secret contents). The current CLI does not produce native assessment reports.
 - Browser report: `execution_mode: "browser_demo"`, demo engine version, `cryptographic_verification: "not_performed"`, supported-subset limitations and simulation flags.
 - Reports must not be interchangeable without retaining this discriminator.
 - A downstream consumer must be able to reject browser-demo reports where native verification is required.
