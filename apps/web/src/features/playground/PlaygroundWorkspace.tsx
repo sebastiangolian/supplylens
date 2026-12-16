@@ -292,7 +292,7 @@ export function PlaygroundWorkspace() {
           {artifactFile && <p className="field-hint" role="status">Selected file: {artifactFile.name} <button type="button" className="inline-button" onClick={() => { setArtifactFile(null); setFileInputKey((key) => key + 1); }}>Remove selected file</button></p>}
           <label className="playground-field">
             <span>Or UTF-8 artifact content</span>
-            <textarea value={artifactText} onChange={(event) => { setArtifactText(event.target.value); setArtifactFile(null); invalidateReport(); }} rows={3} aria-label="Artifact content" />
+            <textarea value={artifactText} onChange={(event) => { setArtifactText(event.target.value); setArtifactFile(null); invalidateReport(); }} rows={3} />
             <span className="field-hint">Text input is encoded as UTF-8 before hashing.</span>
           </label>
           <label className="playground-field">
