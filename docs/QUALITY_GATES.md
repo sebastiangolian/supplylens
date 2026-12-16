@@ -43,6 +43,7 @@ The implementation must preserve these independent outcomes: `verified`, `passed
 | NFR-022 | Responsive UI | Core playground remains usable at 360 CSS px viewport width without horizontal page overflow. | Playwright viewport assertion |
 | NFR-023 | Build reproducibility | CI installs from committed dependency lockfiles and runs the same documented commands as a clean developer checkout. | CI clean install/build |
 | NFR-024 | Documentation | Supported format versions, limitations, trust assumptions, input limits, error/status semantics and execution boundary are documented. | Required-section/document-link checks |
+| NFR-025 | Fixture performance | On a documented reference CI runner, at least 99% of repeated small-fixture assessments complete within 5 seconds for a 10 MiB artifact and three small evidence files. Do not enforce a hard threshold until 10 stable baseline runs exist. | Benchmark trend job; promote to blocking threshold after baseline is established |
 
 Performance targets are intentionally expressed as bounded behavior and deterministic budgets first. Throughput claims (for example, SBOM components/second) MUST NOT be published until measured against a committed representative fixture on a documented CI runner. The initial benchmark job SHOULD report trends without a brittle hard-fail threshold; a regression threshold can be introduced after at least 10 stable baseline runs.
 
@@ -226,8 +227,13 @@ npm run build
 npm run test:e2e
 
 # Documentation
+python scripts/validate_docs.py
 markdownlint-cli2 "**/*.md"
 lychee --no-progress "**/*.md"
+
+# Mermaid syntax (pinned parser installed in CI)
+npm install --no-save --no-package-lock mermaid@11.4.2
+node scripts/validate_mermaid.mjs
 ```
 
 If selected tools or workspace paths differ, update this document and CI together; do not silently omit a gate. Mermaid diagrams must be syntax-checked or rendered in CI using a pinned validator. Commands for components not yet implemented are target commands, not claims that the current repository already contains those toolchains.
