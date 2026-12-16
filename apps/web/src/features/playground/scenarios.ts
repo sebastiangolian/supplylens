@@ -1,10 +1,7 @@
 import { sha256 } from "./engine";
 
 export type Scenario =
-  | "starter"
-  | "release-ready"
-  | "missing-provenance"
-  | "digest-mismatch";
+  "starter" | "release-ready" | "missing-provenance" | "digest-mismatch";
 
 export interface ScenarioDocuments {
   sbom: string;
@@ -27,8 +24,7 @@ export async function createScenarioDocuments(
   artifactText: string,
 ): Promise<ScenarioDocuments> {
   const digest = await sha256(new TextEncoder().encode(artifactText));
-  const subjectDigest =
-    scenario === "digest-mismatch" ? "0".repeat(64) : digest.value;
+  const subjectDigest = scenario === "digest-mismatch" ? "0".repeat(64) : digest.value;
 
   const sbom = {
     bomFormat: "CycloneDX",

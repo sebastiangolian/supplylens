@@ -81,20 +81,18 @@ describe("deterministic release showcase scenarios", () => {
     expect(report.assessment.evidence).toHaveLength(1);
     expect(report.assessment.evidence[0].kind).toBe("sbom");
     expect(
-      report.assessment.policy.rules.find(
-        (rule) => rule.id === "provenance-required",
-      )?.status,
+      report.assessment.policy.rules.find((rule) => rule.id === "provenance-required")
+        ?.status,
     ).toBe("missing");
     expect(report.assessment.policy.status).toBe("missing");
   });
 
   it("produces identical evidence documents for identical scenario inputs", async () => {
-    await expect(
-      createScenarioDocuments("release-ready", ARTIFACT),
-    ).resolves.toEqual(await createScenarioDocuments("release-ready", ARTIFACT));
+    await expect(createScenarioDocuments("release-ready", ARTIFACT)).resolves.toEqual(
+      await createScenarioDocuments("release-ready", ARTIFACT),
+    );
   });
 });
-
 
 describe("browser assessment execution trace", () => {
   it("exposes ordered stages from the same domain execution without changing the report", async () => {
@@ -131,11 +129,12 @@ describe("browser assessment execution trace", () => {
       "policy-rule",
       "report-generation",
     ]);
-    expect(execution.trace.find((event) => event.stage === "artifact-digest"))
-      .toMatchObject({
-        status: "passed",
-        reason_code: "ARTIFACT_SHA256_COMPUTED",
-      });
+    expect(
+      execution.trace.find((event) => event.stage === "artifact-digest"),
+    ).toMatchObject({
+      status: "passed",
+      reason_code: "ARTIFACT_SHA256_COMPUTED",
+    });
     expect(
       execution.trace
         .filter((event) => event.stage === "subject-binding")
@@ -144,8 +143,7 @@ describe("browser assessment execution trace", () => {
     expect(
       execution.trace.find(
         (event) =>
-          event.stage === "policy-rule" &&
-          event.subject_id === "issuer-configured",
+          event.stage === "policy-rule" && event.subject_id === "issuer-configured",
       ),
     ).toMatchObject({ status: "unknown" });
   });
@@ -211,19 +209,15 @@ describe("browser assessment execution trace", () => {
     expect(
       missing.trace.find(
         (event) =>
-          event.stage === "policy-rule" &&
-          event.subject_id === "provenance-required",
+          event.stage === "policy-rule" && event.subject_id === "provenance-required",
       ),
     ).toMatchObject({ status: "missing" });
     expect(missing.report.assessment.policy.status).toBe("missing");
   });
 });
 
-
 describe("visitor-controlled input changes and failure diagnostics", () => {
-  it(
-    "recomputes the artifact digest and fails stale evidence after artifact bytes change",
-    async () => {
+  it("recomputes the artifact digest and fails stale evidence after artifact bytes change", async () => {
     const documents = await createScenarioDocuments("release-ready", ARTIFACT);
     const originalBytes = new TextEncoder().encode(ARTIFACT);
     const changedBytes = new TextEncoder().encode(`${ARTIFACT}\nrevision=visitor-edit`);
@@ -237,12 +231,8 @@ describe("visitor-controlled input changes and failure diagnostics", () => {
       policy,
     });
 
-    const original = await assessBrowserInputWithTrace(
-      makeInput(originalBytes),
-    );
-    const changed = await assessBrowserInputWithTrace(
-      makeInput(changedBytes),
-    );
+    const original = await assessBrowserInputWithTrace(makeInput(originalBytes));
+    const changed = await assessBrowserInputWithTrace(makeInput(changedBytes));
 
     expect(changed.report.assessment.subject.digests[0]?.value).not.toBe(
       original.report.assessment.subject.digests[0]?.value,

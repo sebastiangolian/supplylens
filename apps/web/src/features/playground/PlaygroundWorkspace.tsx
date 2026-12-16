@@ -707,12 +707,19 @@ export function PlaygroundWorkspace() {
           )}
         </section>
 
-        <section className="execution-panel" aria-labelledby="execution-title" aria-describedby="execution-description">
+        <section
+          className="execution-panel"
+          aria-labelledby="execution-title"
+          aria-describedby="execution-description"
+        >
           <div className="execution-panel-heading">
             <div>
               <p className="eyebrow">LIVE EXECUTION TRACE</p>
               <h3 id="execution-title">How the assessment reached its decision</h3>
-              <p id="execution-description">Ordered events emitted by the browser assessment engine. Select a stage to inspect its actual result and diagnostic.</p>
+              <p id="execution-description">
+                Ordered events emitted by the browser assessment engine. Select a stage
+                to inspect its actual result and diagnostic.
+              </p>
             </div>
             <span className="trace-count">{trace.length} events</span>
           </div>
@@ -721,10 +728,28 @@ export function PlaygroundWorkspace() {
               <ol className="trace-steps" aria-label="Assessment processing stages">
                 {trace.map((event) => (
                   <li key={event.sequence}>
-                    <button type="button" className={selectedTraceSequence === event.sequence ? "trace-step selected" : "trace-step"} aria-current={selectedTraceSequence === event.sequence ? "step" : undefined} onClick={() => setSelectedTraceSequence(event.sequence)}>
-                      <span className="trace-step-number">{String(event.sequence).padStart(2, "0")}</span>
-                      <span className="trace-step-copy"><strong>{event.label}</strong><small>{event.stage.replace(/-/g, " ")}</small></span>
-                      <span className={`state-tag state-${event.status}`}>{event.status}</span>
+                    <button
+                      type="button"
+                      className={
+                        selectedTraceSequence === event.sequence
+                          ? "trace-step selected"
+                          : "trace-step"
+                      }
+                      aria-current={
+                        selectedTraceSequence === event.sequence ? "step" : undefined
+                      }
+                      onClick={() => setSelectedTraceSequence(event.sequence)}
+                    >
+                      <span className="trace-step-number">
+                        {String(event.sequence).padStart(2, "0")}
+                      </span>
+                      <span className="trace-step-copy">
+                        <strong>{event.label}</strong>
+                        <small>{event.stage.replace(/-/g, " ")}</small>
+                      </span>
+                      <span className={`state-tag state-${event.status}`}>
+                        {event.status}
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -765,9 +790,7 @@ export function PlaygroundWorkspace() {
                         type="button"
                         className="secondary-button"
                         disabled={selected.sequence <= 1}
-                        onClick={() =>
-                          setSelectedTraceSequence(selected.sequence - 1)
-                        }
+                        onClick={() => setSelectedTraceSequence(selected.sequence - 1)}
                       >
                         Previous stage
                       </button>
@@ -775,9 +798,7 @@ export function PlaygroundWorkspace() {
                         type="button"
                         className="secondary-button"
                         disabled={selected.sequence >= trace.length}
-                        onClick={() =>
-                          setSelectedTraceSequence(selected.sequence + 1)
-                        }
+                        onClick={() => setSelectedTraceSequence(selected.sequence + 1)}
                       >
                         Next stage
                       </button>
@@ -803,12 +824,29 @@ export function PlaygroundWorkspace() {
                 );
               })()}
             </div>
-          ) : <p className="trace-empty">{busy ? "Inputs changed or replay started — the local engine is recalculating the trace…" : error ? "The latest inputs could not be assessed. Correct the input to regenerate the trace." : "Run an assessment to inspect its processing stages and intermediate results."}</p>}
+          ) : (
+            <p className="trace-empty">
+              {busy
+                ? "Inputs changed or replay started — the local engine is recalculating the trace…"
+                : error
+                  ? "The latest inputs could not be assessed. Correct the input to regenerate the trace."
+                  : "Run an assessment to inspect its processing stages and intermediate results."}
+            </p>
+          )}
           <div className="trace-legend" aria-label="Execution status legend">
-            {["passed", "failed", "missing", "unknown"].map((status) => <span key={status} className={`state-tag state-${status}`}>{status}</span>)}
+            {["passed", "failed", "missing", "unknown"].map((status) => (
+              <span key={status} className={`state-tag state-${status}`}>
+                {status}
+              </span>
+            ))}
             <span className="state-tag state-simulated">simulated · not verified</span>
           </div>
-          <p className="trace-boundary"><strong>Cryptographic boundary:</strong> SHA-256 is computed locally with Web Crypto. Signature, certificate-chain, issuer and transparency-log verification are not performed; any signature demo state is illustrative only.</p>
+          <p className="trace-boundary">
+            <strong>Cryptographic boundary:</strong> SHA-256 is computed locally with
+            Web Crypto. Signature, certificate-chain, issuer and transparency-log
+            verification are not performed; any signature demo state is illustrative
+            only.
+          </p>
         </section>
 
         <section

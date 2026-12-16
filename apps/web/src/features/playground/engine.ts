@@ -656,9 +656,7 @@ export async function assessBrowserInputWithTrace(
   input: BrowserAssessmentInput,
 ): Promise<BrowserAssessmentExecution> {
   const trace: ExecutionTraceEvent[] = [];
-  const record = (
-    event: Omit<ExecutionTraceEvent, "sequence">,
-  ): void => {
+  const record = (event: Omit<ExecutionTraceEvent, "sequence">): void => {
     trace.push({ sequence: trace.length + 1, ...event });
   };
 
@@ -710,7 +708,8 @@ export async function assessBrowserInputWithTrace(
     stage: "input-validation",
     status: "passed",
     label: "Assessment inputs validated",
-    detail: "Artifact, evidence collection, identifiers, rule IDs and input limits passed boundary checks.",
+    detail:
+      "Artifact, evidence collection, identifiers, rule IDs and input limits passed boundary checks.",
   });
 
   const artifactDigest = await sha256(input.artifactBytes);
@@ -731,7 +730,9 @@ export async function assessBrowserInputWithTrace(
       stage: "evidence-validation",
       status: item.status,
       label: `${item.id} · ${item.format} validation`,
-      detail: item.diagnostics.join("; ") || "Supported evidence structure passed validation.",
+      detail:
+        item.diagnostics.join("; ") ||
+        "Supported evidence structure passed validation.",
       subject_id: item.id,
       reason_code: item.diagnostics[0] ?? "EVIDENCE_VALIDATED",
     });
@@ -748,9 +749,10 @@ export async function assessBrowserInputWithTrace(
               ? "Evidence contains no supported SHA-256 subject digest."
               : "Evidence subject relationship could not be established.",
       subject_id: item.id,
-      reason_code: item.diagnostics.find((code) =>
-        code.includes("DIGEST") || code.includes("SUBJECT"),
-      ) ?? "SUBJECT_BINDING_" + item.subjectBinding.toUpperCase(),
+      reason_code:
+        item.diagnostics.find(
+          (code) => code.includes("DIGEST") || code.includes("SUBJECT"),
+        ) ?? "SUBJECT_BINDING_" + item.subjectBinding.toUpperCase(),
     });
   }
 
@@ -831,7 +833,8 @@ export async function assessBrowserInputWithTrace(
     stage: "report-generation",
     status: "passed",
     label: "Assessment report assembled",
-    detail: "Generated the existing assessment-report-v1 shape from the completed domain evaluation.",
+    detail:
+      "Generated the existing assessment-report-v1 shape from the completed domain evaluation.",
     subject_id: report.assessment.id,
   });
   return { report, trace };
