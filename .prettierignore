@@ -1,0 +1,4 @@
+node_modules/
+dist/
+uv.lock
+package-lock.json

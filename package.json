@@ -10,8 +10,34 @@
   },
   "scripts": {
     "dev": "npm run dev --workspace @supplylens/web",
-    "build": "npm run build --workspace @supplylens/web",
-    "typecheck": "npm run typecheck --workspace @supplylens/web",
+    "format": "npm run format:web && npm run format:python",
+    "format:web": "prettier --write \"apps/web/**/*.{ts,tsx,json}\" \"package.json\" \"eslint.config.mjs\" \".prettierrc.json\"",
+    "format:python": "uv run ruff format packages/supplylens",
+    "format:check": "npm run format:web:check && npm run format:python:check",
+    "format:web:check": "prettier --check \"apps/web/**/*.{ts,tsx,json}\" \"package.json\" \"eslint.config.mjs\" \".prettierrc.json\"",
+    "format:python:check": "uv run ruff format --check packages/supplylens",
+    "lint": "npm run lint:web && npm run lint:python",
+    "lint:web": "eslint apps/web --max-warnings=0",
+    "lint:python": "uv run ruff check packages/supplylens",
+    "typecheck": "npm run typecheck:web && npm run typecheck:python",
+    "typecheck:web": "npm run typecheck --workspace @supplylens/web",
+    "typecheck:python": "uv run mypy",
+    "test": "npm run test:web && npm run test:python",
+    "test:web": "npm run test --workspace @supplylens/web",
+    "test:python": "uv run pytest",
+    "build": "npm run build:web && npm run build:python",
+    "build:web": "npm run build --workspace @supplylens/web",
+    "build:python": "uv build",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
     "preview": "npm run preview --workspace @supplylens/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.1",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
   }
 }
