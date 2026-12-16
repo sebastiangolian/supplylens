@@ -301,20 +301,25 @@ export function parseScenarioConfiguration(source: string): ParsedScenarioConfig
   if (!isRecord(artifact)) {
     fail("Scenario artifact configuration must be an object.");
   }
+  if (!hasExactKeys(artifact, ["name", "content"])) {
+    fail("Scenario artifact configuration must contain name and content only.");
+  }
   if (
-    !hasExactKeys(artifact, ["name", "content"]) ||
     typeof artifact.name !== "string" ||
     !artifact.name.trim() ||
-    artifact.name.length > 255 ||
-    !isRecord(artifact.content) ||
-    !hasExactKeys(artifact.content, ["encoding", "data"]) ||
-    typeof artifact.content.data !== "string"
+    artifact.name.length > 255
   ) {
-    fail("Scenario artifact configuration is invalid.");
+    fail("Scenario artifact name must contain 1–255 characters.");
   }
 
   const artifactContent = artifact.content;
-  if (!isRecord(artifactContent) || typeof artifactContent.data !== "string") {
+  if (!isRecord(artifactContent)) {
+    fail("Scenario artifact content must be an object.");
+  }
+  if (
+    !hasExactKeys(artifactContent, ["encoding", "data"]) ||
+    typeof artifactContent.data !== "string"
+  ) {
     fail("Scenario artifact content is invalid.");
   }
   const artifactEncoding = artifactContent.encoding;
