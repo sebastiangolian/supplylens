@@ -136,7 +136,7 @@ def validate_scores(comparison: str) -> None:
         if not line.startswith("|"):
             continue
         cells = [cell.strip() for cell in line.strip("|").split("|")]
-        if len(cells) != 10 or re.fullmatch(r"\\d+=?", cells[0]) is None:
+        if len(cells) != 10 or re.fullmatch(r"\d+=?", cells[0]) is None:
             continue
         name = re.sub(r"\*\*", "", cells[1])
         try:
