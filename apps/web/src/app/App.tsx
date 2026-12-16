@@ -7,19 +7,19 @@ const productName = getProductName(import.meta.env.VITE_APP_NAME);
 const capabilities = [
   {
     number: "01",
-    title: "Anchor evidence to an artifact",
+    title: "Artifact identity",
     description:
       "Start with the exact bytes and a locally computed SHA-256 digest. Evidence is meaningful only when it refers to the artifact under review.",
   },
   {
     number: "02",
-    title: "Connect the supply-chain story",
+    title: "Evidence relationships",
     description:
       "Inspect supported SPDX and CycloneDX SBOMs alongside in-toto and SLSA provenance statements, then compare their subject digests.",
   },
   {
     number: "03",
-    title: "Make policy outcomes explainable",
+    title: "Explainable policy",
     description:
       "Evaluate declarative requirements and see what passed, failed, is missing, unknown or unsupported—with reasons, not just a green tick.",
   },
