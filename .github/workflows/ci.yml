@@ -49,7 +49,8 @@ jobs:
 
   accessibility:
     name: Browser accessibility and responsive checks
-    runs-on: ubuntu-latest
+    # Playwright 1.57 browser binaries do not include ubuntu26.04-x64.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
