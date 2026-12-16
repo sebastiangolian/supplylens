@@ -1,0 +1,43 @@
+name: Research validation
+
+on:
+  push:
+    branches:
+      - research/flagship-project-selection
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research-validation:
+    name: Validate research deliverables
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate research content and weighted scores
+        run: python scripts/validate_research.py
+
+      - name: Lint Markdown
+        run: |
+          npx --yes markdownlint-cli2@0.17.2 \
+            README.md \
+            research/**/*.md
+
+      - name: Check external links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --verbose --no-progress --accept 200,206,429 --max-retries 2 --timeout 20 README.md research/**/*.md
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
