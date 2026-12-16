@@ -153,7 +153,8 @@
           "additionalProperties": false,
           "required": [
             "id",
-            "requirement"
+            "requirement",
+            "parameters"
           ],
           "properties": {
             "id": {
@@ -190,7 +191,8 @@
           "additionalProperties": false,
           "required": [
             "id",
-            "requirement"
+            "requirement",
+            "parameters"
           ],
           "properties": {
             "id": {
@@ -279,7 +281,8 @@
           "additionalProperties": false,
           "required": [
             "id",
-            "requirement"
+            "requirement",
+            "parameters"
           ],
           "properties": {
             "id": {
