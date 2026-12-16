@@ -52,7 +52,7 @@ test(
     const originalDigest = await digest.textContent();
 
     await page
-      .getByRole("textbox", { name: "Artifact content" })
+      .getByRole("textbox", { name: /Or UTF-8 artifact content/ })
       .fill("SupplyLens changed artifact bytes");
     await expect(digest).not.toHaveText(originalDigest ?? "");
     const changedDigest = await digest.textContent();
@@ -61,7 +61,7 @@ test(
     await page
       .getByRole("combobox", { name: "Example scenario" })
       .selectOption("digest-mismatch");
-    await expect(page.getByText(/subject binding: failed/i)).toBeVisible();
+    await expect(page.locator(".relationship-edge").getByText(/subject binding: failed/i)).toBeVisible();
     const mismatchScenarioDigest = await digest.textContent();
     expect(mismatchScenarioDigest).not.toBeNull();
 
