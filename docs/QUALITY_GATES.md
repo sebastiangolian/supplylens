@@ -60,7 +60,7 @@ Use a layered test strategy. Tests must exercise public contracts and adversaria
 | Property/fuzz | Input normalization and parser boundaries | Hypothesis properties; bounded fuzz corpus for parser adapters; no uncaught exceptions or hangs | Every PR (bounded corpus); scheduled extended run |
 | Cross-entrypoint | Python API, CLI and optional HTTP API | Same inputs/config produce same canonical report; errors map consistently | Every PR |
 | Browser E2E | Pages playground | Visitor-controlled bytes/evidence/policy; changed bytes alter digest; wrong subject fails binding; JSON export correct | Every PR |
-| Offline/accessibility | Static demo | Offline after cache; keyboard journey; axe scan; responsive width | Every PR |
+| Offline/accessibility | Static demo | Offline after initial asset load; keyboard journey; axe scan at six viewports; responsive width; desktop/mobile screenshots uploaded as CI artifacts | Every PR |
 | Build/docs | Package and docs | Install, type/lint, build, Markdown/link/diagram checks and required sections | Every PR |
 
 ### Required fixture taxonomy
@@ -204,7 +204,7 @@ CI must use pinned or lockfile-resolved dependencies, least-privilege GitHub Act
 | M4 Sigstore | Valid/tampered signature; identity/issuer/subject mismatch; absent trust roots; unavailable transparency data; fail-closed tests |
 | M5 Policy engine | Rule truth tables; all status combinations; deterministic outcomes; explanations; unknown rules and duplicate IDs rejected |
 | M6 CLI/API | CLI exit-code/output contract; JSON schema; API request/response/error contracts; limits/origin/path tests; CLI/API canonical parity |
-| M7 Pages demo | Visitor input mutation changes SHA-256; evidence mismatch affects policy; export schema-valid demo report; no secrets/backend; offline, accessibility and responsive E2E |
+| M7 Pages demo | Visitor input mutation changes SHA-256; evidence mismatch affects policy; export demo report with browser execution metadata; no external application requests; offline interaction, accessibility and responsive E2E; screenshot artifacts |
 | M8 Hardening/release | Full required CI matrix green; extended fuzz corpus; dependency/security checks; reproducible clean build; deployed Pages smoke test |
 
 ## 11. CI command interface
@@ -267,4 +267,4 @@ The initial repository bootstrap implements a blocking baseline for both maintai
 4. Vitest frontend unit/render smoke tests and pytest Python package/CLI tests.
 5. A production Vite build and Python wheel/source-distribution build.
 
-The individual commands are documented in [frontend development](FRONTEND_DEVELOPMENT.md) and [Python development](PYTHON_DEVELOPMENT.md). CI wiring is intentionally delivered in the dedicated CI implementation step. This bootstrap baseline does not claim that the broader contract, adapter, security, fuzz, offline, accessibility or browser E2E gates in this document have already been implemented.
+The individual commands are documented in [frontend development](FRONTEND_DEVELOPMENT.md) and [Python development](PYTHON_DEVELOPMENT.md). The application CI also runs Playwright browser journeys, request-isolation/offline checks, keyboard navigation, axe scans and responsive viewport checks; it uploads desktop/mobile screenshots and failure diagnostics as a short-lived workflow artifact. The broader contract, adapter, security and fuzz gates remain subject to their own implementation milestones and must not be inferred from the browser checks.
