@@ -44,10 +44,5 @@ jobs:
       - name: Install locked Python development dependencies
         run: uv sync --locked --all-groups
 
-      - name: Temporary formatter diagnostic
-        run: |
-          npx prettier --write apps/web/src/features/playground/engine.ts apps/web/src/features/playground/engine.test.ts apps/web/src/features/playground/PlaygroundWorkspace.tsx
-          git diff -- apps/web/src/features/playground/engine.ts apps/web/src/features/playground/engine.test.ts apps/web/src/features/playground/PlaygroundWorkspace.tsx
-
       - name: Run formatting, lint, type checks, tests and production builds
         run: npm run check
