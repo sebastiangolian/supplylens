@@ -23,9 +23,15 @@ class PolicyRule:
             )
         keys = [key for key, _ in self.parameters]
         if len(keys) != len(set(keys)):
-            raise DomainError(ErrorCode.INVALID_RULE, "Rule parameter keys must be unique.")
+            raise DomainError(
+                ErrorCode.INVALID_RULE,
+                "Rule parameter keys must be unique.",
+            )
         if any(not key.strip() for key in keys):
-            raise DomainError(ErrorCode.INVALID_RULE, "Rule parameter keys must not be blank.")
+            raise DomainError(
+                ErrorCode.INVALID_RULE,
+                "Rule parameter keys must not be blank.",
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,7 +50,10 @@ class Policy:
             )
         ids = [rule.rule_id for rule in self.rules]
         if len(ids) != len(set(ids)):
-            raise DomainError(ErrorCode.DUPLICATE_ID, "Policy rule IDs must be unique.")
+            raise DomainError(
+                ErrorCode.DUPLICATE_ID,
+                "Policy rule IDs must be unique.",
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,4 +95,7 @@ class PolicyEvaluation:
             )
         ids = [result.rule_id for result in self.rules]
         if len(ids) != len(set(ids)):
-            raise DomainError(ErrorCode.DUPLICATE_ID, "Rule result IDs must be unique.")
+            raise DomainError(
+                ErrorCode.DUPLICATE_ID,
+                "Rule result IDs must be unique.",
+            )
