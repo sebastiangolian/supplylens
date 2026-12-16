@@ -18,9 +18,9 @@ concurrency:
 
 jobs:
   documentation:
-    name: Validate product and architecture documentation
+    name: Validate product documentation, links and Pages build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -33,24 +33,37 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.13.0"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install locked web dependencies
+        run: npm ci
 
       - name: Validate required documents, sections and cross-document consistency
         run: python scripts/validate_docs.py
 
       - name: Lint Markdown
-        run: npx --yes markdownlint-cli2@0.17.2 README.md "research/*.md" "docs/**/*.md"
+        run: npx --yes markdownlint-cli2@0.17.2 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
 
       - name: Install pinned Mermaid parser and Node DOM
-        run: npm install --no-save --no-package-lock mermaid@12.4.1 jsdom@26.1.0 dompurify@3.3.1
+        run: npm install --no-save --package-lock=false mermaid@12.4.1 jsdom@26.1.0 dompurify@3.3.1
 
       - name: Validate Mermaid diagram syntax
         run: node scripts/validate_mermaid.mjs
 
+      - name: Build the static app with the GitHub Pages project-site path
+        run: npm run build:web
+        env:
+          VITE_BASE_PATH: /supplylens-preview/
+
+      - name: Validate local Markdown links, fragments and built Pages assets
+        run: python scripts/validate_site.py --base-path /supplylens-preview/
+
       - name: Check local and external documentation links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md "research/*.md" "docs/**/*.md"
+          args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
           fail: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
