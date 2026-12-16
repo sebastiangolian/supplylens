@@ -99,8 +99,7 @@ describe("browser assessment engine", () => {
     expect(present.status).toBe("passed");
   });
 
-  it(
-    "never treats a configured issuer claim as authenticated in browser mode", () => {
+  it("does not authenticate issuer claims in browser mode", () => {
     const result = evaluatePolicy(
       [
         {
@@ -115,8 +114,7 @@ describe("browser assessment engine", () => {
     expect(result.rules[0].reasonCode).toBe("ISSUER_AUTHENTICITY_NOT_VERIFIED");
   });
 
-  it(
-    "exports a deterministic browser_demo report with explicit crypto limitation", async () => {
+  it("creates deterministic browser_demo report with crypto limitation", async () => {
     const input = {
       artifactName: "artifact.bin",
       artifactBytes: new TextEncoder().encode("abc"),
@@ -140,8 +138,7 @@ describe("browser assessment engine", () => {
     );
   });
 
-  it(
-    "rejects unsupported policy versions and undeclared rule parameters", async () => {
+  it("rejects unsupported policy versions and rule parameters", async () => {
     await expect(
       assessBrowserInput({
         artifactName: "artifact.bin",
@@ -179,8 +176,7 @@ describe("browser assessment engine", () => {
 });
 
 describe("browser evidence standards boundaries", () => {
-  it(
-    "supports the documented SPDX 2.3 described-package subject subset", () => {
+  it("supports the SPDX 2.3 described-package subject subset", () => {
     const source = JSON.stringify({
       spdxVersion: "SPDX-2.3",
       packages: [
@@ -219,8 +215,7 @@ describe("browser evidence standards boundaries", () => {
     expect(result.subjectBinding).toBe("passed");
   });
 
-  it(
-    "does not promote unsupported in-toto predicates or digest algorithms", () => {
+  it("rejects unsupported in-toto predicates and digest algorithms", () => {
     const statement = JSON.stringify({
       _type: "https://in-toto.io/Statement/v1",
       subject: [{ name: "release", digest: { sha256: artifactDigest } }],
