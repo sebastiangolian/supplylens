@@ -232,7 +232,7 @@ markdownlint-cli2 "**/*.md"
 lychee --no-progress "**/*.md"
 
 # Mermaid syntax (pinned parser installed in CI)
-npm install --no-save --no-package-lock mermaid@11.4.2
+npm install --no-save --no-package-lock mermaid@12.4.1
 node scripts/validate_mermaid.mjs
 ```
 
