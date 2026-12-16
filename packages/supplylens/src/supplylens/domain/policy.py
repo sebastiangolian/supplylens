@@ -53,13 +53,15 @@ class PolicyRule:
                 ErrorCode.INVALID_RULE,
                 "Rule parameter keys must be unique.",
             )
-        if any(
-            not key.strip() or len(key) > 64 or not value.strip() or len(value) > 512
-            for key, value in self.parameters
-        ):
+        if any(not key.strip() or len(key) > 64 for key, _ in self.parameters):
             raise DomainError(
                 ErrorCode.INVALID_RULE,
-                "Rule parameter keys must not be blank.",
+                "Rule parameter keys must not be blank or exceed 64 characters.",
+            )
+        if any(len(value) > 512 for _, value in self.parameters):
+            raise DomainError(
+                ErrorCode.INVALID_RULE,
+                "Rule parameter values must not exceed 512 characters.",
             )
 
 
