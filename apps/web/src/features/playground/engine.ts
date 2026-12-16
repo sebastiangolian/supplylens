@@ -101,11 +101,13 @@ const stable = <T>(items: T[], key: (item: T) => string): T[] =>
 
 export async function sha256(bytes: ArrayBuffer | Uint8Array): Promise<Digest> {
   if (!globalThis.crypto?.subtle) {
-    throw new Error("WEB_CRYPTO_UNAVAILABLE: SHA-256 is unavailable in this browser context.");
+    throw new Error(
+      "WEB_CRYPTO_UNAVAILABLE: SHA-256 is unavailable in this browser context.",
+    );
   }
   const input: ArrayBuffer =
     bytes instanceof Uint8Array
-      ? new Uint8Array(bytes).buffer as ArrayBuffer
+      ? (new Uint8Array(bytes).buffer as ArrayBuffer)
       : bytes.slice(0);
   const hash = await globalThis.crypto.subtle.digest("SHA-256", input);
   return {
@@ -166,7 +168,10 @@ function hasUnsupportedDigestAlgorithm(
   );
 }
 
-function extractSubject(document: Record<string, unknown>, format: string): Digest[] {
+function extractSubject(
+  document: Record<string, unknown>,
+  format: string,
+): Digest[] {
   if (format === "spdx") {
     const packages = Array.isArray(document.packages) ? document.packages : [];
     const described = Array.isArray(document.documentDescribes)
@@ -178,8 +183,13 @@ function extractSubject(document: Record<string, unknown>, format: string): Dige
       const checksums = Array.isArray(item.checksums) ? item.checksums : [];
       for (const checksum of checksums) {
         if (!isRecord(checksum)) continue;
-        const algorithm = String(checksum.algorithm ?? "").toLowerCase().replaceAll("-", "");
-        if (algorithm === "sha256" && typeof checksum.checksumValue === "string") {
+        const algorithm = String(checksum.algorithm ?? "")
+          .toLowerCase()
+          .replaceAll("-", "");
+        if (
+          algorithm === "sha256" &&
+          typeof checksum.checksumValue === "string"
+        ) {
           subjects.push(...digestList({ sha256: checksum.checksumValue }));
         }
       }
@@ -192,7 +202,13 @@ function extractSubject(document: Record<string, unknown>, format: string): Dige
     const hashes = Array.isArray(component.hashes) ? component.hashes : [];
     return stable(
       hashes.flatMap((item) => {
-        if (!isRecord(item) || !nonEmpty(item.alg) || !nonEmpty(item.content)) return [];
+        if (
+          !isRecord(item) ||
+          !nonEmpty(item.alg) ||
+          !nonEmpty(item.content)
+        ) {
+          return [];
+        }
         return digestList({ [item.alg]: item.content });
       }),
       (item) => item.value,
@@ -235,7 +251,9 @@ export function parseEvidence(
   } catch {
     return fail("unknown", "failed", "EVIDENCE_JSON_MALFORMED");
   }
-  if (!isRecord(parsed)) return fail("unknown", "failed", "EVIDENCE_ROOT_NOT_OBJECT");
+  if (!isRecord(parsed)) {
+    return fail("unknown", "failed", "EVIDENCE_ROOT_NOT_OBJECT");
+  }
 
   let format = "unknown";
   let version: string | undefined;
@@ -247,15 +265,26 @@ export function parseEvidence(
     supported = version === "SPDX-2.3";
     const packages = parsed.packages;
     const described = parsed.documentDescribes;
-    supported = supported && Array.isArray(packages) && Array.isArray(described) && described.length > 0;
+    supported =
+      supported &&
+      Array.isArray(packages) &&
+      Array.isArray(described) &&
+      described.length > 0;
     if (supported) {
       const ids = new Set(packages.filter(isRecord).map((item) => item.SPDXID));
-      supported = described.length === 1 && described.every((item) => typeof item === "string" && ids.has(item));
+      supported =
+        described.length === 1 &&
+        described.every(
+          (item) => typeof item === "string" && ids.has(item),
+        );
     }
   } else if (parsed.bomFormat === "CycloneDX") {
     format = "cyclonedx";
     version = String(parsed.specVersion ?? "");
-    supported = ["1.5", "1.6"].includes(version) && isRecord(parsed.metadata) && isRecord(parsed.metadata.component);
+    supported =
+      ["1.5", "1.6"].includes(version) &&
+      isRecord(parsed.metadata) &&
+      isRecord(parsed.metadata.component);
   } else if (
     parsed._type === "https://in-toto.io/Statement/v1" &&
     parsed.predicateType === "https://slsa.dev/provenance/v1"
@@ -263,12 +292,19 @@ export function parseEvidence(
     format = "slsa-provenance";
     version = "v1";
     kind = "provenance";
-    supported = Array.isArray(parsed.subject) && parsed.subject.length === 1 && isRecord(parsed.predicate);
+    supported =
+      Array.isArray(parsed.subject) &&
+      parsed.subject.length === 1 &&
+      isRecord(parsed.predicate);
   } else if (parsed._type === "https://in-toto.io/Statement/v1") {
     format = "in-toto";
     version = "1";
     kind = "provenance";
-    supported = Array.isArray(parsed.subject) && parsed.subject.length === 1 && nonEmpty(parsed.predicateType) && isRecord(parsed.predicate);
+    supported =
+      Array.isArray(parsed.subject) &&
+      parsed.subject.length === 1 &&
+      nonEmpty(parsed.predicateType) &&
+      isRecord(parsed.predicate);
   } else {
     return fail(format, "unsupported", "EVIDENCE_FORMAT_UNSUPPORTED");
   }
@@ -326,7 +362,9 @@ export function parseEvidence(
     };
   }
   const matched = subjectDigests.some(
-    (item) => item.algorithm === artifactDigest.algorithm && item.value === artifactDigest.value,
+    (item) =>
+      item.algorithm === artifactDigest.algorithm &&
+      item.value === artifactDigest.value,
   );
   return {
     id,
@@ -365,7 +403,9 @@ export function evaluatePolicy(
   }
   const ids = new Set<string>();
   const results = rules.map((rule) => {
-    if (!nonEmpty(rule.id) || ids.has(rule.id)) throw new Error("POLICY_RULE_ID_INVALID");
+    if (!nonEmpty(rule.id) || ids.has(rule.id)) {
+      throw new Error("POLICY_RULE_ID_INVALID");
+    }
     ids.add(rule.id);
     const parameters = rule.parameters ?? {};
     const refs = evidence.map((item) => item.id);
@@ -384,18 +424,42 @@ export function evaluatePolicy(
       }
       case "schema.valid": {
         const kind = parameters.kind;
-        if (!kind || !SUPPORTED_KINDS.has(kind as EvidenceKind)) throw new Error("POLICY_RULE_PARAMETERS_INVALID");
+        if (!kind || !SUPPORTED_KINDS.has(kind as EvidenceKind)) {
+          throw new Error("POLICY_RULE_PARAMETERS_INVALID");
+        }
         const matches = evidence.filter((item) => item.kind === kind);
-        if (!matches.length) return ruleResult(rule, "missing", "SCHEMA_EVIDENCE_MISSING", "No matching evidence was supplied.");
+        if (!matches.length) {
+          return ruleResult(
+            rule,
+            "missing",
+            "SCHEMA_EVIDENCE_MISSING",
+            "No matching evidence was supplied.",
+          );
+        }
         const invalid = matches.find((item) => item.status !== "passed");
         return invalid
           ? ruleResult(rule, invalid.status, "SCHEMA_VALIDATION_NOT_PASSED", "At least one matching document did not pass supported validation.", matches.map((item) => item.id))
           : ruleResult(rule, "passed", "SCHEMA_VALID", "All matching documents passed supported validation.", matches.map((item) => item.id));
       }
       case "digest.match": {
-        if (!evidence.length) return ruleResult(rule, "missing", "DIGEST_SUBJECT_MISSING", "No evidence was supplied.");
+        if (!evidence.length) {
+          return ruleResult(
+            rule,
+            "missing",
+            "DIGEST_SUBJECT_MISSING",
+            "No evidence was supplied.",
+          );
+        }
         const mismatch = evidence.find((item) => item.subjectBinding === "failed");
-        if (mismatch) return ruleResult(rule, "failed", "DIGEST_MISMATCH", "At least one evidence subject digest conflicts with the artifact.", refs);
+        if (mismatch) {
+          return ruleResult(
+            rule,
+            "failed",
+            "DIGEST_MISMATCH",
+            "At least one evidence subject digest conflicts with the artifact.",
+            refs,
+          );
+        }
         const unknown = evidence.find((item) => item.subjectBinding !== "passed");
         return unknown
           ? ruleResult(rule, unknown.subjectBinding, "DIGEST_BINDING_INDETERMINATE", "At least one evidence subject could not be matched.", refs)
@@ -428,7 +492,9 @@ export async function assessBrowserInput(input: {
   policy: { id: string; version: string; rules: PolicyRule[] };
 }): Promise<BrowserAssessment> {
   if (!nonEmpty(input.artifactName)) throw new Error("ARTIFACT_NAME_REQUIRED");
-  if (!nonEmpty(input.policy.id) || !nonEmpty(input.policy.version)) throw new Error("POLICY_IDENTITY_INVALID");
+  if (!nonEmpty(input.policy.id) || !nonEmpty(input.policy.version)) {
+    throw new Error("POLICY_IDENTITY_INVALID");
+  }
   const artifactDigest = await sha256(input.artifactBytes);
   const evidence = input.evidence.map((item) =>
     parseEvidence(item.id, item.json, artifactDigest),
@@ -439,14 +505,16 @@ export async function assessBrowserInput(input: {
     kind: "evidence_validation",
     status: item.status,
     reason_code: item.diagnostics[0] ?? "EVIDENCE_VALIDATED",
-    message: item.diagnostics.join("; ") || "Supported evidence parsed and validated.",
+    message:
+      item.diagnostics.join("; ") || "Supported evidence parsed and validated.",
   }));
   checks.push({
     id: "browser-cryptography",
     kind: "cryptographic_verification",
     status: "not_applicable" as Outcome,
     reason_code: "CRYPTOGRAPHIC_VERIFICATION_NOT_PERFORMED",
-    message: "Browser demo does not perform native signature, certificate-chain or transparency-log verification.",
+    message:
+      "Browser demo does not perform native signature, certificate-chain or transparency-log verification.",
   });
   return {
     schema_version: "1",
