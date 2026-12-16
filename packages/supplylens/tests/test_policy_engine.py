@@ -260,9 +260,7 @@ def test_rule_order_and_explanations_are_deterministic() -> None:
 
 
 def test_optional_rules_are_explicitly_not_applicable() -> None:
-    result = evaluate(
-        (PolicyRule("optional", "provenance.present", required=False),)
-    )
+    result = evaluate((PolicyRule("optional", "provenance.present", required=False),))
     assert result.status is Status.NOT_APPLICABLE
     assert result.rules[0].status is Status.NOT_APPLICABLE
 
@@ -353,8 +351,6 @@ def test_issuer_identity_fails_on_explicit_authenticity_failure() -> None:
     )
     assert result.status is Status.FAILED
     assert result.rules[0].reason_code == "ISSUER_AUTHENTICITY_FAILED"
-
-
 
 def test_digest_match_is_unknown_if_any_evidence_has_no_comparable_digest() -> None:
     incomparable = PolicyEvidence(
