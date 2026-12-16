@@ -14,6 +14,7 @@ from supplylens.domain.evidence import EvidenceKind, EvidenceSubject
 from supplylens.domain.status import Status
 from supplylens.domain.validation import ValidationIssue, ValidationResult
 
+
 class EvidenceFormat(StrEnum):
     """External document formats recognized by the adapter registry."""
 
@@ -90,9 +91,7 @@ class AdapterResult:
     diagnostics: tuple[AdapterDiagnostic, ...]
 
 
-def _diagnostic(
-    code: str, message: str, path: str | None = None
-) -> AdapterDiagnostic:
+def _diagnostic(code: str, message: str, path: str | None = None) -> AdapterDiagnostic:
     return AdapterDiagnostic(code, message, path)
 
 
@@ -108,9 +107,9 @@ def _text(value: object) -> str | None:
     return None
 
 
-def _parse_json(source: str | Mapping[str, object]) -> tuple[
-    Mapping[str, object] | None, tuple[AdapterDiagnostic, ...]
-]:
+def _parse_json(
+    source: str | Mapping[str, object],
+) -> tuple[Mapping[str, object] | None, tuple[AdapterDiagnostic, ...]]:
     if isinstance(source, str):
         try:
             value: object = json.loads(source)
@@ -262,11 +261,7 @@ def _failure(
                 if diagnostic.code.endswith("UNSUPPORTED")
                 else Status.FAILED
             ),
-            (
-                ValidationIssue(
-                    diagnostic.code, diagnostic.message, diagnostic.path
-                ),
-            ),
+            (ValidationIssue(diagnostic.code, diagnostic.message, diagnostic.path),),
         ),
         None,
         AuthenticityStatus.NOT_EVALUATED,
@@ -303,9 +298,7 @@ def _normalize_components(
                 )
             )
             continue
-        version = _text(
-            component.get("version") or component.get("versionInfo")
-        )
+        version = _text(component.get("version") or component.get("versionInfo"))
         purl = _text(component.get("purl"))
         components.append(ComponentDescriptor(name, version, purl))
     return tuple(components), tuple(diagnostics)
@@ -342,13 +335,9 @@ def parse_spdx(source: str | Mapping[str, object]) -> AdapterResult:
             ),
             version=version,
         )
-    components, component_diagnostics = _normalize_components(
-        packages, "packages"
-    )
+    components, component_diagnostics = _normalize_components(packages, "packages")
     if component_diagnostics:
-        return _failure(
-            EvidenceFormat.SPDX, component_diagnostics[0], version=version
-        )
+        return _failure(EvidenceFormat.SPDX, component_diagnostics[0], version=version)
     package_by_id: dict[str, Mapping[str, object]] = {}
     for raw_package in packages:
         package = _mapping(raw_package)
@@ -575,9 +564,7 @@ def parse_intoto_statement(source: str | Mapping[str, object]) -> AdapterResult:
             ),
             unsupported=True,
         )
-    return _normalize_slsa_predicate(
-        predicate, subject, EvidenceFormat.IN_TOTO, "v1"
-    )
+    return _normalize_slsa_predicate(predicate, subject, EvidenceFormat.IN_TOTO, "v1")
 
 
 def _normalize_slsa_predicate(
@@ -672,9 +659,7 @@ def parse_slsa_provenance(source: str | Mapping[str, object]) -> AdapterResult:
         subject_map.get("name"), subject_map.get("digest"), "subject[0].digest"
     )
     if diagnostics or subject is None:
-        return _failure(
-            EvidenceFormat.SLSA_PROVENANCE, diagnostics[0], version="v1"
-        )
+        return _failure(EvidenceFormat.SLSA_PROVENANCE, diagnostics[0], version="v1")
     predicate = _mapping(document.get("predicate"))
     if predicate is None:
         return _failure(
