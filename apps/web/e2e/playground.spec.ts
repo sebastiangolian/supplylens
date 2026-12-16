@@ -110,7 +110,7 @@ test("production build serves every application asset beneath the configured Pag
   );
   expect(assetPaths.length).toBeGreaterThan(0);
   for (const asset of assetPaths) {
-    expect(new URL(asset).pathname).toMatch(/^\\/supplylens-preview\\//);
+    expect(new URL(asset).pathname).toMatch(/^\/supplylens-preview\//);
   }
   expect(appRequests.length).toBeGreaterThan(0);
   expect(appRequests.every((path) => path.startsWith("/supplylens-preview/"))).toBe(true);
