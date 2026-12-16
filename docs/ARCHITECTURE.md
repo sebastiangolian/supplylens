@@ -54,7 +54,7 @@ flowchart LR
 
 The diagram shows two execution paths:
 
-1. **Native path:** CLI and optional local API call the same Python application services and adapters. This path performs full supported cryptographic verification.
+1. **Native path:** CLI and optional local API call the same Python application services and adapters. Native cryptographic verification is a separate adapter capability and must only be reported when actually executed with configured trust material; the deterministic domain/policy/reporting core does not itself authenticate signatures.
 2. **Static demo path:** the Pages application uses a separately bounded TypeScript demo engine and bundled fixtures. It performs real browser-side hashing, supported-subset structural validation, subject matching and demo-policy evaluation. It does not call the Python API and does not perform Sigstore cryptographic verification.
 
 The static demo must be able to run without API keys, a user account or a backend. Once assets are loaded, its core workflow must not require network access.
@@ -73,7 +73,7 @@ The static demo must be able to run without API keys, a user account or a backen
 | Crypto adapter | Established Sigstore libraries | Verify supported bundles/signatures using configured trust and identity constraints | Infer trust from a signer name alone |
 | Report layer | Python serializers/renderers | Versioned JSON, stable ordering, human-readable summaries | Leak secrets or artifact bytes |
 
-The concrete Python package/module names are implementation choices; keep dependency direction aligned with these responsibilities. The native API and CLI must call the same application service interfaces.
+The concrete Python package/module names are implementation choices; keep dependency direction aligned with these responsibilities. The native API and CLI must call the same application service interfaces. The implemented domain types, processing states, public application functions, report contracts, supported evidence subsets and stable diagnostics are documented in the [domain model reference](DOMAIN_MODEL.md).
 
 ## 4. Logical architecture and dependency direction
 
