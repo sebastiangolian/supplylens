@@ -49,9 +49,10 @@ export default function App() {
           <p className="eyebrow"><span className="eyebrow-line" /> SOFTWARE SUPPLY CHAIN · EVIDENCE ANALYSIS</p>
           <h1 id="hero-title">Know what your software evidence <span>actually proves.</span></h1>
           <p className="intro">
-            SupplyLens connects SBOMs, build provenance and artifact identity in one
-            explainable assessment—so teams can see what is supported, what is missing
-            and where trust still needs to be established.
+            Trust the evidence. Understand the gaps. SupplyLens connects SBOMs, build
+            provenance and artifact identity in one explainable assessment—so teams
+            can see what is supported, what is missing and where trust still needs to
+            be established.
           </p>
           <div className="hero-actions">
             <a className="primary-link" href="#playground">Try the local playground <span aria-hidden="true">↗</span></a>
