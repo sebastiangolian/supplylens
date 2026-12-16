@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createScenarioDocuments, type Scenario } from "./scenarios";
 import {
-  assessBrowserInput,
-  sha256,
+  assessBrowserInputWithTrace,
   type BrowserAssessment,
+  type ExecutionTraceEvent,
   type PolicyRule,
 } from "./engine";
 
@@ -11,8 +12,13 @@ const MAX_EVIDENCE_BYTES = 2_000_000;
 const MAX_POLICY_BYTES = 256_000;
 const MAX_EVIDENCE_DOCUMENTS = 100;
 const MAX_POLICY_RULES = 100;
-const DEFAULT_ARTIFACT_NAME = "release-artifact.bin";
-const DEFAULT_ARTIFACT_TEXT = "SupplyLens local demo artifact";
+const DEFAULT_ARTIFACT_NAME = "payments-api-2.4.1.bin";
+const DEFAULT_ARTIFACT_TEXT = [
+  "SupplyLens demo release",
+  "payment-service=payments-api",
+  "version=2.4.1",
+  "build=release",
+].join("\n");
 
 const DEFAULT_POLICY = {
   id: "release-baseline",
@@ -31,9 +37,8 @@ const DEFAULT_POLICY = {
       parameters: { issuer: "https://issuer.example" },
     },
   ],
-};
+} satisfies { id: string; version: string; rules: PolicyRule[] };
 
-type Scenario = "starter" | "release-ready" | "missing-provenance" | "digest-mismatch";
 type SignatureDemo = {
   enabled: boolean;
   signer: string;
@@ -73,42 +78,6 @@ function assessmentErrorMessage(error: unknown): string {
   return message;
 }
 
-async function scenarioDocuments(scenario: Scenario, artifactText: string) {
-  const digest = await sha256(new TextEncoder().encode(artifactText));
-  const subjectDigest = scenario === "digest-mismatch" ? "0".repeat(64) : digest.value;
-  const sbom = {
-    spdxVersion: "SPDX-2.3",
-    dataLicense: "CC0-1.0",
-    SPDXID: "SPDXRef-DOCUMENT",
-    name: "supplylens-demo-sbom",
-    documentNamespace: "https://example.invalid/supplylens/demo",
-    packages: [
-      {
-        name: "release-artifact",
-        SPDXID: "SPDXRef-Package",
-        checksums: [{ algorithm: "SHA256", checksumValue: subjectDigest }],
-      },
-    ],
-    documentDescribes: ["SPDXRef-Package"],
-  };
-  const provenance = {
-    _type: "https://in-toto.io/Statement/v1",
-    subject: [{ name: DEFAULT_ARTIFACT_NAME, digest: { sha256: subjectDigest } }],
-    predicateType: "https://slsa.dev/provenance/v1",
-    predicate: {
-      buildDefinition: { buildType: "https://example.invalid/build-type/v1" },
-      runDetails: { builder: { id: "https://builder.example.invalid" } },
-    },
-  };
-  return {
-    sbom: scenario === "starter" ? "" : json(sbom),
-    provenance:
-      scenario === "starter" || scenario === "missing-provenance"
-        ? ""
-        : json(provenance),
-  };
-}
-
 function parseJsonObject(
   source: string,
   label: string,
@@ -128,6 +97,7 @@ function parseJsonObject(
 
 export function PlaygroundWorkspace() {
   const [scenario, setScenario] = useState<Scenario>("starter");
+  const [scenarioRevision, setScenarioRevision] = useState(0);
   const [artifactName, setArtifactName] = useState(DEFAULT_ARTIFACT_NAME);
   const [artifactText, setArtifactText] = useState(DEFAULT_ARTIFACT_TEXT);
   const [artifactFile, setArtifactFile] = useState<File | null>(null);
@@ -141,15 +111,27 @@ export function PlaygroundWorkspace() {
     outcome: "presented",
   });
   const [report, setReport] = useState<BrowserAssessment | null>(null);
+  const [trace, setTrace] = useState<ExecutionTraceEvent[]>([]);
+  const [selectedTraceSequence, setSelectedTraceSequence] = useState(1);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const assessmentRunId = useRef(0);
+  const scenarioLoadId = useRef(0);
 
   function invalidateReport() {
+    assessmentRunId.current += 1;
+    scenarioLoadId.current += 1;
+    setBusy(true);
     setReport(null);
+    setTrace([]);
+    setSelectedTraceSequence(1);
     setError("");
   }
 
   async function applyScenario(next: Scenario) {
+    const scenarioId = ++scenarioLoadId.current;
+    assessmentRunId.current += 1;
+    setBusy(true);
     setScenario(next);
     setArtifactName(DEFAULT_ARTIFACT_NAME);
     setArtifactText(DEFAULT_ARTIFACT_TEXT);
@@ -157,20 +139,28 @@ export function PlaygroundWorkspace() {
     setFileInputKey((key) => key + 1);
     setError("");
     setReport(null);
+    setTrace([]);
+    setSelectedTraceSequence(1);
     try {
-      const documents = await scenarioDocuments(next, DEFAULT_ARTIFACT_TEXT);
-      setSbomText(documents.sbom);
-      setProvenanceText(documents.provenance);
+      const documents = await createScenarioDocuments(next, DEFAULT_ARTIFACT_TEXT);
+      if (scenarioId === scenarioLoadId.current) {
+        setSbomText(documents.sbom);
+        setProvenanceText(documents.provenance);
+        setScenarioRevision((revision) => revision + 1);
+      }
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "Could not prepare the selected scenario.",
-      );
+      if (scenarioId === scenarioLoadId.current) {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "Could not prepare the selected scenario.",
+        );
+        setBusy(false);
+      }
     }
   }
 
-  const evaluateCurrentInput = useCallback(async (): Promise<BrowserAssessment> => {
+  const evaluateCurrentInput = useCallback(async () => {
     if (!artifactName.trim()) throw new Error("Enter an artifact name.");
     if (artifactName.length > 255)
       throw new Error("Artifact name must be 255 characters or fewer.");
@@ -223,7 +213,7 @@ export function PlaygroundWorkspace() {
     if (evidence.length > MAX_EVIDENCE_DOCUMENTS)
       throw new Error("The 100-document evidence limit was exceeded.");
 
-    return assessBrowserInput({
+    return assessBrowserInputWithTrace({
       artifactName: artifactName.trim(),
       artifactBytes,
       evidence,
@@ -243,40 +233,56 @@ export function PlaygroundWorkspace() {
   ]);
 
   async function runAssessment() {
+    const runId = ++assessmentRunId.current;
     setBusy(true);
     setError("");
     try {
-      setReport(await evaluateCurrentInput());
+      const execution = await evaluateCurrentInput();
+      if (runId === assessmentRunId.current) {
+        setReport(execution.report);
+        setTrace(execution.trace);
+        setSelectedTraceSequence(1);
+      }
     } catch (caught) {
-      setReport(null);
-      setError(assessmentErrorMessage(caught));
+      if (runId === assessmentRunId.current) {
+        setReport(null);
+        setTrace([]);
+        setError(assessmentErrorMessage(caught));
+      }
     } finally {
-      setBusy(false);
+      if (runId === assessmentRunId.current) setBusy(false);
     }
   }
 
   useEffect(() => {
     let cancelled = false;
     const timer = window.setTimeout(async () => {
+      const runId = ++assessmentRunId.current;
       setBusy(true);
       setError("");
       try {
-        const nextReport = await evaluateCurrentInput();
-        if (!cancelled) setReport(nextReport);
+        const execution = await evaluateCurrentInput();
+        if (!cancelled && runId === assessmentRunId.current) {
+          setReport(execution.report);
+          setTrace(execution.trace);
+          setSelectedTraceSequence(1);
+        }
       } catch (caught) {
-        if (!cancelled) {
+        if (!cancelled && runId === assessmentRunId.current) {
           setReport(null);
+          setTrace([]);
           setError(assessmentErrorMessage(caught));
         }
       } finally {
-        if (!cancelled) setBusy(false);
+        if (!cancelled && runId === assessmentRunId.current) setBusy(false);
       }
     }, 350);
     return () => {
       cancelled = true;
+      assessmentRunId.current += 1;
       window.clearTimeout(timer);
     };
-  }, [evaluateCurrentInput]);
+  }, [evaluateCurrentInput, scenarioRevision]);
 
   function downloadReport() {
     if (!report) return;
@@ -407,7 +413,10 @@ export function PlaygroundWorkspace() {
               onChange={(event) => {
                 const file = event.target.files?.[0] ?? null;
                 if (file && file.size > MAX_ARTIFACT_BYTES) {
+                  assessmentRunId.current += 1;
+                  setBusy(false);
                   setReport(null);
+                  setTrace([]);
                   setError("Selected file exceeds the 25 MB size limit.");
                   event.target.value = "";
                   return;
@@ -428,6 +437,7 @@ export function PlaygroundWorkspace() {
                 onClick={() => {
                   setArtifactFile(null);
                   setFileInputKey((key) => key + 1);
+                  invalidateReport();
                 }}
               >
                 Remove selected file
@@ -694,6 +704,148 @@ export function PlaygroundWorkspace() {
               </p>
             </div>
           )}
+        </section>
+
+        <section
+          className="execution-panel"
+          aria-labelledby="execution-title"
+          aria-describedby="execution-description"
+        >
+          <div className="execution-panel-heading">
+            <div>
+              <p className="eyebrow">LIVE EXECUTION TRACE</p>
+              <h3 id="execution-title">How the assessment reached its decision</h3>
+              <p id="execution-description">
+                Ordered events emitted by the browser assessment engine. Select a stage
+                to inspect its actual result and diagnostic.
+              </p>
+            </div>
+            <span className="trace-count">{trace.length} events</span>
+          </div>
+          {report && trace.length > 0 ? (
+            <div className="trace-layout">
+              <ol className="trace-steps" aria-label="Assessment processing stages">
+                {trace.map((event) => (
+                  <li key={event.sequence}>
+                    <button
+                      type="button"
+                      className={
+                        selectedTraceSequence === event.sequence
+                          ? "trace-step selected"
+                          : "trace-step"
+                      }
+                      aria-current={
+                        selectedTraceSequence === event.sequence ? "step" : undefined
+                      }
+                      onClick={() => setSelectedTraceSequence(event.sequence)}
+                    >
+                      <span className="trace-step-number">
+                        {String(event.sequence).padStart(2, "0")}
+                      </span>
+                      <span className="trace-step-copy">
+                        <strong>{event.label}</strong>
+                        <small>{event.stage.replace(/-/g, " ")}</small>
+                      </span>
+                      <span className={`state-tag state-${event.status}`}>
+                        {event.status}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              {(() => {
+                const selected =
+                  trace.find((event) => event.sequence === selectedTraceSequence) ??
+                  trace[0];
+                return (
+                  <article
+                    className="trace-inspector"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
+                    <div className="trace-inspector-top">
+                      <span>
+                        EVENT {String(selected.sequence).padStart(2, "0")} /{" "}
+                        {String(trace.length).padStart(2, "0")}
+                      </span>
+                      <span className={`state-tag state-${selected.status}`}>
+                        {selected.status}
+                      </span>
+                    </div>
+                    <h4>{selected.label}</h4>
+                    <p>{selected.detail}</p>
+                    {selected.reason_code && (
+                      <p className="trace-code">
+                        Diagnostic: <code>{selected.reason_code}</code>
+                      </p>
+                    )}
+                    {selected.subject_id && (
+                      <p className="trace-code">
+                        Subject: <code>{selected.subject_id}</code>
+                      </p>
+                    )}
+                    <div className="trace-navigation">
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        disabled={selected.sequence <= 1}
+                        onClick={() => setSelectedTraceSequence(selected.sequence - 1)}
+                      >
+                        Previous stage
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        disabled={selected.sequence >= trace.length}
+                        onClick={() => setSelectedTraceSequence(selected.sequence + 1)}
+                      >
+                        Next stage
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => setSelectedTraceSequence(1)}
+                      >
+                        Reset inspection
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          setSelectedTraceSequence(1);
+                          void runAssessment();
+                        }}
+                      >
+                        Replay assessment
+                      </button>
+                    </div>
+                  </article>
+                );
+              })()}
+            </div>
+          ) : (
+            <p className="trace-empty">
+              {busy
+                ? "Inputs changed or replay started — the local engine is recalculating the trace…"
+                : error
+                  ? "The latest inputs could not be assessed. Correct the input to regenerate the trace."
+                  : "Run an assessment to inspect its processing stages and intermediate results."}
+            </p>
+          )}
+          <div className="trace-legend" aria-label="Execution status legend">
+            {["passed", "failed", "missing", "unknown"].map((status) => (
+              <span key={status} className={`state-tag state-${status}`}>
+                {status}
+              </span>
+            ))}
+            <span className="state-tag state-simulated">simulated · not verified</span>
+          </div>
+          <p className="trace-boundary">
+            <strong>Cryptographic boundary:</strong> SHA-256 is computed locally with
+            Web Crypto. Signature, certificate-chain, issuer and transparency-log
+            verification are not performed; any signature demo state is illustrative
+            only.
+          </p>
         </section>
 
         <section

@@ -63,7 +63,7 @@ test("all form controls have accessible names and navigation is keyboard reachab
 for (const viewport of viewports) {
   test(
     "has no horizontal overflow and passes axe at " + viewport.name,
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
       await page.setViewportSize({
         width: viewport.width,
         height: viewport.height,
@@ -89,6 +89,11 @@ for (const viewport of viewports) {
         `body must not overflow horizontally; measured dimensions: ${JSON.stringify(dimensions)}`,
       ).toBeLessThanOrEqual(dimensions.viewportWidth);
 
+      await page.getByRole("button", { name: "Load example" }).click();
+      await expect(page.getByRole("status")).toContainText(
+        "Assessment updated. Policy outcome:",
+      );
+
       const accessibility = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
@@ -96,6 +101,43 @@ for (const viewport of viewports) {
         accessibility.violations,
         JSON.stringify(accessibility.violations, null, 2),
       ).toEqual([]);
+
+      await page.screenshot({
+        path: testInfo.outputPath(
+          `playground-${viewport.name.replaceAll(" ", "-")}.png`,
+        ),
+        fullPage: true,
+      });
     },
   );
 }
+
+test("scenario and execution trace controls support keyboard activation", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const scenario = page.getByRole("combobox", { name: "Example scenario" });
+  await scenario.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText(
+    "Assessment updated. Policy outcome:",
+  );
+  await expect(page.locator(".trace-step")).toHaveCount(12);
+
+  const nextStage = page.getByRole("button", { name: "Next stage" });
+  await nextStage.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".trace-step").nth(1)).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+
+  const reset = page.getByRole("button", { name: "Reset inspection" });
+  await reset.focus();
+  await page.keyboard.press("Space");
+  await expect(page.locator(".trace-step").first()).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+});
