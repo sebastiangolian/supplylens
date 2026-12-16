@@ -346,8 +346,9 @@ export function PlaygroundWorkspace() {
               [parsed.artifactBytes.slice().buffer as ArrayBuffer],
               parsed.artifactName,
               {
-              type: "application/octet-stream",
-            })
+                type: "application/octet-stream",
+              },
+            )
           : null;
       const importedArtifactText = parsed.artifactText ?? "";
 
