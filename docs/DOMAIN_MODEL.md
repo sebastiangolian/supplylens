@@ -27,17 +27,34 @@ remain separate dimensions.
 
 ## Public domain and application API
 
-The Python public entry points are exported from
-`supplylens.domain` and `supplylens.application`. The latter exports:
+The root package `supplylens` exports only `__version__`. Domain types are
+re-exported by `supplylens.domain`; application use cases, policy types and
+reporting functions are re-exported by `supplylens.application`.
 
-- `process_assessment(input_mapping)` — normalize and process one in-memory
-  artifact/evidence description, returning an immutable `ProcessingResult`.
+The application package exports:
+
+- `process_assessment(payload)` — normalize and process one in-memory
+  artifact/evidence mapping, returning an immutable `ProcessingResult`.
 - `transition(current, target)` — validate one explicit
   `ProcessingState` transition.
-- `evaluate_policy(policy, context)` — evaluate a versioned `Policy` against
+- `evaluate_policy(policy, context)` — evaluate a version-1 `Policy` against
   normalized `PolicyContext` facts. It does not interpret expressions or run
   user-supplied code.
-- The report and digest functions listed above.
+- `EvidenceCorrelation`, `ProcessingResult` and `ProcessingState`.
+- `PolicyContext`, `PolicyEvidence`, `Requirement` and
+  `POLICY_SCHEMA_VERSION`.
+- `build_assessment_report`, `canonical_json`,
+  `serialize_assessment_report`, `digest_to_contract`,
+  `serialize_digest`, `ExecutionMode`, `CryptographicVerification`,
+  `REPORT_SCHEMA_VERSION` and `DIGEST_SCHEMA_VERSION`.
+
+The domain package exports the immutable domain types and errors listed in
+its `__all__`: `ArtifactSubject`, `Assessment`, `Digest`,
+`DomainError`, `ErrorCode`, `EvidenceDocument`, `EvidenceKind`,
+`EvidenceSubject`, `Policy`, `PolicyEvaluation`, `PolicyRule`,
+`RuleResult`, `Status`, `ValidationIssue`, `ValidationResult` and
+`VerificationCheck`. Report and pipeline functions are not exported from
+the root package or `supplylens.domain`.
 
 `ProcessingResult` contains the normalized artifact subject (when available),
 evidence descriptors, structural and semantic `ValidationResult` values,
@@ -133,10 +150,10 @@ valid document allowed by each upstream specification:
 
 | Standard | Implemented subset | Important exclusions |
 |---|---|---|
-| SPDX | SPDX 2.3 JSON, described package and checksum extraction | Other versions, unsupported structures and non-JSON serializations |
-| CycloneDX | JSON 1.5 and 1.6, metadata component and supported hash extraction | Other versions and unsupported semantic structures |
-| in-toto | Statement v1 with one subject and JSON predicate | Other statement versions and unsupported predicate types |
-| SLSA provenance | in-toto Statement v1 with SLSA provenance v1 predicate and required build/builder fields | Other predicate versions and unsupported provenance shapes |
+| SPDX | SPDX 2.3 JSON; exactly one `documentDescribes` package is used as the artifact subject; package checksum extraction is limited to SHA-256 | Other versions/serializations, multiple described packages, missing subject checksums, non-SHA-256 subject algorithms and unsupported structures |
+| CycloneDX | JSON 1.5 and 1.6; `metadata.component` is the artifact subject; subject hashes are limited to SHA-256; optional component inventory is normalized | Other versions, missing metadata component, non-SHA-256 subject algorithms and unsupported structures |
+| in-toto | Statement v1 with exactly one subject, a digest map containing SHA-256, and an object-valued predicate; arbitrary non-SLSA predicate types are recognized but reported as unsupported by the Python adapter | Other statement versions, multiple subjects, missing/invalid predicate data, non-SHA-256 subject algorithms and unsupported predicate semantics |
+| SLSA provenance | in-toto Statement v1 with the exact SLSA provenance v1 predicate type, exactly one subject, SHA-256 subject digest, `buildDefinition.buildType` and `runDetails.builder.id` | Other statement/predicate versions, multiple subjects, missing required fields, non-SHA-256 subject algorithms and unsupported provenance shapes |
 
 The adapter stages are intentionally distinct: parse the JSON, validate the
 supported structural subset, normalize the relevant subject facts, then
@@ -271,9 +288,13 @@ in browser memory; no upload or remote call is made.
 - SLSA provenance v1: in-toto Statement v1 with the SLSA provenance v1
   predicate type, `buildDefinition.buildType` and `runDetails.builder.id`.
 
-The browser implementation extracts SHA-256 subject digests. Other algorithms,
-versions, malformed structures and unknown formats are explicitly unsupported
-or failed. This is a deliberately bounded subset, not complete JSON Schema
+The browser implementation extracts SHA-256 subject digests only. Its SPDX
+subset additionally requires exactly one described package. Its in-toto
+handling is narrower than the Python adapter: only the SLSA provenance v1
+predicate is supported; other in-toto predicate types are reported as
+unsupported rather than retained as unsupported Python adapter metadata.
+Other algorithms and versions are unsupported; malformed supported structures
+are failed. This is a deliberately bounded subset, not complete JSON Schema
 validation or full standards conformance. The evidence parser caps each JSON
 document at 2 MB.
 
