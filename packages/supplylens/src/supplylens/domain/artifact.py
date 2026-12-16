@@ -1,10 +1,14 @@
 """Artifact identity domain entity."""
+
 from dataclasses import dataclass
+
 from supplylens.domain.digest import Digest
+
 
 @dataclass(frozen=True, slots=True)
 class ArtifactSubject:
     """The exact artifact that an assessment is about."""
+
     artifact_id: str
     digests: tuple[Digest, ...]
     name: str | None = None
