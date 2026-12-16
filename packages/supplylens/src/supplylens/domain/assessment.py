@@ -1,12 +1,16 @@
 """Assessment aggregate and discrete verification findings."""
+
 from dataclasses import dataclass
+
 from supplylens.domain.artifact import ArtifactSubject
 from supplylens.domain.evidence import EvidenceDocument
 from supplylens.domain.status import Status
 
+
 @dataclass(frozen=True, slots=True)
 class VerificationCheck:
     """One explicit finding; it does not imply an overall safety verdict."""
+
     check_id: str
     kind: str
     status: Status
@@ -18,9 +22,11 @@ class VerificationCheck:
             if not getattr(self, field_name).strip():
                 raise ValueError(f"{field_name} must not be empty.")
 
+
 @dataclass(frozen=True, slots=True)
 class Assessment:
     """Immutable snapshot of one artifact and supplied evidence/findings."""
+
     assessment_id: str
     subject: ArtifactSubject
     evidence: tuple[EvidenceDocument, ...] = ()
