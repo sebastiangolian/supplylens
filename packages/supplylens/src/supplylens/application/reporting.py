@@ -10,11 +10,13 @@ import json
 
 from supplylens import __version__
 from supplylens.domain.assessment import Assessment, VerificationCheck
+from supplylens.domain.digest import Digest
 from supplylens.domain.errors import DomainError, ErrorCode
 from supplylens.domain.status import Status
 
 
-REPORT_SCHEMA_VERSION = "1"\nDIGEST_SCHEMA_VERSION = "1"
+REPORT_SCHEMA_VERSION = "1"
+DIGEST_SCHEMA_VERSION = "1"
 
 
 class ExecutionMode(StrEnum):
@@ -91,7 +93,8 @@ def _crypto_check(
 def build_assessment_report(
     assessment: Assessment,
     *,
-    contract_version: str = REPORT_SCHEMA_VERSION,\n    execution_mode: ExecutionMode = ExecutionMode.BROWSER_DEMO,
+    contract_version: str = REPORT_SCHEMA_VERSION,
+    execution_mode: ExecutionMode = ExecutionMode.BROWSER_DEMO,
     cryptographic_verification: CryptographicVerification = (
         CryptographicVerification.NOT_PERFORMED
     ),
@@ -100,7 +103,12 @@ def build_assessment_report(
     unperformed_checks: tuple[VerificationCheck, ...] = (),
 ) -> dict[str, object]:
     """Project an immutable assessment into the assessment-report-v1 contract."""
-    if contract_version != REPORT_SCHEMA_VERSION:\n        raise DomainError(\n            ErrorCode.INVALID_VALUE,\n            f"Unsupported assessment report contract version: {contract_version}.",\n        )\n    if not isinstance(assessment, Assessment):
+    if contract_version != REPORT_SCHEMA_VERSION:
+        raise DomainError(
+            ErrorCode.INVALID_VALUE,
+            f"Unsupported assessment report contract version: {contract_version}.",
+        )
+    if not isinstance(assessment, Assessment):
         raise DomainError(
             ErrorCode.INVALID_VALUE, "Report requires an Assessment value."
         )
@@ -224,23 +232,19 @@ def build_assessment_report(
 
 
 def digest_to_contract(
-    digest: object, *, contract_version: str = DIGEST_SCHEMA_VERSION
+    digest: Digest, *, contract_version: str = DIGEST_SCHEMA_VERSION
 ) -> dict[str, str]:
     """Project a digest into the stable digest-v1 contract."""
-    from supplylens.domain.digest import Digest
-
     if contract_version != DIGEST_SCHEMA_VERSION:
         raise DomainError(
             ErrorCode.INVALID_VALUE,
             f"Unsupported digest contract version: {contract_version}.",
         )
-    if not isinstance(digest, Digest):
-        raise DomainError(ErrorCode.INVALID_VALUE, "Expected a Digest value.")
     return {"algorithm": digest.algorithm, "value": digest.value}
 
 
 def serialize_digest(
-    digest: object, *, contract_version: str = DIGEST_SCHEMA_VERSION
+    digest: Digest, *, contract_version: str = DIGEST_SCHEMA_VERSION
 ) -> str:
     """Serialize a digest-v1 value using canonical JSON."""
     return canonical_json(
