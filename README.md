@@ -76,7 +76,9 @@ Run these commands from the repository root.
 | Command | Description |
 |---|---|
 | `npm run dev` | Start the Vite development server for the web workspace |
-| `npm run preview` | Preview the production web build |\n| `VITE_BASE_PATH=/test/ npm run build:web` | Build the frontend for the repository GitHub Pages subpath |\n| `npx playwright test --config apps/web/playwright.config.ts` | Build and test the production frontend under `/supplylens-preview/` (after installing the pinned Playwright tooling used by CI) |
+| `npm run preview` | Preview the production web build |
+| `VITE_BASE_PATH=/test/ npm run build:web` | Build the frontend for the repository GitHub Pages subpath |
+| `npx playwright test --config apps/web/playwright.config.ts` | Build and test the production frontend under `/supplylens-preview/` (after installing the pinned Playwright tooling used by CI) |
 | `npm run format` | Apply Prettier and Ruff formatters |
 | `npm run format:check` | Check formatting without modifying files |
 | `npm run lint` | Run ESLint and Ruff |
