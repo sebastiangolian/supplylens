@@ -41,6 +41,20 @@ jobs:
       - name: Install locked JavaScript dependencies
         run: npm ci
 
+      - name: Generate exact Prettier repair artifact
+        run: |
+          npx prettier --write apps/web/src/features/playground/engine.test.ts apps/web/src/features/playground/engine.ts apps/web/tsconfig.json
+          mkdir -p /tmp/supplylens-prettier-repair/apps/web/src/features/playground /tmp/supplylens-prettier-repair/apps/web
+          cp apps/web/src/features/playground/engine.test.ts /tmp/supplylens-prettier-repair/apps/web/src/features/playground/
+          cp apps/web/src/features/playground/engine.ts /tmp/supplylens-prettier-repair/apps/web/src/features/playground/
+          cp apps/web/tsconfig.json /tmp/supplylens-prettier-repair/apps/web/
+      - name: Upload exact Prettier repair artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supplylens-prettier-repair
+          path: /tmp/supplylens-prettier-repair/
+          if-no-files-found: error
+
       - name: Install locked Python development dependencies
         run: uv sync --locked --all-groups
 
