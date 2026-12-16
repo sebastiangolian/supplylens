@@ -98,6 +98,7 @@ function parseJsonObject(
 
 export function PlaygroundWorkspace() {
   const [scenario, setScenario] = useState<Scenario>("starter");
+  const [scenarioRevision, setScenarioRevision] = useState(0);
   const [artifactName, setArtifactName] = useState(DEFAULT_ARTIFACT_NAME);
   const [artifactText, setArtifactText] = useState(DEFAULT_ARTIFACT_TEXT);
   const [artifactFile, setArtifactFile] = useState<File | null>(null);
@@ -146,6 +147,7 @@ export function PlaygroundWorkspace() {
       if (scenarioId === scenarioLoadId.current) {
         setSbomText(documents.sbom);
         setProvenanceText(documents.provenance);
+        setScenarioRevision((revision) => revision + 1);
       }
     } catch (caught) {
       if (scenarioId === scenarioLoadId.current) {
@@ -281,7 +283,7 @@ export function PlaygroundWorkspace() {
       assessmentRunId.current += 1;
       window.clearTimeout(timer);
     };
-  }, [evaluateCurrentInput]);
+  }, [evaluateCurrentInput, scenarioRevision]);
 
   function downloadReport() {
     if (!report) return;
