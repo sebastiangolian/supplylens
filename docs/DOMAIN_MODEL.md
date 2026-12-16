@@ -108,3 +108,70 @@ reporting module implements browser cryptography.
 The JSON Schemas under `contracts/json-schema/` remain authoritative. The
 example at `contracts/examples/assessment-report-empty-v1.json` is illustrative
 contract data, not a real assessment result.
+
+
+## Browser and Node-compatible TypeScript engine
+
+The browser-safe engine is implemented in
+`apps/web/src/features/playground/engine.ts`. It has no Python runtime, Node
+built-ins, network client, credential dependency or server dependency. It uses
+Web Crypto's `crypto.subtle.digest("SHA-256", ...)` for local artifact hashing.
+The same module can be imported from Node.js versions that expose the Web Crypto
+API.
+
+Public functions:
+
+- `sha256(bytes)` computes a real SHA-256 digest locally.
+- `parseEvidence(id, json, artifactDigest)` parses one supported JSON document,
+  validates the documented subset, extracts subject digests and correlates them
+  with the artifact.
+- `evaluatePolicy(rules, evidence)` evaluates the closed, data-only requirement
+  vocabulary.
+- `assessBrowserInput(input)` runs hashing, evidence processing, policy
+  evaluation and deterministic report projection.
+
+The playground accepts artifact bytes from a local file or UTF-8 text and one
+evidence object or an array of evidence objects. File bytes and evidence remain
+in browser memory; no upload or remote call is made.
+
+### Supported browser evidence subset
+
+- SPDX 2.3 JSON: package checksums referenced by `documentDescribes`.
+- CycloneDX 1.5 JSON: `metadata.component.hashes`.
+- in-toto Statement v1: subject digests and a JSON predicate.
+- SLSA provenance v1: in-toto Statement v1 with the SLSA provenance v1
+  predicate type.
+
+The browser implementation extracts SHA-256 subject digests. Other algorithms,
+versions, malformed structures and unknown formats are explicitly unsupported
+or failed. This is a deliberately bounded subset, not complete JSON Schema
+validation or full standards conformance. The evidence parser caps each JSON
+document at 2 MB.
+
+### Browser policy
+
+Policy input is versioned data, not executable code. The evaluator accepts
+`evidence.required`, `digest.match`, `schema.valid`,
+`provenance.present` and `issuer.identity`. Rules have stable IDs, an
+optional `required` flag and string parameters. Unknown requirements, duplicate
+IDs, invalid evidence kinds and missing issuer configuration are rejected.
+Evaluation preserves missing, unsupported and indeterminate outcomes; these do
+not become success.
+
+The browser issuer rule always returns `unknown`: a textual issuer claim cannot
+be authenticated in the demo. No signature, certificate-chain, Sigstore or
+transparency-log verification is performed.
+
+### Browser report and trust boundary
+
+The TypeScript engine emits the shared `assessment-report-v1` envelope with
+`execution_mode: "browser_demo"` and
+`cryptographic_verification: "not_performed"`. It includes an explicit
+`CRYPTOGRAPHIC_VERIFICATION_NOT_PERFORMED` check and machine-readable
+limitations. The browser never emits a cryptographically `verified` result.
+The report and UI are explanatory outputs, not proof of artifact safety.
+
+The frontend test suite covers SHA-256 against a known vector, supported
+CycloneDX parsing, digest match/mismatch, unsupported versions, malformed and
+oversized evidence, distinct policy outcomes, issuer non-authentication,
+deterministic report output and rejection of unknown policy requirements.
