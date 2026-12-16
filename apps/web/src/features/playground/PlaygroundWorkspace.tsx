@@ -127,6 +127,8 @@ export function PlaygroundWorkspace() {
   }
 
   async function applyScenario(next: Scenario) {
+    assessmentRunId.current += 1;
+    setBusy(true);
     setScenario(next);
     setArtifactName(DEFAULT_ARTIFACT_NAME);
     setArtifactText(DEFAULT_ARTIFACT_TEXT);
@@ -146,6 +148,7 @@ export function PlaygroundWorkspace() {
           ? caught.message
           : "Could not prepare the selected scenario.",
       );
+      setBusy(false);
     }
   }
 
@@ -735,7 +738,6 @@ export function PlaygroundWorkspace() {
               })()}
             </div>
           ) : <p className="trace-empty">{busy ? "Inputs changed or replay started — the local engine is recalculating the trace…" : error ? "The latest inputs could not be assessed. Correct the input to regenerate the trace." : "Run an assessment to inspect its processing stages and intermediate results."}</p>}
-          {report && <div className="trace-replay-actions"><button type="button" className="secondary-button" onClick={() => setSelectedTraceSequence(1)}>Reset to first stage</button><button type="button" disabled={busy} onClick={() => { setSelectedTraceSequence(1); void runAssessment(); }}>Replay from beginning</button></div>}
           <div className="trace-legend" aria-label="Execution status legend">
             {["passed", "failed", "missing", "unknown"].map((status) => <span key={status} className={`state-tag state-${status}`}>{status}</span>)}
             <span className="state-tag state-simulated">simulated · not verified</span>
