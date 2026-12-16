@@ -317,7 +317,17 @@ describe("shared Python/TypeScript policy contract vectors", () => {
       requirement: vector.rule.requirement as PolicyRule["requirement"],
       ...("parameters" in vector.rule && vector.rule.parameters
         ? {
-            parameters: vector.rule.parameters as Record<string, string>,
+            parameters: Object.entries(vector.rule.parameters).reduce<
+              Record<string, string>
+            >((normalized, [key, value]) => {
+              if (typeof value !== "string") {
+                throw new Error(
+                  `Invalid policy parity parameter for ${vector.id}: ${key}=${JSON.stringify(value)}`,
+                );
+              }
+              normalized[key] = value;
+              return normalized;
+            }, {}),
           }
         : {}),
     };
