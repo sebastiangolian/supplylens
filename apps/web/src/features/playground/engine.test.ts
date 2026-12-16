@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import {
+  assessBrowserInput,
+  evaluatePolicy,
+  parseEvidence,
+  sha256,
+  type EvidenceResult,
+} from "./engine";
+
+const artifactDigest = "a".repeat(64);
+const cyclonedx = (digest: string) =>
+  JSON.stringify({
+    bomFormat: "CycloneDX",
+    specVersion: "1.5",
+    version: 1,
+    metadata: {
+      component: {
+        name: "release",
+        hashes: [{ alg: "SHA-256", content: digest }],
+      },
+    },
+  });
+
+describe("browser assessment engine", () => {
+  it("computes standard SHA-256 locally", async () => {
+    const digest = await sha256(new TextEncoder().encode("abc"));
+    expect(digest).toEqual({
+      algorithm: "sha256",
+      value: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    });
+  });
+
+  it("parses supported CycloneDX and binds the subject digest", () => {
+    const result = parseEvidence("sbom-1", cyclonedx(artifactDigest), {
+      algorithm: "sha256",
+      value: artifactDigest,
+    });
+    expect(result.status).toBe("passed");
+    expect(result.subjectBinding).toBe("passed");
+    expect(result.format).toBe("cyclonedx");
+  });
+
+  it("does not pass mismatched or unsupported evidence", () => {
+    const mismatch = parseEvidence("sbom-1", cyclonedx("b".repeat(64)), {
+      algorithm: "sha256",
+      value: artifactDigest,
+    });
+    const unsupported = parseEvidence(
+      "sbom-2",
+      JSON.stringify({ bomFormat: "CycloneDX", specVersion: "9.9" }),
+      { algorithm: "sha256", value: artifactDigest },
+    );
+    expect(mismatch.subjectBinding).toBe("failed");
+    expect(unsupported.status).toBe("unsupported");
+  });
+
+  it("returns structured failure for malformed JSON and size overflow", () => {
+    expect(parseEvidence("bad", "{", { algorithm: "sha256", value: artifactDigest }).status).toBe("failed");
+    expect(
+      parseEvidence("large", " ".repeat(2_000_001), {
+        algorithm: "sha256",
+        value: artifactDigest,
+      }).diagnostics,
+    ).toContain("EVIDENCE_SIZE_LIMIT_EXCEEDED");
+  });
+
+  it("evaluates materially different evidence inputs differently", () => {
+    const matching: EvidenceResult = parseEvidence(
+      "sbom-1",
+      cyclonedx(artifactDigest),
+      { algorithm: "sha256", value: artifactDigest },
+    );
+    const missing = evaluatePolicy(
+      [{ id: "required", requirement: "evidence.required", parameters: { kind: "sbom" } }],
+      [],
+    );
+    const present = evaluatePolicy(
+      [{ id: "required", requirement: "evidence.required", parameters: { kind: "sbom" } }],
+      [matching],
+    );
+    expect(missing.status).toBe("missing");
+    expect(present.status).toBe("passed");
+  });
+
+  it("never treats a configured issuer claim as authenticated in browser mode", () => {
+    const result = evaluatePolicy(
+      [{
+        id: "issuer",
+        requirement: "issuer.identity",
+        parameters: { issuer: "https://issuer.example" },
+      }],
+      [],
+    );
+    expect(result.status).toBe("unknown");
+    expect(result.rules[0].reasonCode).toBe("ISSUER_AUTHENTICITY_NOT_VERIFIED");
+  });
+
+  it("exports a deterministic browser_demo report with explicit crypto limitation", async () => {
+    const input = {
+      artifactName: "artifact.bin",
+      artifactBytes: new TextEncoder().encode("abc"),
+      evidence: [{ id: "sbom", json: cyclonedx(artifactDigest) }],
+      policy: {
+        id: "baseline",
+        version: "1",
+        rules: [{ id: "digest", requirement: "digest.match" as const }],
+      },
+    };
+    const first = await assessBrowserInput(input);
+    const second = await assessBrowserInput(input);
+    expect(JSON.stringify(first)).toBe(JSON.stringify(second));
+    expect(first.execution_mode).toBe("browser_demo");
+    expect(first.cryptographic_verification).toBe("not_performed");
+    expect(first.assessment.checks).toContainEqual(
+      expect.objectContaining({
+        reason_code: "CRYPTOGRAPHIC_VERIFICATION_NOT_PERFORMED",
+        status: "not_applicable",
+      }),
+    );
+  });
+
+  it("rejects unknown policy requirements", () => {
+    expect(() =>
+      evaluatePolicy(
+        [{ id: "bad", requirement: "user.javascript" as never }],
+        [],
+      ),
+    ).toThrow("POLICY_REQUIREMENT_UNSUPPORTED");
+  });
+});
