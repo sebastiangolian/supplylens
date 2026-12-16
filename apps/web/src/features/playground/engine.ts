@@ -170,10 +170,7 @@ function hasUnsupportedDigestAlgorithm(
   );
 }
 
-function extractSubject(
-  document: Record<string, unknown>,
-  format: string,
-): Digest[] {
+function extractSubject(document: Record<string, unknown>, format: string): Digest[] {
   if (format === "spdx") {
     const packages = Array.isArray(document.packages) ? document.packages : [];
     const described = Array.isArray(document.documentDescribes)
@@ -188,10 +185,7 @@ function extractSubject(
         const algorithm = String(checksum.algorithm ?? "")
           .toLowerCase()
           .replaceAll("-", "");
-        if (
-          algorithm === "sha256" &&
-          typeof checksum.checksumValue === "string"
-        ) {
+        if (algorithm === "sha256" && typeof checksum.checksumValue === "string") {
           subjects.push(...digestList({ sha256: checksum.checksumValue }));
         }
       }
@@ -215,9 +209,7 @@ function extractSubject(
   if (format === "in-toto" || format === "slsa-provenance") {
     const subjects = Array.isArray(document.subject) ? document.subject : [];
     return stable(
-      subjects.flatMap((item) =>
-        isRecord(item) ? digestList(item.digest) : [],
-      ),
+      subjects.flatMap((item) => (isRecord(item) ? digestList(item.digest) : [])),
       (item) => item.value,
     );
   }
@@ -231,11 +223,7 @@ export function parseEvidence(
 ): EvidenceResult {
   if (!nonEmpty(id)) throw new Error("EVIDENCE_ID_INVALID");
   if (typeof source !== "string") throw new Error("EVIDENCE_SOURCE_INVALID");
-  const fail = (
-    format: string,
-    status: Outcome,
-    code: string,
-  ): EvidenceResult => ({
+  const fail = (format: string, status: Outcome, code: string): EvidenceResult => ({
     id,
     kind: "sbom",
     format,
@@ -265,9 +253,7 @@ export function parseEvidence(
     format = "spdx";
     version = String(parsed.spdxVersion);
     supported = version === "SPDX-2.3";
-    const packages: unknown[] = Array.isArray(parsed.packages)
-      ? parsed.packages
-      : [];
+    const packages: unknown[] = Array.isArray(parsed.packages) ? parsed.packages : [];
     const described: unknown[] = Array.isArray(parsed.documentDescribes)
       ? parsed.documentDescribes
       : [];
@@ -287,9 +273,7 @@ export function parseEvidence(
       const ids = new Set(packages.filter(isRecord).map((item) => item.SPDXID));
       supported =
         described.length === 1 &&
-        described.every(
-          (item: unknown) => typeof item === "string" && ids.has(item),
-        );
+        described.every((item: unknown) => typeof item === "string" && ids.has(item));
     }
   } else if (parsed.bomFormat === "CycloneDX") {
     format = "cyclonedx";
@@ -304,13 +288,10 @@ export function parseEvidence(
         const hashes = component.hashes;
         const components = parsed.components;
         return (
-          (hashes === undefined ||
-            (Array.isArray(hashes) && hashes.every(isRecord))) &&
+          (hashes === undefined || (Array.isArray(hashes) && hashes.every(isRecord))) &&
           (components === undefined ||
             (Array.isArray(components) &&
-              components.every(
-                (item) => isRecord(item) && nonEmpty(item.name),
-              )))
+              components.every((item) => isRecord(item) && nonEmpty(item.name))))
         );
       })();
   } else if (
@@ -329,9 +310,7 @@ export function parseEvidence(
         const buildDefinition = isRecord(predicate.buildDefinition)
           ? predicate.buildDefinition
           : {};
-        const runDetails = isRecord(predicate.runDetails)
-          ? predicate.runDetails
-          : {};
+        const runDetails = isRecord(predicate.runDetails) ? predicate.runDetails : {};
         const builder = isRecord(runDetails.builder) ? runDetails.builder : {};
         return nonEmpty(buildDefinition.buildType) && nonEmpty(builder.id);
       })();
@@ -479,9 +458,7 @@ export function evaluatePolicy(
       )
     ) {
       throw new Error(
-        allowed
-          ? "POLICY_RULE_PARAMETERS_INVALID"
-          : "POLICY_REQUIREMENT_UNSUPPORTED",
+        allowed ? "POLICY_RULE_PARAMETERS_INVALID" : "POLICY_REQUIREMENT_UNSUPPORTED",
       );
     }
     const refs = evidence.map((item) => item.id);
@@ -559,9 +536,7 @@ export function evaluatePolicy(
             "No evidence was supplied.",
           );
         }
-        const mismatch = evidence.find(
-          (item) => item.subjectBinding === "failed",
-        );
+        const mismatch = evidence.find((item) => item.subjectBinding === "failed");
         if (mismatch) {
           return ruleResult(
             rule,
@@ -571,9 +546,7 @@ export function evaluatePolicy(
             refs,
           );
         }
-        const unknown = evidence.find(
-          (item) => item.subjectBinding !== "passed",
-        );
+        const unknown = evidence.find((item) => item.subjectBinding !== "passed");
         return unknown
           ? ruleResult(
               rule,
@@ -622,15 +595,9 @@ export function evaluatePolicy(
         throw new Error("POLICY_REQUIREMENT_UNSUPPORTED");
     }
   });
-  const required = results.filter(
-    (_, index) => rules[index].required !== false,
-  );
+  const required = results.filter((_, index) => rules[index].required !== false);
   let status: Outcome = "passed";
-  if (
-    required.some(
-      (item) => item.status === "failed" || item.status === "error",
-    )
-  ) {
+  if (required.some((item) => item.status === "failed" || item.status === "error")) {
     status = "failed";
   } else if (required.some((item) => item.status !== "passed")) {
     if (required.some((item) => item.status === "unsupported")) {
@@ -688,11 +655,7 @@ export async function assessBrowserInput(input: {
   }
   const evidenceIds = new Set<string>();
   for (const item of input.evidence) {
-    if (
-      !isRecord(item) ||
-      !nonEmpty(item.id) ||
-      typeof item.json !== "string"
-    ) {
+    if (!isRecord(item) || !nonEmpty(item.id) || typeof item.json !== "string") {
       throw new Error("EVIDENCE_INPUT_INVALID");
     }
     if (evidenceIds.has(item.id)) throw new Error("EVIDENCE_ID_DUPLICATE");
@@ -708,8 +671,7 @@ export async function assessBrowserInput(input: {
     kind: "evidence_validation",
     status: item.status,
     reason_code: item.diagnostics[0] ?? "EVIDENCE_VALIDATED",
-    message:
-      item.diagnostics.join("; ") || "Supported evidence parsed and validated.",
+    message: item.diagnostics.join("; ") || "Supported evidence parsed and validated.",
   }));
   checks.push({
     id: "browser-cryptography",
