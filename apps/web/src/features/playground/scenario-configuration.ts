@@ -297,7 +297,9 @@ export function parseScenarioConfiguration(
     fail("Scenario file must contain a JSON object.");
   }
   if (!hasExactKeys(value, ["format", "schema_version", "configuration"])) {
-    fail("Scenario file must contain only format, schema_version and configuration.");
+    fail(
+      "Scenario file must contain only format, schema_version and configuration.",
+    );
   }
   if (value.format !== SCENARIO_FORMAT) {
     fail("This file is not a SupplyLens scenario configuration.");
@@ -360,7 +362,8 @@ export function parseScenarioConfiguration(
   const sbomText =
     configuration.evidence.find((item) => item.kind === "sbom")?.content ?? "";
   const provenanceText =
-    configuration.evidence.find((item) => item.kind === "provenance")?.content ?? "";
+    configuration.evidence.find((item) => item.kind === "provenance")?.content ??
+    "";
   const policySource = JSON.stringify(configuration.policy);
   if (encoder.encode(policySource).byteLength > MAX_POLICY_BYTES) {
     fail("Policy exceeds the 256 KB size limit.");
