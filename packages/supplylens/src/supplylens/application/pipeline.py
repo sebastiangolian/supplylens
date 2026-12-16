@@ -39,9 +39,7 @@ _ALLOWED_TRANSITIONS: dict[ProcessingState, frozenset[ProcessingState]] = {
 }
 
 
-def transition(
-    current: ProcessingState, target: ProcessingState
-) -> ProcessingState:
+def transition(current: ProcessingState, target: ProcessingState) -> ProcessingState:
     """Apply one explicitly permitted state transition."""
     if target not in _ALLOWED_TRANSITIONS[current]:
         raise DomainError(
@@ -299,9 +297,7 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
         )
     else:
         for index, raw_digest in enumerate(raw_digests):
-            digest, issue = _normalize_digest(
-                raw_digest, f"artifact_digests[{index}]"
-            )
+            digest, issue = _normalize_digest(raw_digest, f"artifact_digests[{index}]")
             if issue is not None:
                 issues.append(issue)
             elif digest is not None:
@@ -318,9 +314,7 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
                 artifact_id=artifact_id,
                 digests=tuple(artifact_digests),
                 name=_optional_text(payload, "name", "name", issues),
-                media_type=_optional_text(
-                    payload, "media_type", "media_type", issues
-                ),
+                media_type=_optional_text(payload, "media_type", "media_type", issues),
             )
         except DomainError:
             issues.append(
@@ -453,17 +447,13 @@ def process_assessment(payload: Mapping[str, object]) -> ProcessingResult:
 
     normalized_evidence = [
         replace(document, subject_binding_status=correlation.status)
-        for document, correlation in zip(
-            normalized_evidence, correlations, strict=True
-        )
+        for document, correlation in zip(normalized_evidence, correlations, strict=True)
     ]
     state = transition(state, ProcessingState.CORRELATED)
     states.append(state)
     evidence_outcomes = tuple(
         status
-        for document, correlation in zip(
-            normalized_evidence, correlations, strict=True
-        )
+        for document, correlation in zip(normalized_evidence, correlations, strict=True)
         for status in (
             document.parse_status,
             document.validation_status,
