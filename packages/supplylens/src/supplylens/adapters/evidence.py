@@ -179,10 +179,13 @@ def _finish(
         evidence_format,
         version,
         Status.PASSED,
-        ValidationResult(status, tuple(
-            ValidationIssue(item.code, item.message, item.path)
-            for item in diagnostics
-        )),
+        ValidationResult(
+            status,
+            tuple(
+                ValidationIssue(item.code, item.message, item.path)
+                for item in diagnostics
+            ),
+        ),
         normalized,
         AuthenticityStatus.NOT_EVALUATED,
         Status.UNKNOWN,
@@ -202,8 +205,16 @@ def _failure(
         version,
         parse_status,
         ValidationResult(
-            Status.UNSUPPORTED if diagnostic.code.endswith("UNSUPPORTED") else Status.FAILED,
-            (ValidationIssue(diagnostic.code, diagnostic.message, diagnostic.path),),
+            (
+                Status.UNSUPPORTED
+                if diagnostic.code.endswith("UNSUPPORTED")
+                else Status.FAILED
+            ),
+            (
+                ValidationIssue(
+                    diagnostic.code, diagnostic.message, diagnostic.path
+                ),
+            ),
         ),
         None,
         AuthenticityStatus.NOT_EVALUATED,
@@ -239,11 +250,12 @@ def parse_spdx(source: str | Mapping[str, object]) -> AdapterResult:
             ),
             version=version,
         )
-    package_by_id = {
-        package.get("SPDXID"): package
-        for package in packages
-        if _mapping(package) is not None and _text(package.get("SPDXID")) is not None
-    }
+    package_by_id: dict[str, Mapping[str, object]] = {}
+    for raw_package in packages:
+        package = _mapping(raw_package)
+        package_id = _text(package.get("SPDXID")) if package is not None else None
+        if package is not None and package_id is not None:
+            package_by_id[package_id] = package
     subjects: list[EvidenceSubject] = []
     for index, package_id in enumerate(described):
         if not isinstance(package_id, str) or package_id not in package_by_id:
