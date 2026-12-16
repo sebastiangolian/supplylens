@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "packageManager": "npm@10.9.0",
-  "workspaces": ["apps/web"],
+  "workspaces": [
+    "apps/web"
+  ],
   "engines": {
     "node": ">=22.12.0",
     "npm": ">=10.9.0"
@@ -11,10 +13,10 @@
   "scripts": {
     "dev": "npm run dev --workspace @supplylens/web",
     "format": "npm run format:web && npm run format:python",
-    "format:web": "prettier --write \"apps/web/**/*.{ts,tsx,json}\" \"package.json\" \"eslint.config.mjs\" \".prettierrc.json\"",
+    "format:web": "prettier --write \"apps/web/**/*.{ts,tsx,json,css,html}\" \"package.json\" \"eslint.config.mjs\" \".prettierrc.json\"",
     "format:python": "uv run ruff format packages/supplylens",
     "format:check": "npm run format:web:check && npm run format:python:check",
-    "format:web:check": "prettier --check \"apps/web/**/*.{ts,tsx,json}\" \"package.json\" \"eslint.config.mjs\" \".prettierrc.json\"",
+    "format:web:check": "prettier --check \"apps/web/**/*.{ts,tsx,json,css,html}\" \"package.json\" \"eslint.config.mjs\" \".prettierrc.json\"",
     "format:python:check": "uv run ruff format --check packages/supplylens",
     "lint": "npm run lint:web && npm run lint:python",
     "lint:web": "eslint apps/web --max-warnings=0",
