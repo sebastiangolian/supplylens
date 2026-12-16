@@ -8,18 +8,11 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import TypeAlias
-
 from supplylens.domain.digest import Digest
 from supplylens.domain.errors import DomainError
 from supplylens.domain.evidence import EvidenceKind, EvidenceSubject
 from supplylens.domain.status import Status
 from supplylens.domain.validation import ValidationIssue, ValidationResult
-
-JsonValue: TypeAlias = (
-    str | int | float | bool | None | list["JsonValue"] | dict[str, "JsonValue"]
-)
-
 
 class EvidenceFormat(StrEnum):
     """External document formats recognized by the adapter registry."""
@@ -245,7 +238,11 @@ def parse_spdx(source: str | Mapping[str, object]) -> AdapterResult:
         )
     packages = document.get("packages")
     described = document.get("documentDescribes")
-    if not isinstance(packages, list) or not isinstance(described, list) or not described:
+    if (
+        not isinstance(packages, list)
+        or not isinstance(described, list)
+        or not described
+    ):
         return _failure(
             EvidenceFormat.SPDX,
             _diagnostic(
