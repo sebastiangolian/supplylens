@@ -71,3 +71,21 @@ test("cached application remains interactive after the browser goes offline", as
   await expect(page.locator(".digest-card code")).toBeVisible();
   await expect(page.getByRole("button", { name: "Download current assessment report as JSON" })).toBeVisible();
 });
+
+test("missing and malformed evidence stay explicit and signature controls stay simulated", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Example scenario" }).selectOption("missing-provenance");
+  await expect(page.getByText(/Assessment updated\\. Policy outcome:/)).toBeVisible();
+  await expect(page.locator(".evidence-result")).toHaveCount(1);
+  await expect(page.getByText(/No evidence documents were supplied/)).toHaveCount(0);
+
+  await page.getByRole("textbox", { name: "SBOM document" }).fill("{ broken");
+  await expect(page.getByRole("alert")).toContainText(/invalid JSON syntax/i);
+
+  await page.getByRole("button", { name: "Reset to defaults" }).click();
+  await expect(page.getByText(/Assessment updated\\. Policy outcome:/)).toBeVisible();
+  await page.getByText("Signature demonstration parameters").click();
+  await page.getByLabel("Simulated bundle state").selectOption("invalid");
+  await expect(page.locator(".simulation-status")).toContainText("invalid");
+  await expect(page.locator(".simulation-status")).toContainText("Simulated · not verified");
+});
