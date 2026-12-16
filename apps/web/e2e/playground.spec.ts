@@ -61,7 +61,10 @@ test(
     await page
       .getByRole("combobox", { name: "Example scenario" })
       .selectOption("digest-mismatch");
-    await expect(page.locator(".relationship-edge").getByText(/subject binding: failed/i)).toBeVisible();
+    const failedBindings = page.locator(".relationship-edge").filter({
+      hasText: /subject binding: failed/i,
+    });
+    await expect(failedBindings).toHaveCount(2);
     const mismatchScenarioDigest = await digest.textContent();
     expect(mismatchScenarioDigest).not.toBeNull();
 
