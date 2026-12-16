@@ -41,8 +41,8 @@ The initial Python adapter implementation intentionally supports this narrow JSO
 
 | Family | Supported document/version | Required binding/claims | Explicitly unsupported |
 |---|---|---|---|
-| SPDX | SPDX JSON 2.3 | A single `documentDescribes` package with at least one SHA-256 checksum | Other SPDX versions/serializations, multiple described packages, non-SHA-256 checksum algorithms |
-| CycloneDX | JSON 1.5 and 1.6 | `metadata.component` with at least one SHA-256 hash | Other versions/serializations, missing metadata component, non-SHA-256 hash algorithms |
+| SPDX | SPDX JSON 2.3 | A single `documentDescribes` package with at least one SHA-256 checksum; top-level packages normalized to name/version | Other SPDX versions/serializations, multiple described packages, non-SHA-256 checksum algorithms |
+| CycloneDX | JSON 1.5 and 1.6 | `metadata.component` with at least one SHA-256 hash; top-level components normalized to name/version/purl | Other versions/serializations, nested component expansion, missing metadata component, non-SHA-256 hash algorithms |
 | in-toto | Statement v1 | Exactly one `subject` with at least one SHA-256 digest and a JSON-object predicate | Other statement versions, multiple subjects, unknown predicate types |
 | SLSA | Provenance predicate v1 carried by in-toto Statement v1 | `buildDefinition.buildType`, `runDetails.builder.id`, and the supported in-toto subject | Provenance v0.2 and other predicate versions/types |
 
