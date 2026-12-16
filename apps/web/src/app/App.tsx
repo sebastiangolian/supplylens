@@ -5,6 +5,8 @@ import { AssessmentWorkspace } from "../features/assessment/AssessmentWorkspace"
 import { PlaygroundWorkspace } from "../features/playground/PlaygroundWorkspace";
 
 const productName = getProductName(import.meta.env.VITE_APP_NAME);
+const intro =
+  "Make software artifact trust decisions explainable. Connect build provenance, SBOMs and verification results around one exact artifact.";
 const capabilities = [
   {
     number: "01",
@@ -32,7 +34,9 @@ export default function App() {
     <main className="shell">
       <nav className="topbar" aria-label="Main navigation">
         <a className="wordmark" href="./" aria-label={`${productName} home`}>
-          <span className="mark" aria-hidden="true">S</span>
+          <span className="mark" aria-hidden="true">
+            S
+          </span>
           <span>{productName}</span>
         </a>
         <span className="status">
@@ -46,10 +50,7 @@ export default function App() {
           <br />
           <span>Understand the gaps.</span>
         </h1>
-        <p className="intro">
-          Make software artifact trust decisions explainable. Connect build provenance,
-          SBOMs and verification results around one exact artifact.
-        </p>
+        <p className="intro">{intro}</p>
         <div className="hero-actions">
           <a className="primary-link" href="#assessment">
             Explore the approach <span aria-hidden="true">↗</span>
