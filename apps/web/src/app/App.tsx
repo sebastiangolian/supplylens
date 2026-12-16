@@ -30,6 +30,7 @@ export default function App() {
     document.title = `${productName} — Software Supply Chain Evidence Analyzer`;
   }, []);
 
+  // prettier-ignore
   return (
     <div className="shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
