@@ -710,7 +710,7 @@ export async function assessBrowserInputWithTrace(
     stage: "input-validation",
     status: "passed",
     label: "Assessment inputs validated",
-    detail: "Artifact, evidence collection, identifiers and policy shape passed boundary checks.",
+    detail: "Artifact, evidence collection, identifiers, rule IDs and input limits passed boundary checks.",
   });
 
   const artifactDigest = await sha256(input.artifactBytes);
