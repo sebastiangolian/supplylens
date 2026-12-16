@@ -33,3 +33,17 @@ Supply-chain evidence spans different document families and evolves over time. S
 - A document can be syntactically valid yet unsupported, semantically invalid or not bound to the artifact.
 - Native cryptographic verification remains separate from parsing and subject matching.
 - New formats or predicates require fixtures, compatibility review and an explicit scope decision.
+
+
+## MVP compatibility matrix
+
+The initial Python adapter implementation intentionally supports this narrow JSON subset:
+
+| Family | Supported document/version | Required binding/claims | Explicitly unsupported |
+|---|---|---|---|
+| SPDX | SPDX JSON 2.3 | A single `documentDescribes` package with at least one supported hexadecimal checksum | Other SPDX versions/serializations, multiple described packages, unsupported checksum algorithms |
+| CycloneDX | JSON 1.5 and 1.6 | `metadata.component` with at least one supported hexadecimal hash | Other versions/serializations, missing metadata component, unsupported hash algorithms |
+| in-toto | Statement v1 | Exactly one `subject` with at least one supported digest and a JSON-object predicate | Other statement versions, multiple subjects, unknown predicate types |
+| SLSA | Provenance predicate v1 carried by in-toto Statement v1 | `buildDefinition.buildType`, `runDetails.builder.id`, and the supported in-toto subject | Provenance v0.2 and other predicate versions/types |
+
+This matrix describes the adapter subset, not complete standards conformance. The adapters preserve stable diagnostic codes for unsupported versions, predicates and subject shapes. A successful parse/normalization does not verify signatures, certificate chains, transparency-log inclusion, builder identity or trust. Authenticity remains `unknown` until a separate native verifier evaluates explicitly configured trust.
