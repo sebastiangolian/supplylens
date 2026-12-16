@@ -101,7 +101,7 @@ test("production build serves every application asset beneath the configured Pag
 
   await page.goto("./");
   await expect(page.getByRole("heading", { name: /Inspect an artifact/ })).toBeVisible();
-  await expect(page).toHaveURL(/\\/supplylens-preview\\/$/);
+  await expect(page).toHaveURL(/\/supplylens-preview\/$/);
 
   const assetPaths = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll((elements) =>
     elements.map((element) =>
