@@ -275,7 +275,7 @@ export function PlaygroundWorkspace() {
           </label>
           <label className="playground-field">
             <span>Local artifact file <span className="field-hint">Optional · max 25 MB</span></span>
-            <input key={fileInputKey} type="file" aria-label="Select local artifact file" onChange={(event) => {
+            <input key={fileInputKey} type="file" onChange={(event) => {
               const file = event.target.files?.[0] ?? null;
               if (file && file.size > MAX_ARTIFACT_BYTES) {
                 setReport(null);
