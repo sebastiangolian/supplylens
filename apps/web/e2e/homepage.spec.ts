@@ -55,14 +55,13 @@ test("renders the product homepage with valid metadata and landmarks", async ({
 
   const headingLevels = await page
     .locator("main h1, main h2, main h3, main h4")
-    .evaluateAll(
-    (headings) => headings.map((heading) => Number(heading.tagName.slice(1))),
-  );
+    .evaluateAll((headings) =>
+      headings.map((heading) => Number(heading.tagName.slice(1))),
+    );
   for (let index = 1; index < headingLevels.length; index += 1) {
-    // prettier-ignore
     expect(
       headingLevels[index],
-      `heading level must not skip from h${headingLevels[index - 1]} to h${headingLevels[index]}`,
+      `heading level skipped at index ${index}`,
     ).toBeLessThanOrEqual(headingLevels[index - 1] + 1);
   }
 
@@ -75,9 +74,9 @@ test("renders the product homepage with valid metadata and landmarks", async ({
   expect(faviconResponse.ok()).toBeTruthy();
 });
 
-test("primary navigation reaches every product section and the playground", async ({
-  page,
-}) => {
+test(
+  "primary navigation reaches every product section and the playground",
+  async ({ page }) => {
   await page.goto("./");
 
   const destinations = [
@@ -106,23 +105,30 @@ test("primary navigation reaches every product section and the playground", asyn
 test("every local anchor resolves to a unique element", async ({ page }) => {
   await page.goto("./");
 
-  const anchorAudit = await page.locator('a[href^="#"]').evaluateAll((links) => {
-    const ids = Array.from(
-      document.querySelectorAll("[id]"),
-      (element) => element.id,
-    );
-    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-    const linksWithoutTargets = links
-      .map((link) => (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "")
-      .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
-    return { duplicates, linksWithoutTargets };
-  });
+  const anchorAudit = await page
+    .locator('a[href^="#"]')
+    .evaluateAll((links) => {
+      const ids = Array.from(
+        document.querySelectorAll("[id]"),
+        (element) => element.id,
+      );
+      const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+      const linksWithoutTargets = links
+        .map(
+          (link) =>
+            (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "",
+        )
+        .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
+      return { duplicates, linksWithoutTargets };
+    });
 
   expect(anchorAudit.duplicates).toEqual([]);
   expect(anchorAudit.linksWithoutTargets).toEqual([]);
 });
 
-test("mobile navigation opens and follows the selected section", async ({ page }) => {
+test(
+  "mobile navigation opens and follows the selected section",
+  async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("./");
 
@@ -135,9 +141,9 @@ test("mobile navigation opens and follows the selected section", async ({ page }
   await expect(page.locator("#technology")).toBeInViewport();
 });
 
-test("the product journey opens the local playground and runs an example", async ({
-  page,
-}) => {
+test(
+  "the product journey opens the local playground and runs an example",
+  async ({ page }) => {
   await page.goto("./");
 
   await page.getByRole("link", { name: /Try the local playground/ }).click();
@@ -167,10 +173,14 @@ for (const viewport of viewports) {
       viewportWidth: document.documentElement.clientWidth,
       bodyWidth: document.body.scrollWidth,
     }));
-    expect(dimensions.documentWidth).toBeLessThanOrEqual(
-      dimensions.viewportWidth,
-    );
-    expect(dimensions.bodyWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
+    expect(
+      dimensions.documentWidth,
+      `document width ${dimensions.documentWidth}px exceeds viewport ${dimensions.viewportWidth}px`,
+    ).toBeLessThanOrEqual(dimensions.viewportWidth);
+    expect(
+      dimensions.bodyWidth,
+      `body width ${dimensions.bodyWidth}px exceeds viewport ${dimensions.viewportWidth}px`,
+    ).toBeLessThanOrEqual(dimensions.viewportWidth);
 
     const accessibility = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
