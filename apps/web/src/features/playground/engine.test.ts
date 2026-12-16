@@ -55,7 +55,12 @@ describe("browser assessment engine", () => {
   });
 
   it("returns structured failure for malformed JSON and size overflow", () => {
-    expect(parseEvidence("bad", "{", { algorithm: "sha256", value: artifactDigest }).status).toBe("failed");
+    expect(
+      parseEvidence("bad", "{", {
+        algorithm: "sha256",
+        value: artifactDigest,
+      }).status,
+    ).toBe("failed");
     expect(
       parseEvidence("large", " ".repeat(2_000_001), {
         algorithm: "sha256",
@@ -71,11 +76,23 @@ describe("browser assessment engine", () => {
       { algorithm: "sha256", value: artifactDigest },
     );
     const missing = evaluatePolicy(
-      [{ id: "required", requirement: "evidence.required", parameters: { kind: "sbom" } }],
+      [
+        {
+          id: "required",
+          requirement: "evidence.required",
+          parameters: { kind: "sbom" },
+        },
+      ],
       [],
     );
     const present = evaluatePolicy(
-      [{ id: "required", requirement: "evidence.required", parameters: { kind: "sbom" } }],
+      [
+        {
+          id: "required",
+          requirement: "evidence.required",
+          parameters: { kind: "sbom" },
+        },
+      ],
       [matching],
     );
     expect(missing.status).toBe("missing");
@@ -84,11 +101,13 @@ describe("browser assessment engine", () => {
 
   it("never treats a configured issuer claim as authenticated in browser mode", () => {
     const result = evaluatePolicy(
-      [{
-        id: "issuer",
-        requirement: "issuer.identity",
-        parameters: { issuer: "https://issuer.example" },
-      }],
+      [
+        {
+          id: "issuer",
+          requirement: "issuer.identity",
+          parameters: { issuer: "https://issuer.example" },
+        },
+      ],
       [],
     );
     expect(result.status).toBe("unknown");
@@ -129,16 +148,17 @@ describe("browser assessment engine", () => {
   });
 });
 
-
 describe("browser evidence standards boundaries", () => {
   it("supports the documented SPDX 2.3 described-package subject subset", () => {
     const source = JSON.stringify({
       spdxVersion: "SPDX-2.3",
-      packages: [{
-        name: "release",
-        SPDXID: "SPDXRef-Release",
-        checksums: [{ algorithm: "SHA256", checksumValue: artifactDigest }],
-      }],
+      packages: [
+        {
+          name: "release",
+          SPDXID: "SPDXRef-Release",
+          checksums: [{ algorithm: "SHA256", checksumValue: artifactDigest }],
+        },
+      ],
       documentDescribes: ["SPDXRef-Release"],
     });
     const result = parseEvidence("spdx", source, {
