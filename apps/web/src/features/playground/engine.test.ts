@@ -114,7 +114,7 @@ describe("browser assessment engine", () => {
     expect(result.rules[0].reasonCode).toBe("ISSUER_AUTHENTICITY_NOT_VERIFIED");
   });
 
-  it("creates deterministic browser_demo report with crypto limitation", async () => {
+  it("creates a deterministic browser report with crypto limitation", async () => {
     const input = {
       artifactName: "artifact.bin",
       artifactBytes: new TextEncoder().encode("abc"),
