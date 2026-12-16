@@ -36,5 +36,12 @@ describe("App", () => {
     expect(markup).toContain("What exists today—and what does not.");
     expect(markup).toContain("There is no assessment command.");
     expect(markup).toContain("Not implemented");
+    expect(markup).toContain('href="#main-content">Skip to content');
+    expect(markup).toContain('aria-label="Main navigation"');
+    expect(markup).toContain('class="mobile-navigation"');
+    expect(markup).toContain('href="#security-privacy"');
+    expect(markup).toContain('id="main-content"');
+    expect(markup).toContain('<header class="site-header">');
+    expect(markup).toContain('<main id="main-content">');
   });
 });
