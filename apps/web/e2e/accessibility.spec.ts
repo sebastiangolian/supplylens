@@ -36,7 +36,11 @@ test(
   "all form controls have accessible names and navigation is keyboard reachable",
   async ({ page }) => {
     await page.goto("./");
-    await expectVisibleWithDiagnostics(page, page.getByRole("main"), "main landmark should render");
+    await expectVisibleWithDiagnostics(
+      page,
+      page.getByRole("main"),
+      "main landmark should render",
+    );
     await page.keyboard.press("Tab");
     const skipLink = page.getByRole("link", { name: "Skip to main content" });
     await expect(skipLink).toBeFocused();
@@ -87,11 +91,11 @@ for (const viewport of viewports) {
       }));
       expect(
         dimensions.documentWidth,
-        "document must not overflow horizontally",
+        `document must not overflow horizontally; measured dimensions: ${JSON.stringify(dimensions)}`,
       ).toBeLessThanOrEqual(dimensions.viewportWidth);
       expect(
         dimensions.bodyWidth,
-        "body must not overflow horizontally",
+        `body must not overflow horizontally; measured dimensions: ${JSON.stringify(dimensions)}`,
       ).toBeLessThanOrEqual(dimensions.viewportWidth);
 
       const accessibility = await new AxeBuilder({ page })
