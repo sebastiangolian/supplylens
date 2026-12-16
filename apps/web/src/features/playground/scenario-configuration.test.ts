@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { assessBrowserInput } from "./engine";
+import { createScenarioDocuments } from "./scenarios";
 import {
   createScenarioConfiguration,
   MAX_ARTIFACT_BYTES,
+  MAX_EVIDENCE_DOCUMENTS,
   MAX_EVIDENCE_BYTES,
   MAX_POLICY_BYTES,
   MAX_SCENARIO_FILE_BYTES,
