@@ -142,7 +142,10 @@ def _digest_subject(
             diagnostics.append(
                 _diagnostic(
                     "EVIDENCE_SUBJECT_DIGEST_ALGORITHM_UNSUPPORTED",
-                    "Only SHA-256 subject digests are supported by this adapter subset.",
+                    (
+                        "Only SHA-256 subject digests are supported by "
+                        "this adapter subset."
+                    ),
                     f"{path}.{algorithm}",
                 )
             )
@@ -151,7 +154,10 @@ def _digest_subject(
             diagnostics.append(
                 _diagnostic(
                     "EVIDENCE_SUBJECT_DIGEST_INVALID",
-                    "SHA-256 digest values must contain exactly 64 hexadecimal characters.",
+                    (
+                        "SHA-256 digest values must contain exactly 64 "
+                        "hexadecimal characters."
+                    ),
                     f"{path}.{algorithm}",
                 )
             )
