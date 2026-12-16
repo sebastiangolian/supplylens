@@ -13,7 +13,12 @@ const MAX_POLICY_BYTES = 256_000;
 const MAX_EVIDENCE_DOCUMENTS = 100;
 const MAX_POLICY_RULES = 100;
 const DEFAULT_ARTIFACT_NAME = "payments-api-2.4.1.bin";
-const DEFAULT_ARTIFACT_TEXT = "SupplyLens demo release\\npayment-service=payments-api\\nversion=2.4.1\\nbuild=release";
+const DEFAULT_ARTIFACT_TEXT = [
+  "SupplyLens demo release",
+  "payment-service=payments-api",
+  "version=2.4.1",
+  "build=release",
+].join("\n");
 
 const DEFAULT_POLICY = {
   id: "release-baseline",
