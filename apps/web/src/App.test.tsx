@@ -17,7 +17,9 @@ describe("App", () => {
     expect(markup).toContain(
       "Signature and issuer authenticity are not verified in this demo.",
     );
-    expect(markup).toContain("A clear boundary between the browser and the native core.");
+    expect(markup).toContain(
+      "A clear boundary between the browser and the native core.",
+    );
     expect(markup).toContain("React + TypeScript");
     expect(markup).toContain("Python core");
     expect(markup).toContain("Versioned JSON contracts");
