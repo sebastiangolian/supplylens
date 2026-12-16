@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { assessBrowserInput, sha256, type BrowserAssessment, type PolicyRule } from "./engine";
 
 const MAX_ARTIFACT_BYTES = 25_000_000;
@@ -116,7 +116,7 @@ export function PlaygroundWorkspace() {
     }
   }
 
-  async function evaluateCurrentInput(): Promise<BrowserAssessment> {
+  const evaluateCurrentInput = useCallback(async (): Promise<BrowserAssessment> => {
     if (!artifactName.trim()) throw new Error("Enter an artifact name.");
     if (artifactName.length > 255) throw new Error("Artifact name must be 255 characters or fewer.");
     const artifactBytes = artifactFile
@@ -165,7 +165,7 @@ export function PlaygroundWorkspace() {
         rules: policyValue.rules as PolicyRule[],
       },
     });
-  }
+  }, [artifactName, artifactFile, artifactText, policySource, provenanceText, sbomText]);
 
   async function runAssessment() {
     setBusy(true);
@@ -201,7 +201,7 @@ export function PlaygroundWorkspace() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [artifactName, artifactText, artifactFile, sbomText, provenanceText, policySource]);
+  }, [evaluateCurrentInput]);
 
   function downloadReport() {
     if (!report) return;
