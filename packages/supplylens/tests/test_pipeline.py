@@ -44,6 +44,7 @@ def test_pipeline_normalizes_input_and_correlates_matching_digest() -> None:
     assert result.structural_validation.status is Status.PASSED
     assert result.semantic_validation.status is Status.PASSED
     assert result.correlations[0].status is Status.PASSED
+    assert result.evidence[0].subject_binding_status is Status.PASSED
     # Digest correlation alone cannot establish parsing or semantic validity.
     assert result.evidence[0].parse_status is Status.UNKNOWN
     assert result.status is Status.UNKNOWN
@@ -136,3 +137,43 @@ def test_different_artifact_input_changes_result() -> None:
 def test_state_machine_rejects_skipped_stage() -> None:
     with pytest.raises(DomainError):
         transition(ProcessingState.RECEIVED, ProcessingState.CORRELATED)
+
+
+
+def test_conflicting_comparable_digest_fails_correlation() -> None:
+    result = process_assessment(
+        {
+            "artifact_id": "artifact-1",
+            "artifact_digests": [
+                {"algorithm": "sha256", "value": "aa"},
+                {"algorithm": "sha512", "value": "bb"},
+            ],
+            "evidence": [
+                {
+                    "id": "prov-1",
+                    "kind": "provenance",
+                    "format": "in-toto",
+                    "source_label": "statement.json",
+                    "subject": {
+                        "digests": [
+                            {"algorithm": "sha256", "value": "aa"},
+                            {"algorithm": "sha512", "value": "cc"},
+                        ]
+                    },
+                }
+            ],
+        }
+    )
+    assert result.correlations[0].status is Status.FAILED
+    assert result.status is Status.FAILED
+
+
+def test_empty_evidence_subject_digest_list_is_structural_error() -> None:
+    result = process_assessment(
+        payload(evidence_subject={"digests": []})
+    )
+    assert result.structural_validation.status is Status.FAILED
+    assert result.state is ProcessingState.REJECTED
+    assert "EVIDENCE_SUBJECT_DIGESTS_EMPTY" in {
+        issue.code for issue in result.issues
+    }
