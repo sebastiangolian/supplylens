@@ -150,6 +150,27 @@ describe("browser assessment execution trace", () => {
     ).toMatchObject({ status: "unknown" });
   });
 
+  it("replays identical inputs into the same ordered execution trace", async () => {
+    const documents = await createScenarioDocuments("release-ready", ARTIFACT);
+    const input = {
+      artifactName: "payments-api-2.4.1.bin",
+      artifactBytes: new TextEncoder().encode(ARTIFACT),
+      evidence: [
+        { id: "sbom-1", json: documents.sbom },
+        { id: "provenance-1", json: documents.provenance },
+      ],
+      policy,
+    };
+
+    const first = await assessBrowserInputWithTrace(input);
+    const replay = await assessBrowserInputWithTrace(input);
+
+    expect(replay.report).toEqual(first.report);
+    expect(replay.trace).toEqual(first.trace);
+    expect(replay.trace[0].sequence).toBe(1);
+    expect(replay.trace.at(-1)?.stage).toBe("report-generation");
+  });
+
   it("records digest mismatch and missing provenance as actual failed and missing transitions", async () => {
     const mismatchDocuments = await createScenarioDocuments(
       "digest-mismatch",
