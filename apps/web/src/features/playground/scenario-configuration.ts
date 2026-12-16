@@ -77,8 +77,10 @@ function validatePolicy(value: unknown): asserts value is {
   version: string;
   rules: PolicyRule[];
 } {
+  if (!isRecord(value)) {
+    fail("Policy must be an object.");
+  }
   if (
-    !isRecord(value) ||
     !hasExactKeys(value, ["id", "version", "rules"]) ||
     typeof value.id !== "string" ||
     !value.id.trim() ||
@@ -169,8 +171,10 @@ function validateEvidence(value: unknown): asserts value is Array<{
   }
   const kinds = new Set<string>();
   for (const item of value) {
+    if (!isRecord(item)) {
+      fail("Evidence entries must be objects.");
+    }
     if (
-      !isRecord(item) ||
       !hasExactKeys(item, ["kind", "content"]) ||
       (item.kind !== "sbom" && item.kind !== "provenance") ||
       typeof item.content !== "string" ||
@@ -273,10 +277,10 @@ export function parseScenarioConfiguration(source: string): ParsedScenarioConfig
   } catch {
     fail("Scenario file contains invalid JSON.");
   }
-  if (
-    !isRecord(value) ||
-    !hasExactKeys(value, ["format", "schema_version", "configuration"])
-  ) {
+  if (!isRecord(value)) {
+    fail("Scenario file must contain a JSON object.");
+  }
+  if (!hasExactKeys(value, ["format", "schema_version", "configuration"])) {
     fail("Scenario file must contain only format, schema_version and configuration.");
   }
   if (value.format !== SCENARIO_FORMAT) {
@@ -294,8 +298,10 @@ export function parseScenarioConfiguration(source: string): ParsedScenarioConfig
     fail("Scenario configuration must contain artifact, evidence and policy only.");
   }
   const artifact = configuration.artifact;
+  if (!isRecord(artifact)) {
+    fail("Scenario artifact configuration must be an object.");
+  }
   if (
-    !isRecord(artifact) ||
     !hasExactKeys(artifact, ["name", "content"]) ||
     typeof artifact.name !== "string" ||
     !artifact.name.trim() ||
@@ -307,13 +313,18 @@ export function parseScenarioConfiguration(source: string): ParsedScenarioConfig
     fail("Scenario artifact configuration is invalid.");
   }
 
-  let artifactBytes: Uint8Array;
+  const artifactContent = artifact.content;
+  if (!isRecord(artifactContent) || typeof artifactContent.data !== "string") {
+    fail("Scenario artifact content is invalid.");
+  }
+  const artifactEncoding = artifactContent.encoding;
+  let artifactBytes = new Uint8Array();
   let artifactText: string | null = null;
-  if (artifact.content.encoding === "utf-8") {
-    artifactText = artifact.content.data;
-    artifactBytes = encoder.encode(artifactText);
-  } else if (artifact.content.encoding === "base64") {
-    artifactBytes = decodeBase64(artifact.content.data);
+  if (artifactEncoding === "utf-8") {
+    artifactText = artifactContent.data;
+    artifactBytes = encoder.encode(artifactContent.data);
+  } else if (artifactEncoding === "base64") {
+    artifactBytes = decodeBase64(artifactContent.data);
   } else {
     fail("Artifact encoding must be utf-8 or base64.");
   }
@@ -334,7 +345,7 @@ export function parseScenarioConfiguration(source: string): ParsedScenarioConfig
   return {
     artifactName: artifact.name,
     artifactBytes,
-    artifactEncoding: artifact.content.encoding,
+    artifactEncoding,
     artifactText,
     sbomText,
     provenanceText,
