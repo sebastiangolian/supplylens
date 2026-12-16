@@ -31,7 +31,9 @@ export default function App() {
 
   return (
     <div className="shell">
-      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <nav className="topbar" aria-label="Main navigation">
         <a className="wordmark" href="./" aria-label={`${productName} home`}>
           <span className="mark" aria-hidden="true">
@@ -40,37 +42,38 @@ export default function App() {
           <span>{productName}</span>
         </a>
         <span className="status">
-          <span className="status-dot" aria-hidden="true" /> Local-first by design
+          <span className="status-dot" aria-hidden="true" />
+          Local-first by design
         </span>
       </nav>
       <main id="main-content" tabIndex={-1}>
-      <section className="hero" aria-labelledby="page-title">
-        <p className="eyebrow">SOFTWARE SUPPLY CHAIN · EVIDENCE ANALYSIS</p>
-        <h1 id="page-title">
-          Trust the evidence.
-          <br />
-          <span>Understand the gaps.</span>
-        </h1>
-        <p className="intro">{intro}</p>
-        <div className="hero-actions">
-          <a className="primary-link" href="#playground-title">
-            Open the playground <span aria-hidden="true">↗</span>
-          </a>
-          <span className="version">MVP foundation · v0.1.0</span>
-        </div>
-      </section>
-      <section className="capabilities" aria-labelledby="capabilities-title">
-        <div className="section-heading">
-          <p className="eyebrow">THE ANALYSIS MODEL</p>
-          <h2 id="capabilities-title">One artifact. Connected evidence.</h2>
-        </div>
-        <div className="cards">
-          {capabilities.map((item) => (
-            <CapabilityCard key={item.number} {...item} />
-          ))}
-        </div>
-      </section>
-      <PlaygroundWorkspace />
+        <section className="hero" aria-labelledby="page-title">
+          <p className="eyebrow">SOFTWARE SUPPLY CHAIN · EVIDENCE ANALYSIS</p>
+          <h1 id="page-title">
+            Trust the evidence.
+            <br />
+            <span>Understand the gaps.</span>
+          </h1>
+          <p className="intro">{intro}</p>
+          <div className="hero-actions">
+            <a className="primary-link" href="#playground-title">
+              Open the playground <span aria-hidden="true">↗</span>
+            </a>
+            <span className="version">MVP foundation · v0.1.0</span>
+          </div>
+        </section>
+        <section className="capabilities" aria-labelledby="capabilities-title">
+          <div className="section-heading">
+            <p className="eyebrow">THE ANALYSIS MODEL</p>
+            <h2 id="capabilities-title">One artifact. Connected evidence.</h2>
+          </div>
+          <div className="cards">
+            {capabilities.map((item) => (
+              <CapabilityCard key={item.number} {...item} />
+            ))}
+          </div>
+        </section>
+        <PlaygroundWorkspace />
       </main>
       <footer>
         <span>{productName}</span>
