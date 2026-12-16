@@ -352,6 +352,7 @@ def test_issuer_identity_fails_on_explicit_authenticity_failure() -> None:
     assert result.status is Status.FAILED
     assert result.rules[0].reason_code == "ISSUER_AUTHENTICITY_FAILED"
 
+
 def test_digest_match_is_unknown_if_any_evidence_has_no_comparable_digest() -> None:
     incomparable = PolicyEvidence(
         "sbom-sha512",
