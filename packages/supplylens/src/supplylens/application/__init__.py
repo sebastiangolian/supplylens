@@ -1,5 +1,12 @@
 """Application use cases and deterministic processing entry points."""
 
+from supplylens.application.policy_engine import (
+    POLICY_SCHEMA_VERSION,
+    PolicyContext,
+    PolicyEvidence,
+    Requirement,
+    evaluate_policy,
+)
 from supplylens.application.pipeline import (
     EvidenceCorrelation,
     ProcessingResult,
@@ -9,6 +16,11 @@ from supplylens.application.pipeline import (
 )
 
 __all__ = [
+    "POLICY_SCHEMA_VERSION",
+    "PolicyContext",
+    "PolicyEvidence",
+    "Requirement",
+    "evaluate_policy",
     "EvidenceCorrelation",
     "ProcessingResult",
     "ProcessingState",
