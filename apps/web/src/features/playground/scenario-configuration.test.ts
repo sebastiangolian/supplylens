@@ -292,29 +292,24 @@ describe("scenario configuration v1", () => {
       configuration({ artifactName: "a".repeat(256) }),
     ).toThrow("1–255 characters");
 
-    const parametersAtLimit = {
+    const issuerAtLimit = {
       id: "p",
       version: "1",
       rules: [
         {
           id: "issuer",
           requirement: "issuer.identity",
-          parameters: Object.fromEntries(
-            Array.from({ length: 8 }, (_, index) => [
-              `key-${index}`,
-              "v".repeat(512),
-            ]),
-          ),
+          parameters: { issuer: "v".repeat(512) },
         },
       ],
     };
     expect(() =>
-      configuration({ policySource: JSON.stringify(parametersAtLimit) }),
+      configuration({ policySource: JSON.stringify(issuerAtLimit) }),
     ).not.toThrow();
-    parametersAtLimit.rules[0].parameters["ninth"] = "value";
+    issuerAtLimit.rules[0].parameters.issuer += "v";
     expect(() =>
-      configuration({ policySource: JSON.stringify(parametersAtLimit) }),
-    ).toThrow("at most 8 scalar parameters");
+      configuration({ policySource: JSON.stringify(issuerAtLimit) }),
+    ).toThrow("values at most 512 characters");
   });
 
 });
