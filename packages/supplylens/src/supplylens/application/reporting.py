@@ -14,7 +14,7 @@ from supplylens.domain.errors import DomainError, ErrorCode
 from supplylens.domain.status import Status
 
 
-REPORT_SCHEMA_VERSION = "1"
+REPORT_SCHEMA_VERSION = "1"\nDIGEST_SCHEMA_VERSION = "1"
 
 
 class ExecutionMode(StrEnum):
@@ -91,7 +91,7 @@ def _crypto_check(
 def build_assessment_report(
     assessment: Assessment,
     *,
-    execution_mode: ExecutionMode = ExecutionMode.BROWSER_DEMO,
+    contract_version: str = REPORT_SCHEMA_VERSION,\n    execution_mode: ExecutionMode = ExecutionMode.BROWSER_DEMO,
     cryptographic_verification: CryptographicVerification = (
         CryptographicVerification.NOT_PERFORMED
     ),
@@ -100,7 +100,7 @@ def build_assessment_report(
     unperformed_checks: tuple[VerificationCheck, ...] = (),
 ) -> dict[str, object]:
     """Project an immutable assessment into the assessment-report-v1 contract."""
-    if not isinstance(assessment, Assessment):
+    if contract_version != REPORT_SCHEMA_VERSION:\n        raise DomainError(\n            ErrorCode.INVALID_VALUE,\n            f"Unsupported assessment report contract version: {contract_version}.",\n        )\n    if not isinstance(assessment, Assessment):
         raise DomainError(
             ErrorCode.INVALID_VALUE, "Report requires an Assessment value."
         )
@@ -143,7 +143,7 @@ def build_assessment_report(
     digests = sorted(assessment.subject.digests, key=lambda item: item.algorithm)
     subject: dict[str, object] = {
         "digests": [
-            {"algorithm": item.algorithm, "value": item.value} for item in digests
+            digest_to_contract(item) for item in digests
         ]
     }
     if assessment.subject.name is not None:
@@ -221,6 +221,31 @@ def build_assessment_report(
         "assessment": report_assessment,
         "limitations": report_limitations,
     }
+
+
+def digest_to_contract(
+    digest: object, *, contract_version: str = DIGEST_SCHEMA_VERSION
+) -> dict[str, str]:
+    """Project a digest into the stable digest-v1 contract."""
+    from supplylens.domain.digest import Digest
+
+    if contract_version != DIGEST_SCHEMA_VERSION:
+        raise DomainError(
+            ErrorCode.INVALID_VALUE,
+            f"Unsupported digest contract version: {contract_version}.",
+        )
+    if not isinstance(digest, Digest):
+        raise DomainError(ErrorCode.INVALID_VALUE, "Expected a Digest value.")
+    return {"algorithm": digest.algorithm, "value": digest.value}
+
+
+def serialize_digest(
+    digest: object, *, contract_version: str = DIGEST_SCHEMA_VERSION
+) -> str:
+    """Serialize a digest-v1 value using canonical JSON."""
+    return canonical_json(
+        digest_to_contract(digest, contract_version=contract_version)
+    )
 
 
 def canonical_json(report: Mapping[str, object]) -> str:
