@@ -36,7 +36,9 @@ def test_pipeline_normalizes_input_and_correlates_matching_digest() -> None:
     assert result.structural_validation.status is Status.PASSED
     assert result.semantic_validation.status is Status.PASSED
     assert result.correlations[0].status is Status.PASSED
-    assert result.status is Status.PASSED
+    # Digest correlation alone cannot establish parsing or semantic validity.
+    assert result.evidence[0].parse_status is Status.UNKNOWN
+    assert result.status is Status.UNKNOWN
     assert result.state is ProcessingState.AGGREGATED
 
 
@@ -105,7 +107,7 @@ def test_different_artifact_input_changes_result() -> None:
         artifact_value="ff00",
         evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab12"}]},
     )
-    assert process_assessment(source).status is Status.PASSED
+    assert process_assessment(source).status is Status.UNKNOWN
     assert process_assessment(changed).status is Status.FAILED
 
 
