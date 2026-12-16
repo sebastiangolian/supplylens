@@ -137,8 +137,9 @@ def _digest_subject(
                 )
             )
             continue
+        canonical_algorithm = algorithm.strip().lower().replace("-", "")
         try:
-            digests.append(Digest(algorithm, raw_value))
+            digests.append(Digest(canonical_algorithm, raw_value))
         except DomainError:
             diagnostics.append(
                 _diagnostic(
@@ -465,6 +466,7 @@ def _normalize_slsa_predicate(
             version=statement_version,
         )
     attributes = (
+        ("predicate_type", "https://slsa.dev/provenance/v1"),
         ("builder_id", builder_id),
         ("build_type", build_type),
     )
