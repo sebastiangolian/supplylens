@@ -1,6 +1,6 @@
 """Artifact digest value object."""
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 
 _ALGORITHM = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 _HEX = re.compile(r"^[0-9a-fA-F]+$")
