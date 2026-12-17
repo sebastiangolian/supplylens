@@ -307,7 +307,6 @@ PR #26 is the prerequisite integration change that carries the interactive playg
 
 For each item above, record the test path, command/workflow job, and passing run for the exact integrated `main` commit. A test file existing on a feature branch, a successful run against a different SHA, or a passing homepage smoke test is insufficient evidence. Use `npm run check` for the full local gate and the repository Playwright command/configuration for browser journeys. Update this inventory when the test layout or workflow names change.
 
-
 ## 15. Visual and UX regression coverage (Issue #11)
 
 **Snapshot:** 2026-12-17, on the Issue #11 pull-request branch. The inventory below describes the browser tests and CI configuration present in that branch; it must not be interpreted as a passing CI run or as evidence that the branch has been merged.
