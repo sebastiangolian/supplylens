@@ -228,9 +228,7 @@ test("keyboard focus is visible on the mobile navigation disclosure", async ({
 
   await page.keyboard.press("Tab");
   await assertKeyboardFocusVisible(
-    page
-      .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("button", { name: "Open navigation menu" }),
+    page.locator(".mobile-navigation summary"),
   );
 });
 
