@@ -15,7 +15,6 @@ from supplylens.domain.evidence import EvidenceKind, EvidenceSubject
 from supplylens.domain.status import Status
 from supplylens.domain.validation import ValidationIssue, ValidationResult
 
-
 MAX_EVIDENCE_BYTES = 10 * 1024 * 1024
 
 
