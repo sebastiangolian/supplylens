@@ -113,6 +113,8 @@ The following are proposed conservative MVP defaults. They must be configurable 
 | Temporary disk per assessment | 250 MiB | Quota/size accounting |
 | Browser demo artifact | 10 MiB | File selection and read guard |
 | Browser demo JSON evidence | 2 MiB each | Editor/import validation |
+| Browser demo aggregate evidence input | 10 MiB | Editor/import validation before parsing |
+| Browser demo policy JSON | 1 MiB | Editor/import validation before parsing |
 
 These values are starting points, not universal format limits. Benchmark representative fixtures before release, document any changed defaults and test the boundary values. A limit breach produces a structured error or explicit incomplete result; it must not truncate input and then report success.
 
@@ -311,6 +313,63 @@ Performance improvements must not weaken validation, trust checking or report co
 - Avoid third-party scripts and external dependencies in the critical demo path.
 - Test the built site under the actual Pages base path and verify no backend/API requests are required.
 - Treat fixtures as educational sample data, not a source of trust roots.
+
+### GitHub Actions policy
+
+- Pin every external action to a full 40-character commit SHA from its canonical upstream repository; do not use mutable tags or branches in `uses:` references.
+- Keep the human-readable upstream release tag in an adjacent YAML comment (for example, `# v4.2.2`) so updates remain reviewable.
+- Before adopting or updating an action, resolve the release tag in the upstream repository, verify the pinned commit belongs to that repository and inspect its signature/verification status. Review `action.yml`, composite steps, downloaded tools and scripts for token use, network access and execution of repository-controlled content.
+- Keep workflow and job permissions explicitly read-only by default. Add a permission only to the specific job that demonstrably requires it; never grant write permissions to validation or untrusted-PR jobs.
+- Use `pull_request` for untrusted contributions. Do not use `pull_request_target` to check out or execute PR code. Any future privileged workflow must be separated from untrusted execution and must not consume untrusted artifacts or expressions.
+- Set `persist-credentials: false` on checkout unless authenticated Git operations are an explicit requirement. For this public repository, pass an empty token to checkout and setup actions when their public download/fetch path does not need authentication.
+- Do not pass `GITHUB_TOKEN` or repository secrets to link checkers, parsers, build scripts or test processes unless required and documented. Never interpolate untrusted event values directly into shell source; pass data through environment variables and validate it.
+- Pin versions of binaries downloaded by composite actions explicitly; do not rely on implicit `latest` defaults.
+- Keep action updates reviewable through Dependabot and validate workflow YAML, SHA length, version comments and allowed action sources in CI.
+
+### Repository dependency and secret scanning
+
+The repository's CI currently applies the following controls:
+
+- Dependabot proposes weekly updates for the root npm workspace, uv-managed Python dependencies and GitHub Actions. Updates are reviewed as pull requests; automatic merging is not part of this process.
+- OSV-Scanner checks the committed `package-lock.json` and `uv.lock`. The CI gate fails on High and Critical findings; Medium, Low and Unknown findings remain visible for triage.
+- Gitleaks scans the current checkout and the Git history available to the workflow. Findings fail the scan; reports are redacted and summaries do not print secret values.
+- Dependency and secret scans run for pull requests, pushes to `main`, scheduled runs and manual dispatch. The workflows use read-only repository permissions and do not require repository secrets.
+
+These checks have bounded coverage: lockfile scanning does not cover every operating-system or transitive runtime surface, and secret scanners cannot guarantee detection of every credential format or every copy outside the checked-out repository history. GitHub Secret Scanning and private vulnerability reporting are controlled by repository settings; their availability or enablement must be verified in GitHub and is not asserted here.
+
+Review Dependabot and scanner findings before merging. For manual or urgent updates, change the relevant manifest and lockfile with npm or uv, inspect the upstream advisory/release notes, and run the applicable checks plus `npm run check`. Do not automatically dismiss findings. Any accepted exception must record the advisory/finding identifier, affected package, rationale, compensating mitigation and review date in a reviewed repository change.
+
+### Security controls, limitations and accepted exceptions
+
+This section records the implemented repository controls separately from product security design goals. A control listed here is present in the branch; it is not a claim that the latest remote CI run has passed.
+
+| Area | Implemented control | Known limitation / accepted boundary |
+|---|---|---|
+| Dependency updates | Dependabot proposes weekly npm workspace, uv and GitHub Actions updates, with a limit of three open update PRs per ecosystem. Updates require review. | Updates are not auto-merged. Major updates are not grouped with minor/patch updates and may need individual compatibility work. |
+| Dependency vulnerabilities | Pinned OSV-Scanner scans the committed root `package-lock.json` and `uv.lock`; the report gate fails for High or Critical findings. | Medium, Low and Unknown findings are deliberately non-blocking to avoid treating every advisory as a release blocker. They remain in the report and require maintainer triage; non-blocking does not mean accepted as safe. The scan does not claim coverage of operating-system packages, arbitrary installed environments, remote services or artifacts not represented by these lockfiles. |
+| Secret detection | Pinned Gitleaks scans the checked-out working tree and Git history available to the job, with a full-depth checkout and `--all` history options. Reports are redacted; summaries omit secret values. | Detection depends on Gitleaks' rules and the refs/history actually available to the runner. It cannot prove that all secret formats, deleted/unavailable refs, forks, external copies or secrets in connected services have been checked. A clean result is not proof that no credential was ever exposed. |
+| GitHub token and PR execution | Validation/scanning workflows declare read-only `contents: read` permissions, use `pull_request`, disable persisted checkout credentials and do not require repository secrets. | GitHub platform-level protections and repository settings remain outside this code change. No privileged workflow is authorized to execute untrusted PR code. |
+| GitHub-native security features | The repository documents private vulnerability reporting as the preferred route if enabled. | GitHub Secret Scanning and private vulnerability reporting are not claimed as enabled; the owner must verify/enable them in repository settings. CI Gitleaks is the implemented secret-scanning control and does not depend on those features. |
+| Native Sigstore verification | No claim is made that the optional native Sigstore verifier is delivered by this issue. | The separate optional verifier work (issue #25) remains outside this MVP scope. Existing evidence analysis must not be interpreted as native cryptographic verification unless the report explicitly says that verification was performed. |
+
+#### Exception and suppression register
+
+There are currently **no approved vulnerability suppressions, ignored advisory IDs, Gitleaks allowlist entries or accepted individual findings recorded for this change**. If a finding is later accepted temporarily, the change must record: scanner and finding/advisory ID, affected package or secret location (without reproducing the secret), severity, impact assessment, reason remediation is deferred, compensating mitigation, owner, expiry/review date and the issue tracking remediation. Expired exceptions must be re-evaluated; an exception must not silently become permanent.
+
+The following are deliberate policy boundaries rather than silent suppressions:
+
+1. **Medium/Low/Unknown OSV findings do not fail the automated gate.** Rationale: reserve the hard CI blocker for High/Critical while preserving all lower-confidence/lower-severity results for human review. Maintainers still triage them and may choose to fix them.
+2. **Native GitHub Secret Scanning and private vulnerability reporting are not assumed active.** Rationale: they depend on repository-owner settings that this workflow cannot safely or truthfully change. Gitleaks is the repository-controlled CI alternative; private reporting instructions remain conditional.
+3. **Scanning is limited to the committed npm and uv lockfiles and the checkout-visible Git history.** Rationale: these are the dependency and source-history inputs present in the repository workflow. No claim is made about unrepresented OS packages, deployed infrastructure, external systems, forks or historical refs unavailable to the runner.
+
+#### Vulnerability response procedure
+
+1. **Triage privately.** Do not publish exploit details or credentials in an issue or PR. Use GitHub private vulnerability reporting only if the repository owner has enabled it; otherwise request a private contact route without disclosing sensitive details.
+2. **Confirm scope and impact.** Reproduce against the affected commit/version, identify prerequisites and affected configurations, and distinguish a scanner false positive from an exploitable issue. Keep proof-of-concept data non-destructive.
+3. **Contain secrets immediately.** Revoke or rotate exposed credentials first. Removing a value from the latest commit does not undo exposure; investigate the available history and any external copies.
+4. **Prepare a focused fix.** Update the vulnerable dependency and lockfile, or implement a narrowly scoped mitigation. Review upstream advisories and release notes; do not suppress a finding merely to restore a green check.
+5. **Validate and disclose responsibly.** Run the relevant tests and security scans, document the fix and affected versions, coordinate a reasonable disclosure timeline with the reporter, and publish details only after users have a practical remediation.
+6. **Close the loop.** Record the advisory/finding, fix commit and release/version containing the remediation. Any temporary exception must have an owner and review/expiry date.
 
 ### Release and maintenance
 
