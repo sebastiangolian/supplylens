@@ -702,7 +702,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   background: #eaf1eb;
 }
 .step-card > span {
-  color: #39836a;
+  color: #52665c;
   font-size: .65rem;
   font-weight: 800;
   letter-spacing: .12em;
@@ -714,7 +714,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .step-card p {
   margin: 0;
-  color: #68786e;
+  color: #52665c;
   font-size: .85rem;
   line-height: 1.7;
 }
