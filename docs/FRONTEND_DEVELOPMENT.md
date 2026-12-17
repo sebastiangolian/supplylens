@@ -4,7 +4,7 @@ The browser application lives in `apps/web` and uses React, TypeScript and Vite.
 
 ## Requirements and setup
 
-- Node.js 22.12.0 or newer
+- Node.js 22.13.0 or newer
 - npm 10.9.0 or newer
 
 From the repository root:

@@ -1,0 +1,199 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const viewports = [
+  { name: "small mobile", width: 320, height: 800 },
+  { name: "mobile", width: 375, height: 812 },
+  { name: "large mobile", width: 430, height: 932 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "small desktop", width: 1024, height: 768 },
+  { name: "desktop", width: 1440, height: 900 },
+];
+
+test("renders the product homepage with valid metadata and landmarks", async ({
+  page,
+}) => {
+  await page.goto("./");
+
+  await expect(page).toHaveTitle(
+    "SupplyLens — Software Supply Chain Evidence Analyzer",
+  );
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /SupplyLens connects software artifacts/,
+  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    /SupplyLens/,
+  );
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    "content",
+    /artifact identity/,
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    "content",
+    "summary",
+  );
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+    "content",
+    "#176b52",
+  );
+
+  await expect(page.getByRole("banner")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(page.getByRole("main")).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: /Know what your software evidence actually proves/,
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+
+  const headingLevels = await page
+    .locator("main h1, main h2, main h3, main h4")
+    .evaluateAll((headings) =>
+      headings.map((heading) => Number(heading.tagName.slice(1))),
+    );
+  for (let index = 1; index < headingLevels.length; index += 1) {
+    expect(
+      headingLevels[index],
+      `heading level skipped at index ${index}`,
+    ).toBeLessThanOrEqual(headingLevels[index - 1] + 1);
+  }
+
+  const favicon = page.locator('link[rel="icon"]');
+  await expect(favicon).toHaveAttribute("href", /favicon\.svg$/);
+  const faviconHref = await favicon.getAttribute("href");
+  const faviconResponse = await page.request.get(
+    new URL(faviconHref!, page.url()).toString(),
+  );
+  expect(faviconResponse.ok()).toBeTruthy();
+});
+
+test("primary navigation reaches every product section and the playground", async ({
+  page,
+}) => {
+  await page.goto("./");
+
+  const destinations = [
+    ["How it works", "how-it-works"],
+    ["Capabilities", "capabilities"],
+    ["Technology", "technology"],
+    ["Security & privacy", "security-privacy"],
+    ["Open playground", "playground"],
+  ] as const;
+
+  for (const [label, target] of destinations) {
+    const link = page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: new RegExp(label) });
+    await expect(link).toHaveAttribute("href", `#${target}`);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`#${target}$`));
+    await expect(page.locator(`#${target}`)).toBeAttached();
+  }
+
+  await page.getByRole("link", { name: /Back to top/ }).click();
+  await expect(page).toHaveURL(/#hero-title$/);
+  await expect(page.locator("#hero-title")).toBeVisible();
+});
+
+test("every local anchor resolves to a unique element", async ({ page }) => {
+  await page.goto("./");
+
+  const anchorAudit = await page.locator('a[href^="#"]').evaluateAll((links) => {
+    const ids = Array.from(document.querySelectorAll("[id]"), (element) => element.id);
+    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+    const linksWithoutTargets = links
+      .map((link) => (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "")
+      .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
+    return { duplicates, linksWithoutTargets };
+  });
+
+  expect(anchorAudit.duplicates).toEqual([]);
+  expect(anchorAudit.linksWithoutTargets).toEqual([]);
+});
+
+test("mobile navigation opens and follows the selected section", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("./");
+
+  const menu = page.locator(".mobile-navigation");
+  await expect(menu).toBeVisible();
+  await menu.locator("summary").click();
+  await expect(menu).toHaveAttribute("open", "");
+  await menu.getByRole("link", { name: "Technology" }).click();
+  await expect(page).toHaveURL(/#technology$/);
+  await expect(page.locator("#technology")).toBeInViewport();
+});
+
+test("the product journey opens the local playground and runs an example", async ({
+  page,
+}) => {
+  await page.goto("./");
+
+  await page.getByRole("link", { name: /Try the local playground/ }).click();
+  await expect(page).toHaveURL(/#playground$/);
+  await expect(
+    page.getByRole("heading", { name: /Explore evidence, not assumptions/ }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Run local assessment" }).click();
+  await expect(page.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
+});
+
+for (const viewport of viewports) {
+  test(`has no horizontal overflow and passes axe at ${viewport.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
+    await page.goto("./");
+
+    const dimensions = await page.evaluate(() => {
+      const viewportWidth = document.documentElement.clientWidth;
+      const overflowingElements = Array.from(document.body.querySelectorAll("*"))
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            element: element.tagName.toLowerCase(),
+            id: element.id || undefined,
+            className:
+              typeof element.className === "string" ? element.className : undefined,
+            left: Math.round(rect.left * 100) / 100,
+            right: Math.round(rect.right * 100) / 100,
+            width: Math.round(rect.width * 100) / 100,
+          };
+        })
+        .filter((element) => element.left < 0 || element.right > viewportWidth);
+
+      return {
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth,
+        bodyWidth: document.body.scrollWidth,
+        overflowingElements,
+      };
+    });
+    const overflowDiagnostics = JSON.stringify(dimensions, null, 2);
+    expect(
+      dimensions.documentWidth,
+      `Document exceeds viewport. Measurements: ${overflowDiagnostics}`,
+    ).toBeLessThanOrEqual(dimensions.viewportWidth);
+    expect(
+      dimensions.bodyWidth,
+      `Body exceeds viewport. Measurements: ${overflowDiagnostics}`,
+    ).toBeLessThanOrEqual(dimensions.viewportWidth);
+
+    const accessibility = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      accessibility.violations,
+      JSON.stringify(accessibility.violations, null, 2),
+    ).toEqual([]);
+  });
+}

@@ -16,8 +16,62 @@ concurrency:
 
 jobs:
   quality:
-    name: Application quality gates
+    name: Application quality, links and production build
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv and restore dependency cache
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked JavaScript dependencies
+        run: npm ci
+
+
+      - name: Install locked Python development dependencies
+        run: uv sync --locked --all-groups
+
+      - name: Run formatting, lint, type checks, tests and production builds
+        run: npm run check
+
+      - name: Build the static app with the GitHub Pages project-site path
+        run: npm run build:web
+        env:
+          VITE_BASE_PATH: /supplylens-preview/
+
+      - name: Validate local Markdown links, fragments and built Pages assets
+        run: python scripts/validate_site.py --base-path /supplylens-preview/
+
+      - name: Check published documentation links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  browser:
+    name: Product homepage browser, accessibility and responsive tests
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -32,17 +86,25 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Set up uv and restore dependency cache
-        uses: astral-sh/setup-uv@v5
-        with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-
-      - name: Install locked JavaScript dependencies
+      - name: Install locked application dependencies
         run: npm ci
 
-      - name: Install locked Python development dependencies
-        run: uv sync --locked --all-groups
+      - name: Install pinned browser test tooling
+        run: npm install --no-save --package-lock=false @playwright/test@1.57.0 @axe-core/playwright@4.10.2
 
-      - name: Run formatting, lint, type checks, tests and production builds
-        run: npm run check
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Run homepage journeys, anchor, axe and responsive checks
+        run: npx playwright test --config apps/web/playwright.config.ts
+
+      - name: Upload browser screenshots and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homepage-browser-evidence
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
