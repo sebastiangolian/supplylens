@@ -144,6 +144,89 @@ test("the product journey opens the local playground and runs an example", async
   await expect(page.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
 });
 
+test("playground panels and assessment results keep their intended geometry", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("./");
+
+  const grid = page.locator(".playground-grid");
+  const fields = page.locator(".playground-field");
+  await expect(grid).toBeVisible();
+  await expect(fields).toHaveCount(5);
+
+  const desktopLayout = await grid.evaluate((element) => {
+    const columns = getComputedStyle(element).gridTemplateColumns
+      .split(" ")
+      .filter(Boolean).length;
+    const bounds = Array.from(element.children, (child) => {
+      const rect = child.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+    });
+    return { columns, bounds };
+  });
+
+  expect(desktopLayout.columns).toBe(2);
+  expect(desktopLayout.bounds[0].top).toBeCloseTo(desktopLayout.bounds[1].top, 0);
+  expect(desktopLayout.bounds[0].right).toBeLessThan(desktopLayout.bounds[1].left);
+  for (const bounds of desktopLayout.bounds) {
+    expect(bounds.right - bounds.left).toBeGreaterThan(300);
+    expect(bounds.bottom).toBeGreaterThan(bounds.top);
+  }
+
+  await page.getByRole("button", { name: "Run local assessment" }).click();
+  const results = page.locator(".playground-results");
+  await expect(results).toBeVisible();
+  await expect(results.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
+  await expect(results.getByRole("button", { name: "Download JSON report" })).toBeVisible();
+
+  const desktopResults = await results.boundingBox();
+  const desktopGrid = await grid.boundingBox();
+  expect(desktopResults).not.toBeNull();
+  expect(desktopGrid).not.toBeNull();
+  expect(desktopResults!.x).toBeGreaterThanOrEqual(desktopGrid!.x);
+  expect(desktopResults!.x + desktopResults!.width).toBeLessThanOrEqual(
+    desktopGrid!.x + desktopGrid!.width + 1,
+  );
+  expect(desktopResults!.y).toBeGreaterThan(desktopGrid!.y + desktopGrid!.height);
+
+  const reportDetails = results.locator("details");
+  await reportDetails.locator("summary").click();
+  const reportPayload = reportDetails.locator("pre");
+  await expect(reportPayload).toBeVisible();
+  const reportBounds = await reportPayload.boundingBox();
+  expect(reportBounds).not.toBeNull();
+  expect(reportBounds!.width).toBeLessThanOrEqual(desktopResults!.width - 40);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  const mobileLayout = await grid.evaluate((element) => {
+    const columns = getComputedStyle(element).gridTemplateColumns
+      .split(" ")
+      .filter(Boolean).length;
+    const bounds = Array.from(element.children, (child) => {
+      const rect = child.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+    });
+    return { columns, bounds };
+  });
+
+  expect(mobileLayout.columns).toBe(1);
+  for (let index = 0; index < mobileLayout.bounds.length; index += 1) {
+    const bounds = mobileLayout.bounds[index];
+    expect(bounds.left).toBeGreaterThanOrEqual(0);
+    expect(bounds.right).toBeLessThanOrEqual(375);
+    expect(bounds.bottom).toBeGreaterThan(bounds.top);
+    if (index > 0) {
+      expect(bounds.top).toBeGreaterThanOrEqual(mobileLayout.bounds[index - 1].bottom);
+    }
+  }
+
+  const mobileResults = await results.boundingBox();
+  expect(mobileResults).not.toBeNull();
+  expect(mobileResults!.x).toBeGreaterThanOrEqual(0);
+  expect(mobileResults!.x + mobileResults!.width).toBeLessThanOrEqual(375);
+  await expect(results.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
+  await expect(reportPayload).toBeVisible();
+});
+
 test("keyboard focus is visible on the skip link and desktop navigation", async ({
   page,
 }) => {
