@@ -3,6 +3,7 @@ import {
   assessBrowserInput,
   MAX_ARTIFACT_BYTES,
   MAX_EVIDENCE_BYTES,
+  MAX_EVIDENCE_DOCUMENTS,
   MAX_POLICY_BYTES,
   MAX_TOTAL_EVIDENCE_BYTES,
   type BrowserAssessment,
@@ -80,6 +81,9 @@ export function PlaygroundWorkspace() {
         : parsedEvidence === undefined || parsedEvidence === null
           ? []
           : [parsedEvidence];
+      if (evidenceItems.length > MAX_EVIDENCE_DOCUMENTS) {
+        throw new Error("EVIDENCE_COUNT_LIMIT_EXCEEDED");
+      }
       const evidence = evidenceItems.map((item, index) => {
         if (typeof item !== "object" || item === null || Array.isArray(item)) {
           throw new Error("EVIDENCE_DOCUMENT_INVALID");
