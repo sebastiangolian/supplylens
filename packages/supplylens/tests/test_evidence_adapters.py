@@ -1,9 +1,9 @@
 """Conformance and negative tests for supported evidence adapter subsets."""
 
 from supplylens.adapters.evidence import (
+    MAX_EVIDENCE_BYTES,
     AuthenticityStatus,
     EvidenceFormat,
-    MAX_EVIDENCE_BYTES,
     parse_cyclonedx,
     parse_evidence,
     parse_intoto_statement,
