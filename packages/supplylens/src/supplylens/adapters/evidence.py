@@ -4,8 +4,8 @@ These adapters parse and normalize untrusted JSON only. They do not establish
 cryptographic authenticity; that responsibility belongs to a native verifier.
 """
 
-from collections.abc import Mapping
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
