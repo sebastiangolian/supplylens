@@ -74,11 +74,7 @@ test("renders the product homepage with valid metadata and landmarks", async ({
   expect(faviconResponse.ok()).toBeTruthy();
 });
 
-test(
-  "primary navigation reaches every product section and the playground",
-  async ({
-  page,
-}) => {
+test("primary navigation reaches every section", async ({ page }) => {
   await page.goto("./");
 
   const destinations = [
@@ -110,19 +106,19 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
   const anchorAudit = await page
     .locator('a[href^="#"]')
     .evaluateAll((links) => {
-    const ids = Array.from(
-      document.querySelectorAll("[id]"),
-      (element) => element.id,
-    );
-    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-    const linksWithoutTargets = links
-      .map(
-        (link) =>
-          (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "",
-      )
-      .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
-    return { duplicates, linksWithoutTargets };
-  });
+      const ids = Array.from(
+        document.querySelectorAll("[id]"),
+        (element) => element.id,
+      );
+      const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+      const linksWithoutTargets = links
+        .map(
+          (link) =>
+            (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "",
+        )
+        .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
+      return { duplicates, linksWithoutTargets };
+    });
 
   expect(anchorAudit.duplicates).toEqual([]);
   expect(anchorAudit.linksWithoutTargets).toEqual([]);
@@ -143,11 +139,7 @@ test("mobile navigation opens and follows the selected section", async ({
   await expect(page.locator("#technology")).toBeInViewport();
 });
 
-test(
-  "the product journey opens the local playground and runs an example",
-  async ({
-  page,
-}) => {
+test("playground journey runs a local assessment", async ({ page }) => {
   await page.goto("./");
 
   await page.getByRole("link", { name: /Try the local playground/ }).click();
@@ -162,11 +154,7 @@ test(
   ).toBeVisible();
 });
 
-test(
-  "playground panels and assessment results keep their intended geometry",
-  async ({
-  page,
-}) => {
+test("playground geometry is stable on desktop and mobile", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
 
@@ -274,11 +262,7 @@ test(
   await expect(reportPayload).toBeVisible();
 });
 
-test(
-  "keyboard focus is visible on the skip link and desktop navigation",
-  async ({
-  page,
-}) => {
+test("desktop keyboard focus is visible", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
 
@@ -325,9 +309,7 @@ test(
   );
 });
 
-test("keyboard focus is visible on the mobile navigation disclosure", async ({
-  page,
-}) => {
+test("mobile navigation keyboard focus is visible", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("./");
 
@@ -370,11 +352,7 @@ test("keyboard focus is visible on the mobile navigation disclosure", async ({
   await assertKeyboardFocusVisible(page.locator(".mobile-navigation summary"));
 });
 
-test(
-  "interactive boundaries and keyboard focus indicators meet non-text contrast",
-  async ({
-  page,
-}) => {
+test("interactive boundaries meet non-text contrast", async ({ page }) => {
   const contrastRatio = (first: string, second: string) => {
     const luminance = (color: string) => {
       const channels = color
@@ -440,11 +418,7 @@ test(
   ).toBeGreaterThanOrEqual(3);
 });
 
-test(
-  "reduced motion disables smooth scrolling and shortens link transitions",
-  async ({
-  page,
-}) => {
+test("reduced motion disables smooth scrolling", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("./");
 
@@ -469,9 +443,7 @@ test(
   expect(reducedMotion.scrollBehavior).toBe("auto");
   expect(
     Number.parseFloat(reducedMotion.transitionDuration),
-  ).toBeLessThanOrEqual(
-    0.00001,
-  );
+  ).toBeLessThanOrEqual(0.00001);
 });
 
 for (const viewport of viewports) {
