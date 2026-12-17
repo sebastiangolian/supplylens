@@ -269,7 +269,6 @@ The initial repository bootstrap implements a blocking baseline for both maintai
 
 The individual commands are documented in [frontend development](FRONTEND_DEVELOPMENT.md) and [Python development](PYTHON_DEVELOPMENT.md). CI wiring is intentionally delivered in the dedicated CI implementation step. This bootstrap baseline does not claim that the broader contract, adapter, security, fuzz, offline, accessibility or browser E2E gates in this document have already been implemented.
 
-
 ## 14. Current test coverage inventory and integration gaps
 
 **Snapshot:** 2026-12-17, based on the `main` tree at `27eebf4a383ad77323a42bbb7f3ea0b9d8760e59`. This section records files that are present on that revision; it is not a claim that every broader requirement above is implemented.
