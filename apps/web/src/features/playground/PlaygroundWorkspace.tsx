@@ -95,7 +95,11 @@ export function PlaygroundWorkspace() {
         }
         artifactBytes = await artifactFile.arrayBuffer();
       } else {
-        assertTextSize(artifactText, MAX_ARTIFACT_BYTES, "ARTIFACT_SIZE_LIMIT_EXCEEDED");
+        assertTextSize(
+          artifactText,
+          MAX_ARTIFACT_BYTES,
+          "ARTIFACT_SIZE_LIMIT_EXCEEDED",
+        );
         artifactBytes = new TextEncoder().encode(artifactText);
       }
       const result = await assessBrowserInput({
