@@ -166,7 +166,7 @@ test("keyboard focus is visible on the skip link and desktop navigation", async 
     expect(focus.matchesFocusVisible).toBe(true);
     expect(focus.outlineStyle).toBe("solid");
     expect(focus.outlineWidth).toBe("3px");
-    expect(focus.outlineColor).toBe("rgb(209, 138, 66)");
+    expect(focus.outlineColor).toBe("rgb(166, 93, 22)");
     expect(focus.top).toBeGreaterThanOrEqual(0);
     expect(focus.bottom).toBeLessThanOrEqual(900);
   };
@@ -205,7 +205,7 @@ test("keyboard focus is visible on the mobile navigation disclosure", async ({ p
     expect(focus.matchesFocusVisible).toBe(true);
     expect(focus.outlineStyle).toBe("solid");
     expect(focus.outlineWidth).toBe("3px");
-    expect(focus.outlineColor).toBe("rgb(209, 138, 66)");
+    expect(focus.outlineColor).toBe("rgb(166, 93, 22)");
     expect(focus.top).toBeGreaterThanOrEqual(0);
     expect(focus.bottom).toBeLessThanOrEqual(812);
   };
@@ -220,6 +220,49 @@ test("keyboard focus is visible on the mobile navigation disclosure", async ({ p
   await assertKeyboardFocusVisible(
     page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Open navigation menu" }),
   );
+});
+
+test("interactive boundaries and keyboard focus indicators meet non-text contrast", async ({ page }) => {
+  const contrastRatio = (first: string, second: string) => {
+    const luminance = (color: string) => {
+      const channels = color.match(/\\d+(?:\\.\\d+)?/g)?.slice(0, 3).map(Number);
+      if (!channels || channels.length !== 3) {
+        throw new Error(`Unexpected computed color: ${color}`);
+      }
+      const [red, green, blue] = channels.map((channel) => {
+        const value = channel / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+
+    const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("./");
+
+  const artifactInput = page.locator(".playground-field input").first();
+  await expect(artifactInput).toBeVisible();
+  const inputBorder = await artifactInput.evaluate((element) => getComputedStyle(element).borderTopColor);
+  expect(contrastRatio(inputBorder, "rgb(255, 255, 255)")).toBeGreaterThanOrEqual(3);
+
+  const desktopAction = page.locator(".topbar-links .nav-cta");
+  const desktopBorder = await desktopAction.evaluate((element) => getComputedStyle(element).borderTopColor);
+  expect(contrastRatio(desktopBorder, "rgb(245, 247, 244)")).toBeGreaterThanOrEqual(3);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  const mobileDisclosure = page.locator(".mobile-navigation summary");
+  await expect(mobileDisclosure).toBeVisible();
+  const mobileBorder = await mobileDisclosure.evaluate((element) => getComputedStyle(element).borderTopColor);
+  expect(contrastRatio(mobileBorder, "rgb(245, 247, 244)")).toBeGreaterThanOrEqual(3);
+
+  await page.keyboard.press("Tab");
+  const skipLink = page.getByRole("link", { name: "Skip to content" });
+  await expect(skipLink).toBeFocused();
+  const focusOutline = await skipLink.evaluate((element) => getComputedStyle(element).outlineColor);
+  expect(contrastRatio(focusOutline, "rgb(245, 247, 244)")).toBeGreaterThanOrEqual(3);
 });
 
 for (const viewport of viewports) {
