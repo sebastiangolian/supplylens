@@ -66,11 +66,20 @@ describe("browser assessment engine", () => {
         value: artifactDigest,
       }).status,
     ).toBe("failed");
+
+    const oversizedSource = " ".repeat(MAX_EVIDENCE_BYTES + 1);
+    const oversizedResult = parseEvidence("large", oversizedSource, {
+      algorithm: "sha256",
+      value: artifactDigest,
+    });
+    const measuredBytes = new TextEncoder().encode(oversizedSource).byteLength;
     expect(
-      parseEvidence("large", " ".repeat(2_000_001), {
-        algorithm: "sha256",
-        value: artifactDigest,
-      }).diagnostics,
+      oversizedResult.diagnostics,
+      [
+        `Expected EVIDENCE_SIZE_LIMIT_EXCEEDED for source.length=${oversizedSource.length}`,
+        `UTF-8 bytes=${measuredBytes}, configured limit=${MAX_EVIDENCE_BYTES}`,
+        `actual diagnostics=${JSON.stringify(oversizedResult.diagnostics)}`,
+      ].join("; "),
     ).toContain("EVIDENCE_SIZE_LIMIT_EXCEEDED");
   });
 
