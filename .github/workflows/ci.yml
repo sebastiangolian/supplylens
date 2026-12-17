@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: application-ci-${{ github.workflow }}-${{ github.ref }}
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -46,16 +46,6 @@ jobs:
       - name: Install locked JavaScript dependencies
         run: npm ci
 
-      - name: Apply and push Prettier formatting for homepage stylesheet
-        run: |
-          npx prettier --write apps/web/src/styles.css
-          if ! git diff --quiet -- apps/web/src/styles.css; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add apps/web/src/styles.css
-            git commit -m "style(web): format homepage stylesheet with Prettier"
-            git push origin HEAD:feat/issue-8-product-homepage
-          fi
 
       - name: Install locked Python development dependencies
         run: uv sync --locked --all-groups
