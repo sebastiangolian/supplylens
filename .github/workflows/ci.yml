@@ -74,7 +74,7 @@ jobs:
       - name: Check published documentation links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+          args: --verbose --no-progress --accept 200,206,429,503 --max-concurrency 8 --max-retries 5 --retry-wait-time 3 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
           fail: true
           lycheeVersion: v0.24.2
           token: ""
