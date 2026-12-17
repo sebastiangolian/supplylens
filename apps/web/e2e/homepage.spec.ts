@@ -40,7 +40,9 @@ test("renders the product homepage with valid metadata and landmarks", async ({
   );
 
   await expect(page.getByRole("banner")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Main navigation" }),
+  ).toBeVisible();
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(
@@ -72,7 +74,9 @@ test("renders the product homepage with valid metadata and landmarks", async ({
   expect(faviconResponse.ok()).toBeTruthy();
 });
 
-test("primary navigation reaches every product section and the playground", async ({
+test(
+  "primary navigation reaches every product section and the playground",
+  async ({
   page,
 }) => {
   await page.goto("./");
@@ -103,11 +107,19 @@ test("primary navigation reaches every product section and the playground", asyn
 test("every local anchor resolves to a unique element", async ({ page }) => {
   await page.goto("./");
 
-  const anchorAudit = await page.locator('a[href^="#"]').evaluateAll((links) => {
-    const ids = Array.from(document.querySelectorAll("[id]"), (element) => element.id);
+  const anchorAudit = await page
+    .locator('a[href^="#"]')
+    .evaluateAll((links) => {
+    const ids = Array.from(
+      document.querySelectorAll("[id]"),
+      (element) => element.id,
+    );
     const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
     const linksWithoutTargets = links
-      .map((link) => (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "")
+      .map(
+        (link) =>
+          (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "",
+      )
       .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
     return { duplicates, linksWithoutTargets };
   });
@@ -116,7 +128,9 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
   expect(anchorAudit.linksWithoutTargets).toEqual([]);
 });
 
-test("mobile navigation opens and follows the selected section", async ({ page }) => {
+test(
+  "mobile navigation opens and follows the selected section",
+  async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("./");
 
@@ -129,7 +143,9 @@ test("mobile navigation opens and follows the selected section", async ({ page }
   await expect(page.locator("#technology")).toBeInViewport();
 });
 
-test("the product journey opens the local playground and runs an example", async ({
+test(
+  "the product journey opens the local playground and runs an example",
+  async ({
   page,
 }) => {
   await page.goto("./");
@@ -141,14 +157,20 @@ test("the product journey opens the local playground and runs an example", async
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Run local assessment" }).click();
-  await expect(page.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Policy outcome:/ }),
+  ).toBeVisible();
 });
 
-test("keyboard focus is visible on the skip link and desktop navigation", async ({ page }) => {
+test(
+  "keyboard focus is visible on the skip link and desktop navigation",
+  async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
 
-  const assertKeyboardFocusVisible = async (locator: ReturnType<typeof page.locator>) => {
+  const assertKeyboardFocusVisible = async (
+    locator: ReturnType<typeof page.locator>,
+  ) => {
     await expect(locator).toBeFocused();
     const focus = await locator.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -172,18 +194,26 @@ test("keyboard focus is visible on the skip link and desktop navigation", async 
   };
 
   await page.keyboard.press("Tab");
-  await assertKeyboardFocusVisible(page.getByRole("link", { name: "Skip to content" }));
-
-  await page.keyboard.press("Tab");
-  await assertKeyboardFocusVisible(page.getByRole("link", { name: /SupplyLens home/ }));
+  await assertKeyboardFocusVisible(
+    page.getByRole("link", { name: "Skip to content" }),
+  );
 
   await page.keyboard.press("Tab");
   await assertKeyboardFocusVisible(
-    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "How it works" }),
+    page.getByRole("link", { name: /SupplyLens home/ }),
+  );
+
+  await page.keyboard.press("Tab");
+  await assertKeyboardFocusVisible(
+    page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "How it works" }),
   );
 });
 
-test("keyboard focus is visible on the mobile navigation disclosure", async ({ page }) => {
+test(
+  "keyboard focus is visible on the mobile navigation disclosure",
+  async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("./");
 
@@ -218,11 +248,15 @@ test("keyboard focus is visible on the mobile navigation disclosure", async ({ p
 
   await page.keyboard.press("Tab");
   await assertKeyboardFocusVisible(
-    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Open navigation menu" }),
+    page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("button", { name: "Open navigation menu" }),
   );
 });
 
-test("interactive boundaries and keyboard focus indicators meet non-text contrast", async ({ page }) => {
+test(
+  "interactive boundaries and keyboard focus indicators meet non-text contrast",
+  async ({ page }) => {
   const contrastRatio = (first: string, second: string) => {
     const luminance = (color: string) => {
       const channels = color.match(/\d+(?:\.\d+)?/g)?.slice(0, 3).map(Number);
@@ -231,7 +265,9 @@ test("interactive boundaries and keyboard focus indicators meet non-text contras
       }
       const [red, green, blue] = channels.map((channel) => {
         const value = channel / 255;
-        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        return value <= 0.04045
+          ? value / 12.92
+          : ((value + 0.055) / 1.055) ** 2.4;
       });
       return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     };
@@ -245,27 +281,45 @@ test("interactive boundaries and keyboard focus indicators meet non-text contras
 
   const artifactInput = page.locator(".playground-field input").first();
   await expect(artifactInput).toBeVisible();
-  const inputBorder = await artifactInput.evaluate((element) => getComputedStyle(element).borderTopColor);
-  expect(contrastRatio(inputBorder, "rgb(255, 255, 255)")).toBeGreaterThanOrEqual(3);
+  const inputBorder = await artifactInput.evaluate((element) =>
+    getComputedStyle(element).borderTopColor,
+  );
+  expect(
+    contrastRatio(inputBorder, "rgb(255, 255, 255)"),
+  ).toBeGreaterThanOrEqual(3);
 
   const desktopAction = page.locator(".topbar-links .nav-cta");
-  const desktopBorder = await desktopAction.evaluate((element) => getComputedStyle(element).borderTopColor);
-  expect(contrastRatio(desktopBorder, "rgb(245, 247, 244)")).toBeGreaterThanOrEqual(3);
+  const desktopBorder = await desktopAction.evaluate((element) =>
+    getComputedStyle(element).borderTopColor,
+  );
+  expect(
+    contrastRatio(desktopBorder, "rgb(245, 247, 244)"),
+  ).toBeGreaterThanOrEqual(3);
 
   await page.setViewportSize({ width: 375, height: 812 });
   const mobileDisclosure = page.locator(".mobile-navigation summary");
   await expect(mobileDisclosure).toBeVisible();
-  const mobileBorder = await mobileDisclosure.evaluate((element) => getComputedStyle(element).borderTopColor);
-  expect(contrastRatio(mobileBorder, "rgb(245, 247, 244)")).toBeGreaterThanOrEqual(3);
+  const mobileBorder = await mobileDisclosure.evaluate((element) =>
+    getComputedStyle(element).borderTopColor,
+  );
+  expect(
+    contrastRatio(mobileBorder, "rgb(245, 247, 244)"),
+  ).toBeGreaterThanOrEqual(3);
 
   await page.keyboard.press("Tab");
   const skipLink = page.getByRole("link", { name: "Skip to content" });
   await expect(skipLink).toBeFocused();
-  const focusOutline = await skipLink.evaluate((element) => getComputedStyle(element).outlineColor);
-  expect(contrastRatio(focusOutline, "rgb(245, 247, 244)")).toBeGreaterThanOrEqual(3);
+  const focusOutline = await skipLink.evaluate((element) =>
+    getComputedStyle(element).outlineColor,
+  );
+  expect(
+    contrastRatio(focusOutline, "rgb(245, 247, 244)"),
+  ).toBeGreaterThanOrEqual(3);
 });
 
-test("reduced motion disables smooth scrolling and shortens decorative link transitions", async ({ page }) => {
+test(
+  "reduced motion disables smooth scrolling and shortens decorative link transitions",
+  async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("./");
 
@@ -277,7 +331,9 @@ test("reduced motion disables smooth scrolling and shortens decorative link tran
     transitionDuration: getComputedStyle(element).transitionDuration,
   }), await primaryLink.elementHandle());
   expect(standardMotion.scrollBehavior).toBe("smooth");
-  expect(Number.parseFloat(standardMotion.transitionDuration)).toBeGreaterThan(0.1);
+  expect(
+    Number.parseFloat(standardMotion.transitionDuration),
+  ).toBeGreaterThan(0.1);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   const reducedMotion = await page.evaluate((element) => ({
@@ -286,7 +342,9 @@ test("reduced motion disables smooth scrolling and shortens decorative link tran
   }), await primaryLink.elementHandle());
 
   expect(reducedMotion.scrollBehavior).toBe("auto");
-  expect(Number.parseFloat(reducedMotion.transitionDuration)).toBeLessThanOrEqual(0.00001);
+  expect(
+    Number.parseFloat(reducedMotion.transitionDuration),
+  ).toBeLessThanOrEqual(0.00001);
 });
 
 for (const viewport of viewports) {
@@ -301,14 +359,18 @@ for (const viewport of viewports) {
 
     const dimensions = await page.evaluate(() => {
       const viewportWidth = document.documentElement.clientWidth;
-      const overflowingElements = Array.from(document.body.querySelectorAll("*"))
+      const overflowingElements = Array.from(
+        document.body.querySelectorAll("*"),
+      )
         .map((element) => {
           const rect = element.getBoundingClientRect();
           return {
             element: element.tagName.toLowerCase(),
             id: element.id || undefined,
             className:
-              typeof element.className === "string" ? element.className : undefined,
+              typeof element.className === "string"
+                ? element.className
+                : undefined,
             left: Math.round(rect.left * 100) / 100,
             right: Math.round(rect.right * 100) / 100,
             width: Math.round(rect.width * 100) / 100,
