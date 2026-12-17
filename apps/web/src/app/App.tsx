@@ -227,7 +227,12 @@ export default function App() {
 
         <div className="implementation-status" aria-labelledby="implementation-status-title">
           <div className="status-heading"><p className="eyebrow">IMPLEMENTATION STATUS</p><h3 id="implementation-status-title">What exists today—and what does not.</h3></div>
-          <div className="status-table-wrap">
+          <div
+            className="status-table-wrap"
+            role="region"
+            aria-label="Implementation status table; scroll horizontally to read all columns"
+            tabIndex={0}
+          >
             <table className="status-table">
               <thead><tr><th scope="col">Area</th><th scope="col">Current implementation</th><th scope="col">Status</th></tr></thead>
               <tbody>
