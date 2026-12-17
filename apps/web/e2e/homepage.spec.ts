@@ -356,7 +356,7 @@ test("interactive boundaries meet non-text contrast", async ({ page }) => {
   const contrastRatio = (first: string, second: string) => {
     const luminance = (color: string) => {
       const channels = color
-        .match(/\\d+(?:\\.\\d+)?/g)
+        .match(/\d+(?:\.\d+)?/g)
         ?.slice(0, 3)
         .map(Number);
       if (!channels || channels.length !== 3) {
