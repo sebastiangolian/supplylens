@@ -276,7 +276,7 @@ footer span:first-child {
   width: 100%;
   min-width: 0;
   padding: 12px;
-  border: 1px solid #d5dfd7;
+  border: 1px solid #7f9085;
   border-radius: 8px;
   background: #fff;
   color: #172321;
@@ -337,7 +337,7 @@ footer span:first-child {
 .playground-results {
   margin-top: 28px;
   padding: 22px;
-  border: 1px solid #d5dfd7;
+  border: 1px solid #7f9085;
   border-radius: 12px;
   background: #fff;
   overflow-wrap: anywhere;
@@ -396,7 +396,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #d18a42;
+  outline: 3px solid #a65d16;
   outline-offset: 3px;
 }
 .topbar-links {
@@ -417,7 +417,7 @@ footer a:hover {
 }
 .topbar-links .nav-cta {
   padding: 10px 14px;
-  border: 1px solid #cbd9cf;
+  border: 1px solid #7f9085;
   border-radius: 7px;
   color: #176b52;
 }
@@ -1469,7 +1469,7 @@ footer {
   min-height: 42px;
   align-items: center;
   padding: 0 13px;
-  border: 1px solid #cbd9cf;
+  border: 1px solid #7f9085;
   border-radius: 7px;
   color: #176b52;
   font-size: 0.85rem;
