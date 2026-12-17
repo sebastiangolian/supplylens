@@ -42,6 +42,7 @@ src = ["packages/supplylens/src"]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
+force-sort-within-sections = true
 known-first-party = ["supplylens"]
 
 [tool.ruff.format]
