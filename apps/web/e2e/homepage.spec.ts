@@ -383,16 +383,23 @@ test("interactive boundaries meet non-text contrast", async ({ page }) => {
   const inputBorder = await artifactInput.evaluate(
     (element) => getComputedStyle(element).borderTopColor,
   );
+  const inputContrast = contrastRatio(inputBorder, "rgb(255, 255, 255)");
   expect(
-    contrastRatio(inputBorder, "rgb(255, 255, 255)"),
+    inputContrast,
+    `Input border contrast was ${inputContrast.toFixed(2)}:1; expected at least 3:1`,
   ).toBeGreaterThanOrEqual(3);
 
   const desktopAction = page.locator(".topbar-links .nav-cta");
   const desktopBorder = await desktopAction.evaluate(
     (element) => getComputedStyle(element).borderTopColor,
   );
+  const desktopActionContrast = contrastRatio(
+    desktopBorder,
+    "rgb(245, 247, 244)",
+  );
   expect(
-    contrastRatio(desktopBorder, "rgb(245, 247, 244)"),
+    desktopActionContrast,
+    `Desktop action border contrast was ${desktopActionContrast.toFixed(2)}:1; expected at least 3:1`,
   ).toBeGreaterThanOrEqual(3);
 
   await page.setViewportSize({ width: 375, height: 812 });
@@ -401,8 +408,13 @@ test("interactive boundaries meet non-text contrast", async ({ page }) => {
   const mobileBorder = await mobileDisclosure.evaluate(
     (element) => getComputedStyle(element).borderTopColor,
   );
+  const mobileDisclosureContrast = contrastRatio(
+    mobileBorder,
+    "rgb(245, 247, 244)",
+  );
   expect(
-    contrastRatio(mobileBorder, "rgb(245, 247, 244)"),
+    mobileDisclosureContrast,
+    `Mobile disclosure border contrast was ${mobileDisclosureContrast.toFixed(2)}:1; expected at least 3:1`,
   ).toBeGreaterThanOrEqual(3);
 
   await page.keyboard.press("Tab");
@@ -411,8 +423,13 @@ test("interactive boundaries meet non-text contrast", async ({ page }) => {
   const focusOutline = await skipLink.evaluate(
     (element) => getComputedStyle(element).outlineColor,
   );
+  const focusOutlineContrast = contrastRatio(
+    focusOutline,
+    "rgb(245, 247, 244)",
+  );
   expect(
-    contrastRatio(focusOutline, "rgb(245, 247, 244)"),
+    focusOutlineContrast,
+    `Keyboard focus outline contrast was ${focusOutlineContrast.toFixed(2)}:1; expected at least 3:1`,
   ).toBeGreaterThanOrEqual(3);
 });
 
