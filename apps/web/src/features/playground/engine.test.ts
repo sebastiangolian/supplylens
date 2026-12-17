@@ -227,7 +227,7 @@ describe("browser assessment engine", () => {
         policy,
       }),
     ).rejects.toThrow("EVIDENCE_TOTAL_SIZE_LIMIT_EXCEEDED");
-    expect(MAX_TOTAL_EVIDENCE_BYTES).toBe(50 * 1024 * 1024);
+    expect(MAX_TOTAL_EVIDENCE_BYTES).toBe(10 * 1024 * 1024);
   });
 
   it("rejects duplicate policy rule identifiers at the public assessment boundary", async () => {
