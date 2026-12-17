@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import parityVectors from "../../../../../contracts/test-vectors/policy-parity-v1.json";
 import {
   assessBrowserInput,
+  MAX_ARTIFACT_BYTES,
+  MAX_EVIDENCE_BYTES,
+  MAX_TOTAL_EVIDENCE_BYTES,
   evaluatePolicy,
   parseEvidence,
   sha256,
@@ -171,7 +174,7 @@ describe("browser assessment engine", () => {
     await expect(
       assessBrowserInput({
         artifactName: "large.bin",
-        artifactBytes: new Uint8Array(25_000_001),
+        artifactBytes: new Uint8Array(MAX_ARTIFACT_BYTES + 1),
         evidence: [],
         policy: {
           id: "baseline",
@@ -196,6 +199,35 @@ describe("browser assessment engine", () => {
         },
       }),
     ).rejects.toThrow("EVIDENCE_COUNT_LIMIT_EXCEEDED");
+  });
+
+  it("rejects oversized individual and aggregate evidence before hashing or parsing", async () => {
+    const policy = {
+      id: "baseline",
+      version: "1",
+      rules: [{ id: "digest", requirement: "digest.match" as const }],
+    };
+    await expect(
+      assessBrowserInput({
+        artifactName: "artifact.bin",
+        artifactBytes: new Uint8Array(),
+        evidence: [{ id: "large", json: " ".repeat(MAX_EVIDENCE_BYTES + 1) }],
+        policy,
+      }),
+    ).rejects.toThrow("EVIDENCE_SIZE_LIMIT_EXCEEDED");
+
+    await expect(
+      assessBrowserInput({
+        artifactName: "artifact.bin",
+        artifactBytes: new Uint8Array(),
+        evidence: Array.from({ length: 26 }, (_, index) => ({
+          id: `evidence-${index}`,
+          json: " ".repeat(MAX_EVIDENCE_BYTES),
+        })),
+        policy,
+      }),
+    ).rejects.toThrow("EVIDENCE_TOTAL_SIZE_LIMIT_EXCEEDED");
+    expect(MAX_TOTAL_EVIDENCE_BYTES).toBe(50 * 1024 * 1024);
   });
 
   it("rejects duplicate policy rule identifiers at the public assessment boundary", async () => {
