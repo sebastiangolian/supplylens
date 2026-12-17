@@ -195,7 +195,7 @@ footer {
   margin-top: 80px;
   padding: 26px 0 34px;
   border-top: 1px solid #e1e8e1;
-  color: #77857e;
+  color: #52665c;
   font-size: 0.78rem;
 }
 
@@ -594,11 +594,11 @@ footer a:hover {
 }
 .evidence-icon.sbom {
   background: #edf2ff;
-  color: #5069a5;
+  color: #405a91;
 }
 .evidence-icon.provenance {
   background: #f4edff;
-  color: #8062a6;
+  color: #684b8e;
 }
 .evidence-icon.policy {
   background: #e6f4eb;
@@ -615,7 +615,7 @@ footer a:hover {
   justify-content: space-between;
   gap: 8px;
   margin-top: 18px;
-  color: #87948b;
+  color: #52665c;
   font-size: 0.62rem;
 }
 .visual-foot-mark {
@@ -756,7 +756,7 @@ footer a:hover {
 .trust-section p:last-child {
   max-width: 760px;
   margin: 12px 0 0;
-  color: #63736a;
+  color: #52665c;
   font-size: 0.84rem;
   line-height: 1.7;
 }
@@ -941,7 +941,7 @@ footer {
   background: #fff;
 }
 .architecture-kicker {
-  color: #819087;
+  color: #52665c;
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.11em;
@@ -970,7 +970,7 @@ footer {
 }
 .architecture-symbol.json {
   background: #f3edfb;
-  color: #8062a6;
+  color: #684b8e;
   font-size: 1.15rem;
 }
 .architecture-brand h3 {
@@ -980,12 +980,12 @@ footer {
 }
 .architecture-brand p {
   margin: 4px 0 0;
-  color: #87948b;
+  color: #52665c;
   font-size: 0.7rem;
 }
 .architecture-card > p {
   margin: 0;
-  color: #68786e;
+  color: #52665c;
   font-size: 0.82rem;
   line-height: 1.7;
 }
@@ -1091,11 +1091,11 @@ footer {
 }
 .sbom-pill {
   background: #e0e9ff;
-  color: #5069a5;
+  color: #405a91;
 }
 .provenance-pill {
   background: #eee5fa;
-  color: #8062a6;
+  color: #684b8e;
 }
 .evidence-explainer h3 {
   margin: 15px 0 8px;
@@ -1104,7 +1104,7 @@ footer {
 }
 .evidence-explainer p {
   margin: 0;
-  color: #66776c;
+  color: #52665c;
   font-size: 0.82rem;
   line-height: 1.7;
 }
@@ -1122,7 +1122,7 @@ footer {
 }
 .technology-rationale div p {
   margin: 11px 0 0;
-  color: #68786e;
+  color: #52665c;
   font-size: 0.87rem;
   line-height: 1.8;
 }
@@ -1159,7 +1159,7 @@ footer {
   color: #28775c;
 }
 .is-demo .verification-state {
-  color: #8a6b30;
+  color: #73551f;
 }
 .is-unavailable .verification-state {
   color: #a34c3d;
@@ -1266,7 +1266,7 @@ footer {
 }
 .safety-card p {
   margin: 0;
-  color: #68786e;
+  color: #52665c;
   font-size: 0.81rem;
   line-height: 1.72;
 }
@@ -1274,7 +1274,7 @@ footer {
   margin-top: 12px;
   padding-top: 11px;
   border-top: 1px solid #e4eae4;
-  color: #8a6b30;
+  color: #73551f;
   font-size: 0.75rem;
 }
 .privacy-panel {
@@ -1296,7 +1296,7 @@ footer {
 .privacy-panel > div > p:last-child {
   max-width: 680px;
   margin: 12px 0 0;
-  color: #63736a;
+  color: #52665c;
   font-size: 0.84rem;
   line-height: 1.75;
 }
@@ -1321,7 +1321,7 @@ footer {
   margin: 0;
   padding-top: 15px;
   border-top: 1px solid #d4e1d7;
-  color: #77857c;
+  color: #52665c;
   font-size: 0.75rem;
   line-height: 1.65;
 }
@@ -1370,7 +1370,7 @@ footer {
   font-weight: 750;
 }
 .status-table td {
-  color: #68786e;
+  color: #52665c;
 }
 .status-table tbody tr:last-child th,
 .status-table tbody tr:last-child td {
@@ -1395,7 +1395,7 @@ footer {
 }
 .status-limited {
   background: #f7f0df;
-  color: #8a6b30;
+  color: #73551f;
 }
 .status-unavailable {
   background: #f6e9e6;
@@ -1403,7 +1403,7 @@ footer {
 }
 .status-footnote {
   margin: 13px 0 0;
-  color: #829087;
+  color: #52665c;
   font-size: 0.75rem;
   line-height: 1.7;
 }
