@@ -87,9 +87,9 @@ export interface BrowserAssessment {
 
 export const MAX_EVIDENCE_BYTES = 2 * 1024 * 1024;
 export const MAX_ARTIFACT_BYTES = 10 * 1024 * 1024;
-export const MAX_TOTAL_EVIDENCE_BYTES = 50 * 1024 * 1024;
+export const MAX_TOTAL_EVIDENCE_BYTES = 10 * 1024 * 1024;
 export const MAX_POLICY_BYTES = 1024 * 1024;
-const MAX_EVIDENCE_DOCUMENTS = 100;
+export const MAX_EVIDENCE_DOCUMENTS = 100;
 const MAX_RULES = 100;
 const SUPPORTED_KINDS = new Set<EvidenceKind>([
   "sbom",
