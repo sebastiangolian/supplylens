@@ -387,12 +387,15 @@ footer span:first-child {
   }
 }
 
-
 /* Product homepage */
 html {
   scroll-padding-top: 24px;
 }
-a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
   outline: 3px solid #d18a42;
   outline-offset: 3px;
 }
@@ -401,13 +404,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   align-items: center;
   gap: clamp(14px, 2.5vw, 30px);
 }
-.topbar-links a, footer a {
+.topbar-links a,
+footer a {
   color: #52665c;
-  font-size: .82rem;
+  font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
 }
-.topbar-links a:hover, footer a:hover {
+.topbar-links a:hover,
+footer a:hover {
   color: #176b52;
 }
 .topbar-links .nav-cta {
@@ -419,7 +424,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .hero {
   display: grid;
   max-width: none;
-  grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
   align-items: center;
   gap: clamp(32px, 6vw, 76px);
   padding: clamp(76px, 9vw, 112px) 0 112px;
@@ -442,7 +447,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   max-width: 720px;
   font-size: clamp(3rem, 5.7vw, 5.15rem);
   line-height: 1.02;
-  letter-spacing: -.072em;
+  letter-spacing: -0.072em;
 }
 .hero h1 span {
   color: #39836a;
@@ -457,7 +462,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   align-items: center;
   gap: 9px;
   color: #315d4b;
-  font-size: .9rem;
+  font-size: 0.9rem;
   font-weight: 650;
   text-decoration: none;
 }
@@ -470,7 +475,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   gap: 18px;
   margin-top: 34px;
   color: #53665b;
-  font-size: .76rem;
+  font-size: 0.76rem;
 }
 .hero-proof i {
   margin-right: 5px;
@@ -492,9 +497,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   align-items: center;
   gap: 9px;
   color: #64766c;
-  font-size: .65rem;
+  font-size: 0.65rem;
   font-weight: 800;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
 }
 .live-dot {
   width: 7px;
@@ -506,7 +511,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .visual-label {
   margin-left: auto;
   color: #8b9b91;
-  font-size: .58rem;
+  font-size: 0.58rem;
 }
 .artifact-node {
   display: flex;
@@ -530,23 +535,25 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   color: #176b52;
   font-size: 1.35rem;
 }
-.artifact-node strong, .evidence-node strong {
+.artifact-node strong,
+.evidence-node strong {
   display: block;
   color: #24372d;
-  font-size: .82rem;
+  font-size: 0.82rem;
 }
-.artifact-node small, .evidence-node small {
+.artifact-node small,
+.evidence-node small {
   display: block;
   margin-top: 4px;
   color: #52665c;
-  font-size: .67rem;
+  font-size: 0.67rem;
 }
 .node-state {
   margin-left: auto;
   color: #28775c;
-  font-size: .57rem;
+  font-size: 0.57rem;
   font-weight: 800;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
 }
 .graph-connector {
   display: flex;
@@ -609,32 +616,34 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   gap: 8px;
   margin-top: 18px;
   color: #87948b;
-  font-size: .62rem;
+  font-size: 0.62rem;
 }
 .visual-foot-mark {
   font-weight: 800;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
 }
 .problem-section {
   display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: clamp(32px, 7vw, 100px);
   padding: 58px clamp(22px, 5vw, 64px);
   border: 1px solid #e0e8e1;
   border-radius: 14px;
   background: #fff;
 }
-.problem-heading h2, .trust-section h2, .playground-entry h2 {
+.problem-heading h2,
+.trust-section h2,
+.playground-entry h2 {
   margin: 0;
   color: #1b2b25;
   font-size: clamp(1.8rem, 3.2vw, 2.65rem);
-  letter-spacing: -.06em;
+  letter-spacing: -0.06em;
   line-height: 1.12;
 }
 .problem-copy p {
   margin: 0 0 15px;
   color: #64736b;
-  font-size: .94rem;
+  font-size: 0.94rem;
   line-height: 1.75;
 }
 .problem-copy .problem-emphasis {
@@ -658,7 +667,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   max-width: 340px;
   margin: 0 0 4px;
   color: #52665c;
-  font-size: .88rem;
+  font-size: 0.88rem;
   line-height: 1.65;
 }
 .capability {
@@ -671,20 +680,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .card-number {
   color: #39836a;
-  font-size: .7rem;
+  font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
 }
 .capability h3 {
   margin: 28px 0 10px;
   color: #23372d;
   font-size: 1.05rem;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 .capability p {
   margin: 0;
   color: #52665c;
-  font-size: .86rem;
+  font-size: 0.86rem;
   line-height: 1.7;
 }
 .how-section {
@@ -703,9 +712,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .step-card > span {
   color: #52665c;
-  font-size: .65rem;
+  font-size: 0.65rem;
   font-weight: 800;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
 }
 .step-card h3 {
   margin: 23px 0 9px;
@@ -715,7 +724,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .step-card p {
   margin: 0;
   color: #52665c;
-  font-size: .85rem;
+  font-size: 0.85rem;
   line-height: 1.7;
 }
 .trust-section {
@@ -748,12 +757,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   max-width: 760px;
   margin: 12px 0 0;
   color: #63736a;
-  font-size: .84rem;
+  font-size: 0.84rem;
   line-height: 1.7;
 }
 .trust-section > a {
   color: #176b52;
-  font-size: .8rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -775,7 +784,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   max-width: 570px;
   margin: 16px auto 24px;
   color: #c1d0c6;
-  font-size: .92rem;
+  font-size: 0.92rem;
   line-height: 1.7;
 }
 .playground-entry .primary-link {
@@ -796,7 +805,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   margin: 0;
   color: #1b2b25;
   font-size: clamp(1.8rem, 3.4vw, 2.6rem);
-  letter-spacing: -.055em;
+  letter-spacing: -0.055em;
 }
 footer {
   align-items: center;
@@ -812,7 +821,7 @@ footer {
 .footer-brand .mark {
   width: 27px;
   height: 27px;
-  font-size: .8rem;
+  font-size: 0.8rem;
 }
 
 @media (max-width: 900px) {
@@ -855,7 +864,7 @@ footer {
   }
   .topbar-links .nav-cta {
     padding: 9px 10px;
-    font-size: .72rem;
+    font-size: 0.72rem;
   }
   .hero {
     padding: 65px 0 76px;
@@ -877,7 +886,8 @@ footer {
   .capabilities {
     padding: 78px 0 66px;
   }
-  .cards, .steps-grid {
+  .cards,
+  .steps-grid {
     grid-template-columns: 1fr;
   }
   .capability {
@@ -908,7 +918,6 @@ footer {
   }
 }
 
-
 /* Technical explainer */
 .technology-section {
   padding: 104px 0 94px;
@@ -933,9 +942,9 @@ footer {
 }
 .architecture-kicker {
   color: #819087;
-  font-size: .62rem;
+  font-size: 0.62rem;
   font-weight: 800;
-  letter-spacing: .11em;
+  letter-spacing: 0.11em;
 }
 .architecture-brand {
   display: flex;
@@ -952,7 +961,7 @@ footer {
   border-radius: 9px;
   background: #e6f1e9;
   color: #176b52;
-  font-size: .9rem;
+  font-size: 0.9rem;
   font-weight: 800;
 }
 .architecture-symbol.python {
@@ -972,12 +981,12 @@ footer {
 .architecture-brand p {
   margin: 4px 0 0;
   color: #87948b;
-  font-size: .7rem;
+  font-size: 0.7rem;
 }
 .architecture-card > p {
   margin: 0;
   color: #68786e;
-  font-size: .82rem;
+  font-size: 0.82rem;
   line-height: 1.7;
 }
 .architecture-card ul {
@@ -986,7 +995,7 @@ footer {
   margin: 17px 0 22px;
   padding-left: 18px;
   color: #53665b;
-  font-size: .78rem;
+  font-size: 0.78rem;
   line-height: 1.55;
 }
 .architecture-tag {
@@ -996,12 +1005,12 @@ footer {
   border-radius: 5px;
   background: #edf4ee;
   color: #28775c;
-  font-size: .65rem;
+  font-size: 0.65rem;
   font-weight: 750;
 }
 .analysis-flow {
   display: grid;
-  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
   gap: clamp(28px, 6vw, 75px);
   margin-top: 76px;
   padding: 38px;
@@ -1009,17 +1018,19 @@ footer {
   border-radius: 13px;
   background: #fff;
 }
-.flow-intro h3, .technology-rationale h3, .verification-heading h3 {
+.flow-intro h3,
+.technology-rationale h3,
+.verification-heading h3 {
   margin: 0;
   color: #23372d;
   font-size: clamp(1.45rem, 2.5vw, 2rem);
-  letter-spacing: -.05em;
+  letter-spacing: -0.05em;
   line-height: 1.15;
 }
 .flow-intro > p:last-child {
   max-width: 320px;
   color: #52665c;
-  font-size: .85rem;
+  font-size: 0.85rem;
   line-height: 1.7;
 }
 .flow-list {
@@ -1046,17 +1057,17 @@ footer {
   border: 1px solid #c9dccd;
   border-radius: 50%;
   color: #28775c;
-  font-size: .67rem;
+  font-size: 0.67rem;
   font-weight: 800;
 }
 .flow-list strong {
   color: #2b3e33;
-  font-size: .88rem;
+  font-size: 0.88rem;
 }
 .flow-list p {
   margin: 5px 0 0;
   color: #52665c;
-  font-size: .8rem;
+  font-size: 0.8rem;
   line-height: 1.65;
 }
 .evidence-explainer {
@@ -1074,9 +1085,9 @@ footer {
   display: inline-block;
   padding: 5px 8px;
   border-radius: 5px;
-  font-size: .62rem;
+  font-size: 0.62rem;
   font-weight: 850;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
 }
 .sbom-pill {
   background: #e0e9ff;
@@ -1094,12 +1105,12 @@ footer {
 .evidence-explainer p {
   margin: 0;
   color: #66776c;
-  font-size: .82rem;
+  font-size: 0.82rem;
   line-height: 1.7;
 }
 .technology-rationale {
   display: grid;
-  grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
   gap: 30px;
   margin-top: 64px;
   padding: 30px 0;
@@ -1112,7 +1123,7 @@ footer {
 .technology-rationale div p {
   margin: 11px 0 0;
   color: #68786e;
-  font-size: .87rem;
+  font-size: 0.87rem;
   line-height: 1.8;
 }
 .technology-rationale strong {
@@ -1140,9 +1151,9 @@ footer {
 .verification-state {
   display: inline-block;
   margin-bottom: 18px;
-  font-size: .6rem;
+  font-size: 0.6rem;
   font-weight: 850;
-  letter-spacing: .09em;
+  letter-spacing: 0.09em;
 }
 .is-real .verification-state {
   color: #28775c;
@@ -1156,12 +1167,12 @@ footer {
 .verification-item h4 {
   margin: 0 0 9px;
   color: #293b31;
-  font-size: .98rem;
+  font-size: 0.98rem;
 }
 .verification-item p {
   margin: 0;
   color: #6b7a71;
-  font-size: .8rem;
+  font-size: 0.8rem;
   line-height: 1.7;
 }
 .is-real {
@@ -1179,11 +1190,12 @@ footer {
   border-left: 3px solid #8eaa96;
   background: #edf3ee;
   color: #53675a;
-  font-size: .8rem;
+  font-size: 0.8rem;
   line-height: 1.65;
 }
 @media (max-width: 900px) {
-  .architecture-grid, .verification-grid {
+  .architecture-grid,
+  .verification-grid {
     grid-template-columns: 1fr;
   }
   .architecture-card {
@@ -1200,7 +1212,8 @@ footer {
   .technology-section {
     padding: 76px 0 68px;
   }
-  .architecture-grid, .evidence-explainer {
+  .architecture-grid,
+  .evidence-explainer {
     grid-template-columns: 1fr;
   }
   .analysis-flow {
@@ -1219,7 +1232,6 @@ footer {
     gap: 10px;
   }
 }
-
 
 /* Security, privacy and implementation status */
 .security-privacy-section {
@@ -1243,9 +1255,9 @@ footer {
 }
 .safety-index {
   color: #39836a;
-  font-size: .62rem;
+  font-size: 0.62rem;
   font-weight: 850;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
 }
 .safety-card h3 {
   margin: 22px 0 10px;
@@ -1255,7 +1267,7 @@ footer {
 .safety-card p {
   margin: 0;
   color: #68786e;
-  font-size: .81rem;
+  font-size: 0.81rem;
   line-height: 1.72;
 }
 .safety-card .safety-note {
@@ -1263,11 +1275,11 @@ footer {
   padding-top: 11px;
   border-top: 1px solid #e4eae4;
   color: #8a6b30;
-  font-size: .75rem;
+  font-size: 0.75rem;
 }
 .privacy-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(220px, .9fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(220px, 0.9fr);
   gap: 20px 50px;
   margin-top: 20px;
   padding: 32px;
@@ -1279,13 +1291,13 @@ footer {
   margin: 0;
   color: #26382e;
   font-size: clamp(1.35rem, 2.4vw, 1.85rem);
-  letter-spacing: -.045em;
+  letter-spacing: -0.045em;
 }
 .privacy-panel > div > p:last-child {
   max-width: 680px;
   margin: 12px 0 0;
   color: #63736a;
-  font-size: .84rem;
+  font-size: 0.84rem;
   line-height: 1.75;
 }
 .privacy-panel ul {
@@ -1296,7 +1308,7 @@ footer {
   padding: 0;
   list-style: none;
   color: #496052;
-  font-size: .8rem;
+  font-size: 0.8rem;
 }
 .privacy-panel li::before {
   content: "✓";
@@ -1310,7 +1322,7 @@ footer {
   padding-top: 15px;
   border-top: 1px solid #d4e1d7;
   color: #77857c;
-  font-size: .75rem;
+  font-size: 0.75rem;
   line-height: 1.65;
 }
 .implementation-status {
@@ -1323,7 +1335,7 @@ footer {
   margin: 0;
   color: #23372d;
   font-size: clamp(1.5rem, 2.5vw, 2rem);
-  letter-spacing: -.05em;
+  letter-spacing: -0.05em;
 }
 .status-table-wrap {
   overflow-x: auto;
@@ -1336,19 +1348,20 @@ footer {
   border-collapse: collapse;
   text-align: left;
 }
-.status-table th, .status-table td {
+.status-table th,
+.status-table td {
   padding: 15px 16px;
   border-bottom: 1px solid #e7ece7;
   vertical-align: top;
-  font-size: .78rem;
+  font-size: 0.78rem;
   line-height: 1.65;
 }
 .status-table thead th {
   background: #f3f6f3;
   color: #64746a;
-  font-size: .65rem;
+  font-size: 0.65rem;
   font-weight: 850;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .status-table tbody th {
@@ -1359,18 +1372,21 @@ footer {
 .status-table td {
   color: #68786e;
 }
-.status-table tbody tr:last-child th, .status-table tbody tr:last-child td {
+.status-table tbody tr:last-child th,
+.status-table tbody tr:last-child td {
   border-bottom: 0;
 }
 .status-table td:last-child {
   min-width: 135px;
   white-space: nowrap;
 }
-.status-current, .status-limited, .status-unavailable {
+.status-current,
+.status-limited,
+.status-unavailable {
   display: inline-block;
   padding: 4px 7px;
   border-radius: 4px;
-  font-size: .64rem;
+  font-size: 0.64rem;
   font-weight: 800;
 }
 .status-current {
@@ -1388,7 +1404,7 @@ footer {
 .status-footnote {
   margin: 13px 0 0;
   color: #829087;
-  font-size: .75rem;
+  font-size: 0.75rem;
   line-height: 1.7;
 }
 @media (max-width: 900px) {
@@ -1417,11 +1433,11 @@ footer {
   .status-table {
     min-width: 660px;
   }
-  .status-table th, .status-table td {
+  .status-table th,
+  .status-table td {
     padding: 12px;
   }
 }
-
 
 /* Navigation, identity and responsive accessibility */
 .site-header {
@@ -1438,7 +1454,7 @@ footer {
   border-radius: 6px;
   background: #15241f;
   color: #fff;
-  font-size: .85rem;
+  font-size: 0.85rem;
   font-weight: 700;
 }
 .skip-link:focus {
@@ -1456,7 +1472,7 @@ footer {
   border: 1px solid #cbd9cf;
   border-radius: 7px;
   color: #176b52;
-  font-size: .85rem;
+  font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
   list-style: none;
@@ -1490,11 +1506,12 @@ footer {
   padding: 12px 11px;
   border-radius: 6px;
   color: #34483e;
-  font-size: .88rem;
+  font-size: 0.88rem;
   font-weight: 650;
   text-decoration: none;
 }
-.mobile-navigation-panel a:hover, .mobile-navigation-panel a:focus-visible {
+.mobile-navigation-panel a:hover,
+.mobile-navigation-panel a:focus-visible {
   background: #edf4ee;
   color: #176b52;
 }
@@ -1506,7 +1523,7 @@ footer {
     gap: 13px;
   }
   .topbar-links a {
-    font-size: .74rem;
+    font-size: 0.74rem;
   }
   .topbar-links .nav-cta {
     padding: 9px 10px;
@@ -1579,6 +1596,6 @@ footer {
     padding: 11px;
   }
   .node-state {
-    font-size: .5rem;
+    font-size: 0.5rem;
   }
 }
