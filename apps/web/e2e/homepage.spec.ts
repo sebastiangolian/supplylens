@@ -66,7 +66,7 @@ test("renders the product homepage with valid metadata and landmarks", async ({
   }
 
   const favicon = page.locator('link[rel="icon"]');
-  await expect(favicon).toHaveAttribute("href", /favicon\.svg$/);
+  await expect(favicon).toHaveAttribute("href", /favicon\\.svg$/);
   const faviconHref = await favicon.getAttribute("href");
   const faviconResponse = await page.request.get(
     new URL(faviconHref!, page.url()).toString(),
@@ -116,7 +116,9 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
           (link) =>
             (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "",
         )
-        .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
+        .filter(
+          (id) => !id || !document.getElementById(decodeURIComponent(id)),
+        );
       return { duplicates, linksWithoutTargets };
     });
 
@@ -354,7 +356,7 @@ test("interactive boundaries meet non-text contrast", async ({ page }) => {
   const contrastRatio = (first: string, second: string) => {
     const luminance = (color: string) => {
       const channels = color
-        .match(/\d+(?:\.\d+)?/g)
+        .match(/\\d+(?:\\.\\d+)?/g)
         ?.slice(0, 3)
         .map(Number);
       if (!channels || channels.length !== 3) {
@@ -490,7 +492,10 @@ for (const viewport of viewports) {
             width: Math.round(rect.width * 100) / 100,
           };
         })
-        .filter((element) => element.left < 0 || element.right > viewportWidth);
+        .filter(
+          (element) =>
+            element.left < 0 || element.right > viewportWidth,
+        );
 
       return {
         documentWidth: document.documentElement.scrollWidth,
