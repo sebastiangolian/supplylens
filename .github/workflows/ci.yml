@@ -28,6 +28,9 @@ jobs:
           persist-credentials: false
           token: ${{ github.token }}
 
+      - name: Validate workflow YAML and immutable action references
+        run: python scripts/validate_workflows.py
+
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
