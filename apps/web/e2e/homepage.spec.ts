@@ -124,9 +124,7 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
   expect(anchorAudit.linksWithoutTargets).toEqual([]);
 });
 
-test("mobile navigation opens and follows the selected section", async ({
-  page,
-}) => {
+test("mobile navigation opens and follows the selected section", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("./");
 
