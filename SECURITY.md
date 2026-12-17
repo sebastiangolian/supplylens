@@ -21,6 +21,21 @@ When reporting privately, include, where practical:
 
 Please allow maintainers reasonable time to acknowledge, investigate, prepare a fix and coordinate disclosure. Do not access, modify, or disclose other users' data while investigating. Maintainers may request clarification through the private reporting channel.
 
+## Response and remediation process
+
+Maintainers should acknowledge a private report, assess affected versions and realistic impact, and coordinate a fix and disclosure timeline with the reporter. Reproduction should be limited to non-destructive tests and data the reporter is authorized to access.
+
+For a confirmed issue:
+
+1. Identify affected commits, package versions, configurations and prerequisites.
+2. Prioritize containment. For exposed credentials, revoke or rotate them immediately; deleting the current-file value alone is insufficient.
+3. Prepare the smallest safe fix or dependency update and preserve relevant regression coverage.
+4. Run the affected tests and security scans. Do not dismiss a scanner finding solely to make CI pass.
+5. Coordinate user notification and public disclosure after a practical remediation is available.
+6. Record the advisory/finding identifier, fixed commit and first fixed version.
+
+Temporary risk acceptance requires a reviewed repository change recording the finding identifier, severity, impact, rationale, compensating mitigation, accountable owner and expiry/review date. No finding should be silently suppressed or treated as permanently accepted.
+
 ## Dependency updates and vulnerability handling
 
 Project dependencies are managed through the committed npm manifests and `package-lock.json`, and the Python project metadata and `uv.lock`. GitHub Actions dependencies are maintained in workflow files.
