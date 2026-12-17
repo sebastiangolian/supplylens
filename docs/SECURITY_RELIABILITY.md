@@ -312,6 +312,18 @@ Performance improvements must not weaken validation, trust checking or report co
 - Test the built site under the actual Pages base path and verify no backend/API requests are required.
 - Treat fixtures as educational sample data, not a source of trust roots.
 
+### GitHub Actions policy
+
+- Pin every external action to a full 40-character commit SHA from its canonical upstream repository; do not use mutable tags or branches in `uses:` references.
+- Keep the human-readable upstream release tag in an adjacent YAML comment (for example, `# v4.2.2`) so updates remain reviewable.
+- Before adopting or updating an action, resolve the release tag in the upstream repository, verify the pinned commit belongs to that repository and inspect its signature/verification status. Review `action.yml`, composite steps, downloaded tools and scripts for token use, network access and execution of repository-controlled content.
+- Keep workflow and job permissions explicitly read-only by default. Add a permission only to the specific job that demonstrably requires it; never grant write permissions to validation or untrusted-PR jobs.
+- Use `pull_request` for untrusted contributions. Do not use `pull_request_target` to check out or execute PR code. Any future privileged workflow must be separated from untrusted execution and must not consume untrusted artifacts or expressions.
+- Set `persist-credentials: false` on checkout unless authenticated Git operations are an explicit requirement. For this public repository, pass an empty token to checkout and setup actions when their public download/fetch path does not need authentication.
+- Do not pass `GITHUB_TOKEN` or repository secrets to link checkers, parsers, build scripts or test processes unless required and documented. Never interpolate untrusted event values directly into shell source; pass data through environment variables and validate it.
+- Pin versions of binaries downloaded by composite actions explicitly; do not rely on implicit `latest` defaults.
+- Keep action updates reviewable through Dependabot and validate workflow YAML, SHA length, version comments and allowed action sources in CI.
+
 ### Release and maintenance
 
 - Maintain a supported-format/version matrix and update it deliberately.
