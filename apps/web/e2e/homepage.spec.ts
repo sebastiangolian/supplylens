@@ -265,6 +265,30 @@ test("interactive boundaries and keyboard focus indicators meet non-text contras
   expect(contrastRatio(focusOutline, "rgb(245, 247, 244)")).toBeGreaterThanOrEqual(3);
 });
 
+test("reduced motion disables smooth scrolling and shortens decorative link transitions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+
+  const primaryLink = page.locator(".primary-link").first();
+  await expect(primaryLink).toBeVisible();
+
+  const standardMotion = await page.evaluate((element) => ({
+    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+    transitionDuration: getComputedStyle(element).transitionDuration,
+  }), await primaryLink.elementHandle());
+  expect(standardMotion.scrollBehavior).toBe("smooth");
+  expect(Number.parseFloat(standardMotion.transitionDuration)).toBeGreaterThan(0.1);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reducedMotion = await page.evaluate((element) => ({
+    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+    transitionDuration: getComputedStyle(element).transitionDuration,
+  }), await primaryLink.elementHandle());
+
+  expect(reducedMotion.scrollBehavior).toBe("auto");
+  expect(Number.parseFloat(reducedMotion.transitionDuration)).toBeLessThanOrEqual(0.00001);
+});
+
 for (const viewport of viewports) {
   test(`has no horizontal overflow and passes axe at ${viewport.name}`, async ({
     page,
