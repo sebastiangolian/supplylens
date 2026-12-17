@@ -48,8 +48,9 @@ jobs:
       - name: Set up uv and restore dependency cache
         uses: astral-sh/setup-uv@0c5e2b8115b80b4c7c5ddf6ffdd634974642d182 # v5.4.1
         with:
+          version: "0.13.17"
           enable-cache: true
-          github-token: ""
+          github-token: ${{ github.token }}
           cache-dependency-glob: uv.lock
 
       - name: Install locked JavaScript dependencies
