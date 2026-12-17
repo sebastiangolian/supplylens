@@ -110,7 +110,17 @@ Example:
 VITE_APP_NAME="SupplyLens Preview" VITE_BASE_PATH="/preview/" npm run build:web
 ```
 
-The static frontend build is prepared for GitHub Pages through the configurable base path. A Pages deployment workflow is not part of this bootstrap step; deployment wiring belongs to the dedicated publication work. The built app must be served under the configured base path (including when the repository name changes) and does not require a Python server.
+The static frontend build is prepared for GitHub Pages through the configurable base path. The built app must be served under the configured base path (including when the repository name changes) and does not require a Python server.
+
+### One-time GitHub Pages owner setting
+
+Before the repository's first GitHub Pages deployment, a repository administrator must select:
+
+**Settings → Pages → Build and deployment → Source → GitHub Actions**
+
+This is a one-time repository setting. The deployment workflow does not change repository settings automatically. Selecting this source enables GitHub Actions to publish the Pages artifact when the deployment workflow runs on the default branch. Pull-request validation does not publish the site.
+
+This documentation describes the required configuration only; it does not assert that the Pages site has been published or is currently live. Successful publication must be verified separately from workflow configuration.
 
 Do not place secrets in `VITE_*` variables: Vite embeds these values into public client-side assets.
 
