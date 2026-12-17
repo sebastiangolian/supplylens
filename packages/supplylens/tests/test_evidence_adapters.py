@@ -1,6 +1,7 @@
 """Conformance and negative tests for supported evidence adapter subsets."""
 
 from supplylens.adapters.evidence import (
+    MAX_EVIDENCE_BYTES,
     AuthenticityStatus,
     EvidenceFormat,
     parse_cyclonedx,
@@ -196,3 +197,13 @@ def test_cyclonedx_malformed_hash_entry_is_not_ignored() -> None:
     result = parse_cyclonedx(document)
     assert result.validation.status is Status.FAILED
     assert result.diagnostics[0].code == "CYCLONEDX_HASH_INVALID"
+
+
+
+def test_oversized_raw_evidence_is_rejected_before_json_deserialization() -> None:
+    result = parse_spdx(" " * (MAX_EVIDENCE_BYTES + 1))
+
+    assert result.parse_status is Status.FAILED
+    assert result.validation.status is Status.FAILED
+    assert result.normalized is None
+    assert result.diagnostics[0].code == "EVIDENCE_SIZE_LIMIT_EXCEEDED"
