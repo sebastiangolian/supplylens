@@ -329,7 +329,6 @@ These may be reconsidered after the MVP demonstrates correctness and usefulness;
 
 *This roadmap is an implementation sequence, not a claim that any milestone has already been delivered. Completion must be demonstrated by the stated tests and acceptance evidence.*
 
-
 ## 9. Current delivery status and test-coverage dependency
 
 **Snapshot:** 2026-12-17, `main` at `27eebf4a383ad77323a42bbb7f3ea0b9d8760e59`.
