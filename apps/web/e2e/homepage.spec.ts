@@ -225,7 +225,7 @@ test("keyboard focus is visible on the mobile navigation disclosure", async ({ p
 test("interactive boundaries and keyboard focus indicators meet non-text contrast", async ({ page }) => {
   const contrastRatio = (first: string, second: string) => {
     const luminance = (color: string) => {
-      const channels = color.match(/\\d+(?:\\.\\d+)?/g)?.slice(0, 3).map(Number);
+      const channels = color.match(/\d+(?:\.\d+)?/g)?.slice(0, 3).map(Number);
       if (!channels || channels.length !== 3) {
         throw new Error(`Unexpected computed color: ${color}`);
       }
