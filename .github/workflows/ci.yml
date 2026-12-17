@@ -71,7 +71,29 @@ jobs:
       - name: Validate local Markdown links, fragments and built Pages assets
         run: python scripts/validate_site.py --base-path /supplylens-preview/
 
-      - name: Check published documentation links
+      - name: Check published documentation links (attempt 1 of 3)
+        id: external_links_attempt_1
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+          fail: true
+          lycheeVersion: v0.24.2
+          token: ""
+        continue-on-error: true
+
+      - name: Retry published documentation link check (attempt 2 of 3)
+        id: external_links_attempt_2
+        if: steps.external_links_attempt_1.outcome == 'failure'
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+          fail: true
+          lycheeVersion: v0.24.2
+          token: ""
+        continue-on-error: true
+
+      - name: Final published documentation link check (attempt 3 of 3)
+        if: steps.external_links_attempt_1.outcome == 'failure' && steps.external_links_attempt_2.outcome == 'failure'
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
