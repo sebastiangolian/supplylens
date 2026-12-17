@@ -16,6 +16,9 @@ from supplylens.domain.status import Status
 from supplylens.domain.validation import ValidationIssue, ValidationResult
 
 
+MAX_EVIDENCE_BYTES = 10 * 1024 * 1024
+
+
 class EvidenceFormat(StrEnum):
     """External document formats recognized by the adapter registry."""
 
@@ -112,9 +115,23 @@ def _parse_json(
     source: str | Mapping[str, object],
 ) -> tuple[Mapping[str, object] | None, tuple[AdapterDiagnostic, ...]]:
     if isinstance(source, str):
+        if len(source) > MAX_EVIDENCE_BYTES:
+            return None, (
+                _diagnostic(
+                    "EVIDENCE_SIZE_LIMIT_EXCEEDED",
+                    "Evidence document exceeds the 10 MiB input limit.",
+                ),
+            )
         try:
+            if len(source.encode("utf-8")) > MAX_EVIDENCE_BYTES:
+                return None, (
+                    _diagnostic(
+                        "EVIDENCE_SIZE_LIMIT_EXCEEDED",
+                        "Evidence document exceeds the 10 MiB input limit.",
+                    ),
+                )
             value: object = json.loads(source)
-        except (json.JSONDecodeError, RecursionError):
+        except (json.JSONDecodeError, RecursionError, UnicodeEncodeError):
             return None, (
                 _diagnostic(
                     "EVIDENCE_JSON_MALFORMED",
