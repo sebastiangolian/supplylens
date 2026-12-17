@@ -1,5 +1,19 @@
 import { useState } from "react";
-import { assessBrowserInput, type BrowserAssessment, type PolicyRule } from "./engine";
+import {
+  assessBrowserInput,
+  MAX_ARTIFACT_BYTES,
+  MAX_EVIDENCE_BYTES,
+  MAX_POLICY_BYTES,
+  MAX_TOTAL_EVIDENCE_BYTES,
+  type BrowserAssessment,
+  type PolicyRule,
+} from "./engine";
+
+function assertTextSize(value: string, limit: number, errorCode: string): void {
+  if (value.length > limit || new TextEncoder().encode(value).byteLength > limit) {
+    throw new Error(errorCode);
+  }
+}
 
 const DEFAULT_POLICY = JSON.stringify(
   {
@@ -39,6 +53,7 @@ export function PlaygroundWorkspace() {
     setError("");
     setReport(null);
     try {
+      assertTextSize(policyText, MAX_POLICY_BYTES, "POLICY_SIZE_LIMIT_EXCEEDED");
       const policyValue: unknown = JSON.parse(policyText);
       if (
         typeof policyValue !== "object" ||
@@ -52,6 +67,11 @@ export function PlaygroundWorkspace() {
       ) {
         throw new Error("POLICY_DOCUMENT_INVALID");
       }
+      assertTextSize(
+        evidenceText,
+        MAX_TOTAL_EVIDENCE_BYTES,
+        "EVIDENCE_TOTAL_SIZE_LIMIT_EXCEEDED",
+      );
       const parsedEvidence: unknown = evidenceText.trim()
         ? JSON.parse(evidenceText)
         : [];
@@ -64,13 +84,23 @@ export function PlaygroundWorkspace() {
         if (typeof item !== "object" || item === null || Array.isArray(item)) {
           throw new Error("EVIDENCE_DOCUMENT_INVALID");
         }
-        return { id: `evidence-${index + 1}`, json: JSON.stringify(item) };
+        const json = JSON.stringify(item);
+        assertTextSize(json, MAX_EVIDENCE_BYTES, "EVIDENCE_SIZE_LIMIT_EXCEEDED");
+        return { id: `evidence-${index + 1}`, json };
       });
+      let artifactBytes: ArrayBuffer | Uint8Array;
+      if (artifactFile) {
+        if (artifactFile.size > MAX_ARTIFACT_BYTES) {
+          throw new Error("ARTIFACT_SIZE_LIMIT_EXCEEDED");
+        }
+        artifactBytes = await artifactFile.arrayBuffer();
+      } else {
+        assertTextSize(artifactText, MAX_ARTIFACT_BYTES, "ARTIFACT_SIZE_LIMIT_EXCEEDED");
+        artifactBytes = new TextEncoder().encode(artifactText);
+      }
       const result = await assessBrowserInput({
         artifactName,
-        artifactBytes: artifactFile
-          ? await artifactFile.arrayBuffer()
-          : new TextEncoder().encode(artifactText),
+        artifactBytes,
         evidence,
         policy: {
           id: policyValue.id,
