@@ -4,10 +4,10 @@ These adapters parse and normalize untrusted JSON only. They do not establish
 cryptographic authenticity; that responsibility belongs to a native verifier.
 """
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-import json
 
 from supplylens.domain.digest import Digest
 from supplylens.domain.errors import DomainError, ErrorCode
