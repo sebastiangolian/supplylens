@@ -113,6 +113,7 @@ The following are proposed conservative MVP defaults. They must be configurable 
 | Temporary disk per assessment | 250 MiB | Quota/size accounting |
 | Browser demo artifact | 10 MiB | File selection and read guard |
 | Browser demo JSON evidence | 2 MiB each | Editor/import validation |
+| Browser demo policy JSON | 1 MiB | Editor/import validation before parsing |
 
 These values are starting points, not universal format limits. Benchmark representative fixtures before release, document any changed defaults and test the boundary values. A limit breach produces a structured error or explicit incomplete result; it must not truncate input and then report success.
 
