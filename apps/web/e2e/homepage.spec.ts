@@ -144,6 +144,84 @@ test("the product journey opens the local playground and runs an example", async
   await expect(page.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
 });
 
+test("keyboard focus is visible on the skip link and desktop navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("./");
+
+  const assertKeyboardFocusVisible = async (locator: ReturnType<typeof page.locator>) => {
+    await expect(locator).toBeFocused();
+    const focus = await locator.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const bounds = element.getBoundingClientRect();
+      return {
+        matchesFocusVisible: element.matches(":focus-visible"),
+        outlineStyle: style.outlineStyle,
+        outlineWidth: style.outlineWidth,
+        outlineColor: style.outlineColor,
+        top: bounds.top,
+        bottom: bounds.bottom,
+      };
+    });
+
+    expect(focus.matchesFocusVisible).toBe(true);
+    expect(focus.outlineStyle).toBe("solid");
+    expect(focus.outlineWidth).toBe("3px");
+    expect(focus.outlineColor).toBe("rgb(209, 138, 66)");
+    expect(focus.top).toBeGreaterThanOrEqual(0);
+    expect(focus.bottom).toBeLessThanOrEqual(900);
+  };
+
+  await page.keyboard.press("Tab");
+  await assertKeyboardFocusVisible(page.getByRole("link", { name: "Skip to content" }));
+
+  await page.keyboard.press("Tab");
+  await assertKeyboardFocusVisible(page.getByRole("link", { name: /SupplyLens home/ }));
+
+  await page.keyboard.press("Tab");
+  await assertKeyboardFocusVisible(
+    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "How it works" }),
+  );
+});
+
+test("keyboard focus is visible on the mobile navigation disclosure", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("./");
+
+  const assertKeyboardFocusVisible = async (locator: ReturnType<typeof page.locator>) => {
+    await expect(locator).toBeFocused();
+    const focus = await locator.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const bounds = element.getBoundingClientRect();
+      return {
+        matchesFocusVisible: element.matches(":focus-visible"),
+        outlineStyle: style.outlineStyle,
+        outlineWidth: style.outlineWidth,
+        outlineColor: style.outlineColor,
+        top: bounds.top,
+        bottom: bounds.bottom,
+      };
+    });
+
+    expect(focus.matchesFocusVisible).toBe(true);
+    expect(focus.outlineStyle).toBe("solid");
+    expect(focus.outlineWidth).toBe("3px");
+    expect(focus.outlineColor).toBe("rgb(209, 138, 66)");
+    expect(focus.top).toBeGreaterThanOrEqual(0);
+    expect(focus.bottom).toBeLessThanOrEqual(812);
+  };
+
+  await page.keyboard.press("Tab");
+  await assertKeyboardFocusVisible(page.getByRole("link", { name: "Skip to content" }));
+
+  await page.keyboard.press("Tab");
+  await assertKeyboardFocusVisible(page.getByRole("link", { name: /SupplyLens home/ }));
+
+  await page.keyboard.press("Tab");
+  await assertKeyboardFocusVisible(
+    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Open navigation menu" }),
+  );
+});
+
 for (const viewport of viewports) {
   test(`has no horizontal overflow and passes axe at ${viewport.name}`, async ({
     page,
