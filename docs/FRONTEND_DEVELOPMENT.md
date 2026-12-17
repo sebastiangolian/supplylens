@@ -46,3 +46,13 @@ VITE_APP_NAME="SupplyLens Demo" VITE_BASE_PATH="/your-project/" npm run build:we
 ```
 
 The Vite config rejects relative paths and protocol-relative paths. The static build has no Python runtime or hosted backend dependency.
+
+### One-time GitHub Pages owner setting
+
+Before the first Pages deployment for this repository, a repository administrator must configure the publishing source:
+
+**Settings → Pages → Build and deployment → Source → GitHub Actions**
+
+This is a one-time owner-side setting; the workflow does not enable Pages or modify repository settings. Once selected, the workflow can publish its static artifact when run for the default branch. Pull-request checks may build and validate the site, but must not deploy it.
+
+The setting is a prerequisite, not evidence of publication. Do not describe the site as live until a successful deployment has been independently confirmed.
