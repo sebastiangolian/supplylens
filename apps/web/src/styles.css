@@ -323,7 +323,7 @@ footer span:first-child {
 }
 
 .playground-actions span {
-  color: #718078;
+  color: #52665c;
   font-size: 0.8rem;
 }
 
@@ -538,7 +538,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .artifact-node small, .evidence-node small {
   display: block;
   margin-top: 4px;
-  color: #839087;
+  color: #52665c;
   font-size: .67rem;
 }
 .node-state {
@@ -657,7 +657,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .section-heading > p {
   max-width: 340px;
   margin: 0 0 4px;
-  color: #718078;
+  color: #52665c;
   font-size: .88rem;
   line-height: 1.65;
 }
@@ -683,7 +683,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .capability p {
   margin: 0;
-  color: #718078;
+  color: #52665c;
   font-size: .86rem;
   line-height: 1.7;
 }
@@ -1018,7 +1018,7 @@ footer {
 }
 .flow-intro > p:last-child {
   max-width: 320px;
-  color: #718078;
+  color: #52665c;
   font-size: .85rem;
   line-height: 1.7;
 }
@@ -1055,7 +1055,7 @@ footer {
 }
 .flow-list p {
   margin: 5px 0 0;
-  color: #718078;
+  color: #52665c;
   font-size: .8rem;
   line-height: 1.65;
 }
