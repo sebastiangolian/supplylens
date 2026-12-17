@@ -306,3 +306,56 @@ PR #26 is the prerequisite integration change that carries the interactive playg
 ### Acceptance and evidence recording
 
 For each item above, record the test path, command/workflow job, and passing run for the exact integrated `main` commit. A test file existing on a feature branch, a successful run against a different SHA, or a passing homepage smoke test is insufficient evidence. Use `npm run check` for the full local gate and the repository Playwright command/configuration for browser journeys. Update this inventory when the test layout or workflow names change.
+
+
+## 15. Visual and UX regression coverage (Issue #11)
+
+**Snapshot:** 2026-12-17, on the Issue #11 pull-request branch. The inventory below describes the browser tests and CI configuration present in that branch; it must not be interpreted as a passing CI run or as evidence that the branch has been merged.
+
+### Automated coverage and ownership
+
+| UX concern | Automated protection | Scope and limitation |
+|---|---|---|
+| Keyboard focus visibility | `apps/web/e2e/homepage.spec.ts`: desktop and mobile keyboard journeys assert focus, `:focus-visible`, a 3 px solid outline, expected computed color and viewport bounds for the skip link, home link and primary navigation/menu control. | Checks representative navigation targets, not every focusable element or every interaction state. |
+| Non-text contrast | The same spec computes contrast ratios for the playground artifact input border, desktop navigation CTA border, mobile disclosure border and keyboard focus outline; each assertion uses the 3:1 threshold. | These are selected component-boundary indicators, not a complete manual WCAG audit or an exhaustive scan of every icon, state and theme. axe remains responsible for its configured rule set. |
+| Reduced motion | The same spec emulates `no-preference` and `reduce`, then checks document scrolling changes from smooth to automatic and a decorative primary-link transition is reduced to near-zero duration. | Verifies these two CSS behaviors only; it does not assert that every animation in every future component is motion-free. |
+| Responsive layout | The existing six viewport cases (320, 375, 430, 768, 1024 and 1440 CSS px) retain document/body horizontal-overflow assertions and report offending element geometry in failure messages. | The matrix samples widths, not every possible viewport, zoom level, orientation or browser engine. |
+| Automated accessibility | Each of the six viewport cases runs axe-core with WCAG 2.0/2.1 A/AA tags. | axe findings do not replace keyboard/manual testing, and axe does not prove visual quality or correct product semantics. |
+| Navigation and basic product journey | Existing Playwright tests cover page landmarks/metadata, local anchors, desktop section navigation, mobile menu navigation and launching/running the local example. | This is not exhaustive coverage of every playground workflow or all error/empty/loading states. |
+| Failure evidence | `apps/web/playwright.config.ts` retains screenshots on failure and traces on failure; `.github/workflows/ci.yml` uploads `test-results/` and `playwright-report/` with `if: always()` and 14-day retention. | Evidence is diagnostic output from a failing run, not a committed visual baseline or proof that a test passed. |
+
+### Visual comparison policy and justified exceptions
+
+The browser suite intentionally does **not** use whole-page pixel snapshots or cross-platform golden screenshots. Font rasterization, browser/OS rendering, device scale factor, animation timing and content wrapping can create noisy diffs unrelated to a meaningful regression. No stable screenshot baseline set, visual-diff threshold or snapshot-update workflow is currently defined.
+
+Screenshots are retained as failure evidence only. They help a reviewer inspect the rendered state alongside the Playwright trace and assertion output; they do not themselves detect a layout change when assertions still pass.
+
+The current deterministic visual-related checks are computed-style assertions (focus outline style/width/color, selected border contrast and reduced-motion CSS values) plus geometric overflow measurements. These checks are deliberately limited to stable, named properties and avoid fragile pixel-by-pixel comparison.
+
+**Important uncovered acceptance item:** this browser suite does not yet contain a dedicated geometry assertion for a critical multi-panel playground layout (for example, panel order/visibility/relative bounds) or for the rendered assessment result and execution-trace detail states. Such assertions were deferred rather than written against speculative selectors or a UI contract that had not been verified on the integrated playground. The current homepage/example journey must not be represented as full coverage of those states. This leaves the Issue #11 acceptance criterion requiring at least one meaningful layout-regression detector not fully demonstrated by the present checks; close it only after the actual integrated workspace and stable layout contract are confirmed.
+
+### Deliberately untested behavior
+
+The following are not claimed as covered by the current visual/UX suite:
+
+- pixel-perfect visual parity, typography metrics, shadows, gradients, decorative artwork and exact spacing across browsers/operating systems;
+- every responsive width between the six sampled breakpoints, landscape/mobile orientation, browser zoom and high device-pixel-ratio combinations;
+- every focusable control, focus restoration after dialogs/menus, complex composite-widget keyboard patterns and assistive-technology announcements;
+- exhaustive contrast for all text, icons, disabled controls, hover/pressed/error/success states and future themes; the configured axe scan and selected 3:1 boundary assertions provide complementary, not exhaustive, checks;
+- motion behavior for future animated components, JavaScript-driven animation, video or user-triggered motion beyond the CSS properties explicitly asserted;
+- full visual and interaction coverage of assessment results, execution-trace expansion, import/export dialogs, validation errors, empty/loading states and other workspace states not exercised by the current homepage journey.
+
+These are explicit scope boundaries, not claims that the behaviors are correct. Add targeted tests when the corresponding UI contract is present and stable; do not add broad snapshots merely to increase screenshot counts.
+
+### Running and interpreting the browser gate
+
+From the repository root, install locked dependencies and run:
+
+```bash
+npm ci
+npm install --no-save --package-lock=false @playwright/test@1.57.0 @axe-core/playwright@4.10.2
+npx playwright install --with-deps chromium
+npx playwright test --config apps/web/playwright.config.ts
+```
+
+In CI, inspect the `homepage-browser-evidence` artifact for failure screenshots, traces and Playwright report output. A green run is required before treating these assertions as passing evidence. Keep the six viewport overflow/axe cases and failure-artifact upload intact when extending this suite.
