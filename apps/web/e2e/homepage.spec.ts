@@ -119,7 +119,9 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
           (link) =>
             (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "",
         )
-        .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
+        .filter(
+          (id) => !id || !document.getElementById(decodeURIComponent(id)),
+        );
       return { duplicates, linksWithoutTargets };
     });
 
