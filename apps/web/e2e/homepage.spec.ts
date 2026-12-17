@@ -217,7 +217,9 @@ test(
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("./");
 
-  const assertKeyboardFocusVisible = async (locator: ReturnType<typeof page.locator>) => {
+  const assertKeyboardFocusVisible = async (
+    locator: ReturnType<typeof page.locator>,
+  ) => {
     await expect(locator).toBeFocused();
     const focus = await locator.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -241,10 +243,14 @@ test(
   };
 
   await page.keyboard.press("Tab");
-  await assertKeyboardFocusVisible(page.getByRole("link", { name: "Skip to content" }));
+  await assertKeyboardFocusVisible(
+    page.getByRole("link", { name: "Skip to content" }),
+  );
 
   await page.keyboard.press("Tab");
-  await assertKeyboardFocusVisible(page.getByRole("link", { name: /SupplyLens home/ }));
+  await assertKeyboardFocusVisible(
+    page.getByRole("link", { name: /SupplyLens home/ }),
+  );
 
   await page.keyboard.press("Tab");
   await assertKeyboardFocusVisible(
@@ -318,7 +324,7 @@ test(
 });
 
 test(
-  "reduced motion disables smooth scrolling and shortens decorative link transitions",
+  "reduced motion disables smooth scrolling and shortens link transitions",
   async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("./");
