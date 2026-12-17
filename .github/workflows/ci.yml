@@ -60,14 +60,6 @@ jobs:
       - name: Install locked Python development dependencies
         run: uv sync --locked --all-groups
 
-      - name: Emit canonical Prettier formatting for the homepage test
-        run: |
-          npx prettier --write apps/web/e2e/homepage.spec.ts
-          echo "PRETTIER_HOMEPAGE_SOURCE_BEGIN"
-          base64 -w0 apps/web/e2e/homepage.spec.ts
-          echo
-          echo "PRETTIER_HOMEPAGE_SOURCE_END"
-
       - name: Run formatting, lint, type checks, tests and production builds
         run: npm run check
 
