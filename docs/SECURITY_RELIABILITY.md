@@ -326,6 +326,19 @@ Performance improvements must not weaken validation, trust checking or report co
 - Pin versions of binaries downloaded by composite actions explicitly; do not rely on implicit `latest` defaults.
 - Keep action updates reviewable through Dependabot and validate workflow YAML, SHA length, version comments and allowed action sources in CI.
 
+### Repository dependency and secret scanning
+
+The repository's CI currently applies the following controls:
+
+- Dependabot proposes weekly updates for the root npm workspace, uv-managed Python dependencies and GitHub Actions. Updates are reviewed as pull requests; automatic merging is not part of this process.
+- OSV-Scanner checks the committed `package-lock.json` and `uv.lock`. The CI gate fails on High and Critical findings; Medium, Low and Unknown findings remain visible for triage.
+- Gitleaks scans the current checkout and the Git history available to the workflow. Findings fail the scan; reports are redacted and summaries do not print secret values.
+- Dependency and secret scans run for pull requests, pushes to `main`, scheduled runs and manual dispatch. The workflows use read-only repository permissions and do not require repository secrets.
+
+These checks have bounded coverage: lockfile scanning does not cover every operating-system or transitive runtime surface, and secret scanners cannot guarantee detection of every credential format or every copy outside the checked-out repository history. GitHub Secret Scanning and private vulnerability reporting are controlled by repository settings; their availability or enablement must be verified in GitHub and is not asserted here.
+
+Review Dependabot and scanner findings before merging. For manual or urgent updates, change the relevant manifest and lockfile with npm or uv, inspect the upstream advisory/release notes, and run the applicable checks plus `npm run check`. Do not automatically dismiss findings. Any accepted exception must record the advisory/finding identifier, affected package, rationale, compensating mitigation and review date in a reviewed repository change.
+
 ### Release and maintenance
 
 - Maintain a supported-format/version matrix and update it deliberately.
