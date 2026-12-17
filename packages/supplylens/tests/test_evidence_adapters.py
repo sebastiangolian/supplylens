@@ -198,6 +198,7 @@ def test_cyclonedx_malformed_hash_entry_is_not_ignored() -> None:
     assert result.validation.status is Status.FAILED
     assert result.diagnostics[0].code == "CYCLONEDX_HASH_INVALID"
 
+
 def test_oversized_raw_evidence_is_rejected_before_json_deserialization() -> None:
     result = parse_spdx(" " * (MAX_EVIDENCE_BYTES + 1))
 
