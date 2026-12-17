@@ -268,3 +268,41 @@ The initial repository bootstrap implements a blocking baseline for both maintai
 5. A production Vite build and Python wheel/source-distribution build.
 
 The individual commands are documented in [frontend development](FRONTEND_DEVELOPMENT.md) and [Python development](PYTHON_DEVELOPMENT.md). CI wiring is intentionally delivered in the dedicated CI implementation step. This bootstrap baseline does not claim that the broader contract, adapter, security, fuzz, offline, accessibility or browser E2E gates in this document have already been implemented.
+
+## 14. Current test coverage inventory and integration gaps
+
+**Snapshot:** 2026-12-17, based on the `main` tree at `27eebf4a383ad77323a42bbb7f3ea0b9d8760e59`. This section records files that are present on that revision; it is not a claim that every broader requirement above is implemented.
+
+### Existing automated coverage on this snapshot
+
+| Area | Existing tests / gate | What is covered |
+|---|---|---|
+| Python domain and application | `packages/supplylens/tests/test_domain.py`, `test_domain_models.py`, `test_pipeline.py`, `test_policy_engine.py` | Domain invariants, assessment pipeline and policy behavior |
+| Python evidence and reports | `test_evidence_adapters.py`, `test_reporting.py`, `test_contracts.py` | Adapter, report and contract cases present in the native test suite |
+| Python package/CLI | `test_package.py` | Package and CLI smoke/contract behavior |
+| Browser assessment engine | `apps/web/src/features/playground/engine.test.ts` | SHA-256, supported evidence parsing and subject binding, malformed/unsupported evidence, policy outcomes, determinism, browser trust boundary and input limits |
+| Frontend rendering/configuration | `apps/web/src/App.test.tsx`, `apps/web/src/app-config.test.ts` | Server-rendered product/playground copy and app configuration |
+| Browser journey | `apps/web/e2e/homepage.spec.ts` | Product homepage navigation, anchor integrity, basic local playground launch/example, responsive overflow and axe checks at six viewports |
+| Blocking CI | `npm run check` in `.github/workflows/ci.yml` | Formatting, lint, type checks, Vitest/pytest and production builds |
+| Browser CI | Playwright in `.github/workflows/ci.yml` | Homepage browser suite with Chromium and accessibility checks |
+
+The current frontend browser test is a homepage journey, not a full end-to-end contract for the later scenario-workspace workflow. The frontend engine unit tests do not substitute for testing file selection/import, scenario serialization, report download and the rendered UI as one user journey.
+
+### Gaps to close in the integrated playground
+
+The following remain unverified on this `main` snapshot and must not be reported as covered until tests are present and pass on the integrated revision:
+
+1. **Scenario JSON contract:** exact allowed keys, schema/version rejection, unknown fields, malformed JSON, invalid nested values and round-trip stability for export/import.
+2. **Scenario import UI:** valid file import, invalid-file rejection without mutating the current workspace, keyboard activation, file-size/type boundaries and accessible error announcements.
+3. **Report JSON contract and download:** exported report shape/version, required execution-mode and cryptographic-verification disclaimers, deterministic content, filename and downloaded bytes parsed back against the contract.
+4. **Full assessment journey:** changing artifact bytes changes the digest; changing evidence subject binding changes findings/policy; edited policy affects the result; execution trace and report reflect the same assessment state.
+5. **Negative and boundary paths:** malformed evidence/policy, unsupported schema/rule versions, duplicate identifiers, individual and aggregate byte limits, evidence count limits, empty and boundary-sized inputs, and state preservation after rejected input.
+6. **Privacy/network boundary:** browser workflow does not upload artifact/evidence/scenario data or issue unintended external requests.
+7. **Responsive and accessibility coverage of the actual workspace:** run keyboard, axe and overflow checks against the interactive workspace at the supported viewport matrix, not only the marketing homepage.
+8. **Workflow integration:** ensure the focused browser/contract tests are part of the blocking PR quality gates and produce sanitized diagnostics on failure.
+
+PR #26 is the prerequisite integration change that carries the interactive playground and its expanded browser tests. Until that PR is merged and its checks pass on the resulting `main`, the tests on its branch are proposed coverage, not coverage of this snapshot. Do not copy or duplicate its tests blindly: after merge, compare the integrated files against this list and add only gaps that remain.
+
+### Acceptance and evidence recording
+
+For each item above, record the test path, command/workflow job, and passing run for the exact integrated `main` commit. A test file existing on a feature branch, a successful run against a different SHA, or a passing homepage smoke test is insufficient evidence. Use `npm run check` for the full local gate and the repository Playwright command/configuration for browser journeys. Update this inventory when the test layout or workflow names change.
