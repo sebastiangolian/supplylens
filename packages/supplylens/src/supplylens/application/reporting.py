@@ -4,9 +4,9 @@ The report contract is deliberately a projection of domain facts: it contains no
 timestamps, filesystem paths, artifact bytes, or implicit trust assertions.
 """
 
-import json
 from collections.abc import Mapping
 from enum import StrEnum
+import json
 
 from supplylens import __version__
 from supplylens.domain.assessment import Assessment, VerificationCheck
