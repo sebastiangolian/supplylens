@@ -279,7 +279,9 @@ test(
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
       };
 
-      const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
+      const values = [luminance(first), luminance(second)].sort(
+        (a, b) => b - a,
+      );
       return (values[0] + 0.05) / (values[1] + 0.05);
     };
 
