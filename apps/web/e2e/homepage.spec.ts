@@ -40,7 +40,9 @@ test("renders the product homepage with valid metadata and landmarks", async ({
   );
 
   await expect(page.getByRole("banner")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Main navigation" }),
+  ).toBeVisible();
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(
@@ -172,8 +174,13 @@ test("playground panels and assessment results keep their intended geometry", as
   });
 
   expect(desktopLayout.columns).toBe(2);
-  expect(desktopLayout.bounds[0].top).toBeCloseTo(desktopLayout.bounds[1].top, 0);
-  expect(desktopLayout.bounds[0].right).toBeLessThan(desktopLayout.bounds[1].left);
+  expect(desktopLayout.bounds[0].top).toBeCloseTo(
+    desktopLayout.bounds[1].top,
+    0,
+  );
+  expect(desktopLayout.bounds[0].right).toBeLessThan(
+    desktopLayout.bounds[1].left,
+  );
   for (const bounds of desktopLayout.bounds) {
     expect(bounds.right - bounds.left).toBeGreaterThan(300);
     expect(bounds.bottom).toBeGreaterThan(bounds.top);
@@ -214,7 +221,12 @@ test("playground panels and assessment results keep their intended geometry", as
       .filter(Boolean).length;
     const bounds = Array.from(element.children, (child) => {
       const rect = child.getBoundingClientRect();
-      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+      return {
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+      };
     });
     return { columns, bounds };
   });
@@ -274,10 +286,14 @@ test("keyboard focus is visible on the skip link and desktop navigation", async 
   };
 
   await page.keyboard.press("Tab");
-  await assertKeyboardFocusVisible(page.getByRole("link", { name: "Skip to content" }));
+  await assertKeyboardFocusVisible(
+    page.getByRole("link", { name: "Skip to content" }),
+  );
 
   await page.keyboard.press("Tab");
-  await assertKeyboardFocusVisible(page.getByRole("link", { name: /SupplyLens home/ }));
+  await assertKeyboardFocusVisible(
+    page.getByRole("link", { name: /SupplyLens home/ }),
+  );
 
   await page.keyboard.press("Tab");
   await assertKeyboardFocusVisible(
@@ -342,12 +358,16 @@ test("interactive boundaries and keyboard focus indicators meet non-text contras
       }
       const [red, green, blue] = channels.map((channel) => {
         const value = channel / 255;
-        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        return value <= 0.04045
+          ? value / 12.92
+          : ((value + 0.055) / 1.055) ** 2.4;
       });
       return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     };
 
-    const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
+    const values = [luminance(first), luminance(second)].sort(
+      (a, b) => b - a,
+    );
     return (values[0] + 0.05) / (values[1] + 0.05);
   };
 
@@ -359,13 +379,17 @@ test("interactive boundaries and keyboard focus indicators meet non-text contras
   const inputBorder = await artifactInput.evaluate(
     (element) => getComputedStyle(element).borderTopColor,
   );
-  expect(contrastRatio(inputBorder, "rgb(255, 255, 255)")).toBeGreaterThanOrEqual(3);
+  expect(
+    contrastRatio(inputBorder, "rgb(255, 255, 255)"),
+  ).toBeGreaterThanOrEqual(3);
 
   const desktopAction = page.locator(".topbar-links .nav-cta");
   const desktopBorder = await desktopAction.evaluate(
     (element) => getComputedStyle(element).borderTopColor,
   );
-  expect(contrastRatio(desktopBorder, "rgb(245, 247, 244)")).toBeGreaterThanOrEqual(3);
+  expect(
+    contrastRatio(desktopBorder, "rgb(245, 247, 244)"),
+  ).toBeGreaterThanOrEqual(3);
 
   await page.setViewportSize({ width: 375, height: 812 });
   const mobileDisclosure = page.locator(".mobile-navigation summary");
@@ -373,7 +397,9 @@ test("interactive boundaries and keyboard focus indicators meet non-text contras
   const mobileBorder = await mobileDisclosure.evaluate(
     (element) => getComputedStyle(element).borderTopColor,
   );
-  expect(contrastRatio(mobileBorder, "rgb(245, 247, 244)")).toBeGreaterThanOrEqual(3);
+  expect(
+    contrastRatio(mobileBorder, "rgb(245, 247, 244)"),
+  ).toBeGreaterThanOrEqual(3);
 
   await page.keyboard.press("Tab");
   const skipLink = page.getByRole("link", { name: "Skip to content" });
