@@ -66,7 +66,7 @@ test("renders the product homepage with valid metadata and landmarks", async ({
   }
 
   const favicon = page.locator('link[rel="icon"]');
-  await expect(favicon).toHaveAttribute("href", /favicon\\.svg$/);
+  await expect(favicon).toHaveAttribute("href", /favicon\.svg$/);
   const faviconHref = await favicon.getAttribute("href");
   const faviconResponse = await page.request.get(
     new URL(faviconHref!, page.url()).toString(),
