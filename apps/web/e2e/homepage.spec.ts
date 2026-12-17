@@ -227,9 +227,7 @@ test("keyboard focus is visible on the mobile navigation disclosure", async ({
   await assertKeyboardFocusVisible(page.getByRole("link", { name: /SupplyLens home/ }));
 
   await page.keyboard.press("Tab");
-  await assertKeyboardFocusVisible(
-    page.locator(".mobile-navigation summary"),
-  );
+  await assertKeyboardFocusVisible(page.locator(".mobile-navigation summary"));
 });
 
 test("interactive boundaries and keyboard focus indicators meet non-text contrast", async ({
