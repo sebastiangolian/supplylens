@@ -1,7 +1,7 @@
 """Artifact digest value object."""
 
-import re
 from dataclasses import dataclass
+import re
 
 from supplylens.domain.errors import DomainError, ErrorCode
 
