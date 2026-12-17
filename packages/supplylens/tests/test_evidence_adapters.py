@@ -2,8 +2,8 @@
 
 from supplylens.adapters.evidence import (
     AuthenticityStatus,
-    MAX_EVIDENCE_BYTES,
     EvidenceFormat,
+    MAX_EVIDENCE_BYTES,
     parse_cyclonedx,
     parse_evidence,
     parse_intoto_statement,
