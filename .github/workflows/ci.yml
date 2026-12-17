@@ -52,20 +52,6 @@ jobs:
       - name: Run formatting, lint, type checks, tests and production builds
         run: npm run check
 
-      - name: Export Prettier-formatted homepage sources for repair
-        if: always()
-        run: npx prettier --write apps/web/e2e/homepage.spec.ts apps/web/src/styles.css
-
-      - name: Upload formatted homepage sources for repair
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: homepage-formatted-sources
-          path: |
-            apps/web/e2e/homepage.spec.ts
-            apps/web/src/styles.css
-          retention-days: 1
-
       - name: Build the static app with the GitHub Pages project-site path
         run: npm run build:web
         env:
