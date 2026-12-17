@@ -74,7 +74,9 @@ test("renders the product homepage with valid metadata and landmarks", async ({
   expect(faviconResponse.ok()).toBeTruthy();
 });
 
-test("primary navigation reaches every product section and the playground", async ({
+test(
+  "primary navigation reaches every product section and the playground",
+  async ({
   page,
 }) => {
   await page.goto("./");
@@ -105,11 +107,19 @@ test("primary navigation reaches every product section and the playground", asyn
 test("every local anchor resolves to a unique element", async ({ page }) => {
   await page.goto("./");
 
-  const anchorAudit = await page.locator('a[href^="#"]').evaluateAll((links) => {
-    const ids = Array.from(document.querySelectorAll("[id]"), (element) => element.id);
+  const anchorAudit = await page
+    .locator('a[href^="#"]')
+    .evaluateAll((links) => {
+    const ids = Array.from(
+      document.querySelectorAll("[id]"),
+      (element) => element.id,
+    );
     const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
     const linksWithoutTargets = links
-      .map((link) => (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "")
+      .map(
+        (link) =>
+          (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "",
+      )
       .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
     return { duplicates, linksWithoutTargets };
   });
@@ -118,7 +128,9 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
   expect(anchorAudit.linksWithoutTargets).toEqual([]);
 });
 
-test("mobile navigation opens and follows the selected section", async ({ page }) => {
+test("mobile navigation opens and follows the selected section", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("./");
 
@@ -131,7 +143,9 @@ test("mobile navigation opens and follows the selected section", async ({ page }
   await expect(page.locator("#technology")).toBeInViewport();
 });
 
-test("the product journey opens the local playground and runs an example", async ({
+test(
+  "the product journey opens the local playground and runs an example",
+  async ({
   page,
 }) => {
   await page.goto("./");
@@ -143,10 +157,14 @@ test("the product journey opens the local playground and runs an example", async
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Run local assessment" }).click();
-  await expect(page.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Policy outcome:/ }),
+  ).toBeVisible();
 });
 
-test("playground panels and assessment results keep their intended geometry", async ({
+test(
+  "playground panels and assessment results keep their intended geometry",
+  async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -204,7 +222,9 @@ test("playground panels and assessment results keep their intended geometry", as
   expect(desktopResults!.x + desktopResults!.width).toBeLessThanOrEqual(
     desktopGrid!.x + desktopGrid!.width + 1,
   );
-  expect(desktopResults!.y).toBeGreaterThan(desktopGrid!.y + desktopGrid!.height);
+  expect(desktopResults!.y).toBeGreaterThan(
+    desktopGrid!.y + desktopGrid!.height,
+  );
 
   const reportDetails = results.locator("details");
   await reportDetails.locator("summary").click();
@@ -254,7 +274,9 @@ test("playground panels and assessment results keep their intended geometry", as
   await expect(reportPayload).toBeVisible();
 });
 
-test("keyboard focus is visible on the skip link and desktop navigation", async ({
+test(
+  "keyboard focus is visible on the skip link and desktop navigation",
+  async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -335,16 +357,22 @@ test("keyboard focus is visible on the mobile navigation disclosure", async ({
   };
 
   await page.keyboard.press("Tab");
-  await assertKeyboardFocusVisible(page.getByRole("link", { name: "Skip to content" }));
+  await assertKeyboardFocusVisible(
+    page.getByRole("link", { name: "Skip to content" }),
+  );
 
   await page.keyboard.press("Tab");
-  await assertKeyboardFocusVisible(page.getByRole("link", { name: /SupplyLens home/ }));
+  await assertKeyboardFocusVisible(
+    page.getByRole("link", { name: /SupplyLens home/ }),
+  );
 
   await page.keyboard.press("Tab");
   await assertKeyboardFocusVisible(page.locator(".mobile-navigation summary"));
 });
 
-test("interactive boundaries and keyboard focus indicators meet non-text contrast", async ({
+test(
+  "interactive boundaries and keyboard focus indicators meet non-text contrast",
+  async ({
   page,
 }) => {
   const contrastRatio = (first: string, second: string) => {
@@ -407,10 +435,14 @@ test("interactive boundaries and keyboard focus indicators meet non-text contras
   const focusOutline = await skipLink.evaluate(
     (element) => getComputedStyle(element).outlineColor,
   );
-  expect(contrastRatio(focusOutline, "rgb(245, 247, 244)")).toBeGreaterThanOrEqual(3);
+  expect(
+    contrastRatio(focusOutline, "rgb(245, 247, 244)"),
+  ).toBeGreaterThanOrEqual(3);
 });
 
-test("reduced motion disables smooth scrolling and shortens link transitions", async ({
+test(
+  "reduced motion disables smooth scrolling and shortens link transitions",
+  async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -424,7 +456,9 @@ test("reduced motion disables smooth scrolling and shortens link transitions", a
     transitionDuration: getComputedStyle(element).transitionDuration,
   }));
   expect(standardMotion.scrollBehavior).toBe("smooth");
-  expect(Number.parseFloat(standardMotion.transitionDuration)).toBeGreaterThan(0.1);
+  expect(
+    Number.parseFloat(standardMotion.transitionDuration),
+  ).toBeGreaterThan(0.1);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   const reducedMotion = await primaryLink.evaluate((element) => ({
@@ -433,7 +467,9 @@ test("reduced motion disables smooth scrolling and shortens link transitions", a
   }));
 
   expect(reducedMotion.scrollBehavior).toBe("auto");
-  expect(Number.parseFloat(reducedMotion.transitionDuration)).toBeLessThanOrEqual(
+  expect(
+    Number.parseFloat(reducedMotion.transitionDuration),
+  ).toBeLessThanOrEqual(
     0.00001,
   );
 });
@@ -450,14 +486,18 @@ for (const viewport of viewports) {
 
     const dimensions = await page.evaluate(() => {
       const viewportWidth = document.documentElement.clientWidth;
-      const overflowingElements = Array.from(document.body.querySelectorAll("*"))
+      const overflowingElements = Array.from(
+        document.body.querySelectorAll("*"),
+      )
         .map((element) => {
           const rect = element.getBoundingClientRect();
           return {
             element: element.tagName.toLowerCase(),
             id: element.id || undefined,
             className:
-              typeof element.className === "string" ? element.className : undefined,
+              typeof element.className === "string"
+                ? element.className
+                : undefined,
             left: Math.round(rect.left * 100) / 100,
             right: Math.round(rect.right * 100) / 100,
             width: Math.round(rect.width * 100) / 100,
