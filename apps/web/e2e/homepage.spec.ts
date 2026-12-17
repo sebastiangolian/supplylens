@@ -173,18 +173,37 @@ for (const viewport of viewports) {
     });
     await page.goto("./");
 
-    const dimensions = await page.evaluate(() => ({
-      documentWidth: document.documentElement.scrollWidth,
-      viewportWidth: document.documentElement.clientWidth,
-      bodyWidth: document.body.scrollWidth,
-    }));
+    const dimensions = await page.evaluate(() => {
+      const viewportWidth = document.documentElement.clientWidth;
+      const overflowingElements = Array.from(document.body.querySelectorAll("*"))
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            element: element.tagName.toLowerCase(),
+            id: element.id || undefined,
+            className: typeof element.className === "string" ? element.className : undefined,
+            left: Math.round(rect.left * 100) / 100,
+            right: Math.round(rect.right * 100) / 100,
+            width: Math.round(rect.width * 100) / 100,
+          };
+        })
+        .filter((element) => element.left < 0 || element.right > viewportWidth);
+
+      return {
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth,
+        bodyWidth: document.body.scrollWidth,
+        overflowingElements,
+      };
+    });
+    const overflowDiagnostics = JSON.stringify(dimensions, null, 2);
     expect(
       dimensions.documentWidth,
-      `doc ${dimensions.documentWidth}px > ${dimensions.viewportWidth}px`,
+      `Document exceeds viewport. Measurements: ${overflowDiagnostics}`,
     ).toBeLessThanOrEqual(dimensions.viewportWidth);
     expect(
       dimensions.bodyWidth,
-      `body ${dimensions.bodyWidth}px > ${dimensions.viewportWidth}px`,
+      `Body exceeds viewport. Measurements: ${overflowDiagnostics}`,
     ).toBeLessThanOrEqual(dimensions.viewportWidth);
 
     const accessibility = await new AxeBuilder({ page })
