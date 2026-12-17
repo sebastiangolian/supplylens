@@ -109,19 +109,19 @@ test("every local anchor resolves to a unique element", async ({ page }) => {
   const anchorAudit = await page
     .locator('a[href^="#"]')
     .evaluateAll((links) => {
-    const ids = Array.from(
-      document.querySelectorAll("[id]"),
-      (element) => element.id,
-    );
-    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-    const linksWithoutTargets = links
-      .map(
-        (link) =>
-          (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "",
-      )
-      .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
-    return { duplicates, linksWithoutTargets };
-  });
+      const ids = Array.from(
+        document.querySelectorAll("[id]"),
+        (element) => element.id,
+      );
+      const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+      const linksWithoutTargets = links
+        .map(
+          (link) =>
+            (link as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "",
+        )
+        .filter((id) => !id || !document.getElementById(decodeURIComponent(id)));
+      return { duplicates, linksWithoutTargets };
+    });
 
   expect(anchorAudit.duplicates).toEqual([]);
   expect(anchorAudit.linksWithoutTargets).toEqual([]);
@@ -336,20 +336,20 @@ test(
     const primaryLink = page.locator(".primary-link").first();
     await expect(primaryLink).toBeVisible();
 
-    const standardMotion = await page.evaluate((element) => ({
+    const standardMotion = await primaryLink.evaluate((element) => ({
       scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
       transitionDuration: getComputedStyle(element).transitionDuration,
-    }), await primaryLink.elementHandle());
+    }));
     expect(standardMotion.scrollBehavior).toBe("smooth");
     expect(
       Number.parseFloat(standardMotion.transitionDuration),
     ).toBeGreaterThan(0.1);
 
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const reducedMotion = await page.evaluate((element) => ({
+    const reducedMotion = await primaryLink.evaluate((element) => ({
       scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
       transitionDuration: getComputedStyle(element).transitionDuration,
-    }), await primaryLink.elementHandle());
+    }));
 
     expect(reducedMotion.scrollBehavior).toBe("auto");
     expect(
