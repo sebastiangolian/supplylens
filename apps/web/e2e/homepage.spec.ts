@@ -144,7 +144,9 @@ test("the product journey opens the local playground and runs an example", async
   await expect(page.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
 });
 
-test("playground panels and assessment results keep their intended geometry", async ({ page }) => {
+test("playground panels and assessment results keep their intended geometry", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
 
@@ -159,7 +161,12 @@ test("playground panels and assessment results keep their intended geometry", as
       .filter(Boolean).length;
     const bounds = Array.from(element.children, (child) => {
       const rect = child.getBoundingClientRect();
-      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+      return {
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+      };
     });
     return { columns, bounds };
   });
@@ -175,8 +182,12 @@ test("playground panels and assessment results keep their intended geometry", as
   await page.getByRole("button", { name: "Run local assessment" }).click();
   const results = page.locator(".playground-results");
   await expect(results).toBeVisible();
-  await expect(results.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
-  await expect(results.getByRole("button", { name: "Download JSON report" })).toBeVisible();
+  await expect(
+    results.getByRole("heading", { name: /Policy outcome:/ }),
+  ).toBeVisible();
+  await expect(
+    results.getByRole("button", { name: "Download JSON report" }),
+  ).toBeVisible();
 
   const desktopResults = await results.boundingBox();
   const desktopGrid = await grid.boundingBox();
@@ -215,7 +226,9 @@ test("playground panels and assessment results keep their intended geometry", as
     expect(bounds.right).toBeLessThanOrEqual(375);
     expect(bounds.bottom).toBeGreaterThan(bounds.top);
     if (index > 0) {
-      expect(bounds.top).toBeGreaterThanOrEqual(mobileLayout.bounds[index - 1].bottom);
+      expect(bounds.top).toBeGreaterThanOrEqual(
+        mobileLayout.bounds[index - 1].bottom,
+      );
     }
   }
 
@@ -223,7 +236,9 @@ test("playground panels and assessment results keep their intended geometry", as
   expect(mobileResults).not.toBeNull();
   expect(mobileResults!.x).toBeGreaterThanOrEqual(0);
   expect(mobileResults!.x + mobileResults!.width).toBeLessThanOrEqual(375);
-  await expect(results.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
+  await expect(
+    results.getByRole("heading", { name: /Policy outcome:/ }),
+  ).toBeVisible();
   await expect(reportPayload).toBeVisible();
 });
 
