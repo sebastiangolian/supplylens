@@ -1,4 +1,4 @@
-# Security, privacy and trust boundaries
+# SupplyLens security, privacy and trust boundaries
 
 **Status:** Security description of the current implementation, with future controls explicitly marked as not implemented.  
 **Related:** [Implemented architecture](IMPLEMENTED_ARCHITECTURE.md), [playground execution boundary](DEMO_PLAYGROUND.md), [API and JSON contracts](API_CONTRACTS.md), [security policy](../SECURITY.md), [documentation index](README.md).
