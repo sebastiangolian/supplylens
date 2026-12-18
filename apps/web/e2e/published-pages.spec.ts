@@ -266,10 +266,7 @@ test(
       scale: "css",
     });
 
-    expect(
-      consoleErrors,
-      "browser console must not contain errors",
-    ).toEqual([]);
+    expect(consoleErrors, "browser console must not contain errors").toEqual([]);
     expect(pageErrors, "uncaught page errors must not occur").toEqual([]);
     expect(failedRequests, "browser requests must not fail").toEqual([]);
     expect(
