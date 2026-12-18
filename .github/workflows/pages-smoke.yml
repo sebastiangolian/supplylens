@@ -55,3 +55,15 @@ jobs:
         env:
           CI: "true"
           PAGES_BASE_URL: https://sebastiangolian.github.io/test/
+
+      - name: Upload Playwright screenshots, traces and reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: published-pages-smoke-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            test-results/
+            playwright-report/
+            playwright-results.json
+          if-no-files-found: warn
+          retention-days: 30
