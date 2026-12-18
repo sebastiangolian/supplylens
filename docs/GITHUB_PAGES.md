@@ -55,6 +55,8 @@ After the PR is merged and a successful deployment triggers the smoke workflow, 
 
 If a future Pages run is blocked because Pages is disabled or its source is not configured, the repository owner must perform this exact action: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Until that is corrected and the deployment plus live browser smoke test succeed, report the deployment as **unverified**.
 
+For the detailed run IDs, commit, test conclusions, artifact references and explicit verification status, see the [Pages release verification report](PAGES_VERIFICATION.md).
+
 ## Local production build
 
 For a project site, build and validate using the intended non-root base path:
