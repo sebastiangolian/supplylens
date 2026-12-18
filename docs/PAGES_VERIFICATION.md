@@ -59,3 +59,26 @@ Until the blocker is resolved, a successful deployment is recorded, and the live
 ## Acceptance condition
 
 Release verification is complete only after a smoke workflow run against the deployed commit has conclusion **success**, and its retained artifact is downloadable and contains the desktop/mobile screenshots plus HTML and JSON reports. Update this report with that run ID, deployed SHA and artifact reference after the run exists.
+
+
+## Update: PR #52 verification attempt (18 December 2026)
+
+The dedicated smoke-test implementation is still under review in [PR #52](https://github.com/sebastiangolian/test/pull/52), branch `test/issue-14-published-pages-smoke`, HEAD `c3c219616447b2c4491e9378df3b60bf748a2b30`. The PR is **OPEN / NOT MERGED**. Therefore the following checks are not production smoke-test evidence.
+
+| Workflow / run | Result | Verified details |
+|---|---|---|
+| [GitHub Pages — 50249035003](https://github.com/sebastiangolian/test/actions/runs/50249035003) | Workflow **success**, deploy job **skipped** | `Build and validate static site` succeeded (job 154979751541); `Deploy GitHub Pages` was skipped (job 154979876513). No new deployment was made. |
+| [SupplyLens application CI — 50249034959](https://github.com/sebastiangolian/test/actions/runs/50249034959) | **failure** | Homepage browser/accessibility/responsive job 154979714129 succeeded; application quality/links/production-build job 154979714702 failed. The earlier inspected failure was Prettier formatting in `apps/web/e2e/published-pages.spec.ts`. |
+| [Documentation validation — 50249034940](https://github.com/sebastiangolian/test/actions/runs/50249034940) | **success** | Documentation validation completed. |
+| [Secret scanning — 50249035043](https://github.com/sebastiangolian/test/actions/runs/50249035043) | **success** | Secret scanning completed; artifact is unrelated to browser evidence. |
+| [Dependency vulnerability scan — 50249034932](https://github.com/sebastiangolian/test/actions/runs/50249034932) | **in progress at last inspection** | No browser evidence. |
+
+### Artifact inventory for the PR attempt
+
+The artifact inventory for the current PR HEAD contained only `secret-scan-reports`, artifact ID `17205192041`, attached to run `50249035043`. No `published-pages-smoke-evidence-*` artifact exists for this commit. In particular, there are no retrievable desktop/mobile screenshots, Playwright HTML report, JSON result file, or Playwright trace from a production smoke run.
+
+The existing successful deployment remains the earlier deployment from `main` commit `650f498346a49a8c61b4fcb63c7bed48546c4997`, Pages run [50246943544](https://github.com/sebastiangolian/test/actions/runs/50246943544), with successful deploy job 154972918772 and Pages artifact [17204209906](https://github.com/sebastiangolian/test/actions/runs/50246943544). This is a real deployment record, but it predates PR #52 and does not validate the new smoke suite.
+
+**Current conclusion: INCOMPLETE.** The PR's Pages workflow did not deploy, the application CI has a failing quality/build job, and the production Playwright smoke workflow has not produced a run or evidence artifact. Do not infer a successful smoke test from the successful homepage browser job: that job is part of the ordinary application CI, not the dedicated production-URL smoke test.
+
+Issue [#14](https://github.com/sebastiangolian/test/issues/14) remains **OPEN** because its acceptance criteria are not met. Do not close it until the PR is merged, the deployment from the updated default branch succeeds, the dedicated Playwright smoke test against the live URL succeeds, and the retained artifact is verified to contain desktop/mobile screenshots and the HTML/JSON evidence (plus any generated traces).
