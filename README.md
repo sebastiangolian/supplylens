@@ -2,90 +2,197 @@
 
 **Understand the evidence behind a software artifact.**
 
-SupplyLens is an open-source, local-first software supply-chain evidence analyzer. It is designed to help maintainers and consumers inspect whether SBOMs, build provenance and signing evidence relate to one exact artifact, what checks were actually performed, and why a declared release policy passed, failed or remained inconclusive.
+SupplyLens is an open-source, local-first software supply-chain evidence analyzer. It helps developers inspect whether SBOM and build-provenance documents refer to the same artifact, understand which checks actually ran, and evaluate a small declarative policy without confusing structural validation or digest matching with signer authenticity.
 
-> **Project status:** the repository now includes an immutable Python domain model, deterministic assessment pipeline, supported-subset evidence adapters, declarative policy evaluation, versioned assessment/digest reporting, and a browser-only TypeScript playground for local SHA-256 and constrained evidence/policy processing. Native signature, certificate-chain and transparency-log verification must be treated as a separate capability and is not performed by the browser demo. See the [implemented domain model and API](docs/DOMAIN_MODEL.md) for exact coverage and limitations.
+- **Live browser playground:** [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/)
+- **Source repository:** [github.com/sebastiangolian/test](https://github.com/sebastiangolian/test)
+- **License:** [MIT](LICENSE)
 
-## Why SupplyLens?
+The GitHub Pages deployment is backed by a successful deployment run for commit [07e84b5](https://github.com/sebastiangolian/test/commit/07e84b5d689cd4ad751e4b575bf8832be57ff20a) on 17 December 2026. The demo is a static browser application; it does not call a hosted SupplyLens API.
 
-A software release may include several independent evidence documents: an SBOM, build provenance and a signature/attestation. Individually well-formed documents can still refer to another artifact, assert an unexpected identity, omit required claims or fail a consumer's policy.
+> **Current implementation, not the end-state vision:** SupplyLens has a Python domain/application library, supported-subset evidence adapters, deterministic policy evaluation and report serialization, plus a React browser playground that computes SHA-256 locally. Native Sigstore signature, certificate-chain and transparency-log verification are **not implemented**. The Python CLI is currently informational, not an end-to-end assessment command.
 
-SupplyLens is intended to make those distinctions visible. It is an evidence-correlation layer, not an artifact registry, SBOM generator, vulnerability scanner, malware detector or universal software-safety certification.
+## The problem
 
-Core principles:
+A software release can be accompanied by an SBOM, build provenance and signing material. Those documents can be individually well-formed and still describe a different artifact, omit required evidence, use unsupported formats or make identity claims that have not been authenticated.
 
-- **Artifact-specific:** assessments are scoped to the exact artifact and its digest.
-- **Evidence before assertion:** show the checks and source evidence behind each conclusion.
-- **Explicit trust:** signer identity, issuer, trust roots and policy are configuration, never hidden defaults.
-- **Unknown is not safe:** missing and unsupported evidence are not treated as successful verification.
-- **Reproducible:** equivalent normalized inputs and configuration should produce equivalent reports.
-- **Local-first:** process user-selected artifacts locally by default, without a hosted account or telemetry.
-- **Honest browser demo:** distinguish real browser-side computation from illustrative signature scenarios and native cryptographic verification.
+SupplyLens makes these distinctions explicit:
+
+- **What was parsed and validated?** Only the documented subset of each supported format.
+- **Does the evidence describe this artifact?** Compare the evidence subject SHA-256 with the artifact digest where the runtime can compute or accept it.
+- **What does policy conclude?** Evaluate explicit, constrained rules and preserve failed, missing, unknown and unsupported outcomes.
+- **What was not checked?** Report capability boundaries rather than implying trust.
+
+SupplyLens is an evidence-correlation and policy-explanation tool. It is not an SBOM generator, vulnerability scanner, malware detector, artifact registry or universal software-safety certification.
+
+## Implemented capabilities
+
+### Python package
+
+The Python library currently provides:
+
+- immutable domain values and validation for artifact, digest, evidence, policy and assessment facts;
+- an in-memory application pipeline with explicit processing outcomes;
+- supported-subset JSON adapters for SPDX 2.3, CycloneDX 1.5/1.6, in-toto Statement v1 and SLSA Provenance v1;
+- normalization and comparison of supplied artifact/evidence digest values;
+- deterministic declarative policy evaluation;
+- versioned assessment/digest report projection and canonical JSON serialization;
+- stable error and diagnostic codes.
+
+The Python package does **not** currently hash artifact files, read artifact/evidence files as an end-to-end assessment workflow, or verify signatures. Its digest model validates and normalizes supplied digest values; it does not calculate them from bytes.
+
+### Browser playground
+
+The [live playground](https://sebastiangolian.github.io/test/) runs in the visitor's browser and currently provides:
+
+- local artifact selection or editable artifact text;
+- real SHA-256 calculation over the selected bytes using the browser Web Crypto API;
+- JSON parsing and validation of the interactive CycloneDX and in-toto/SLSA evidence subsets;
+- evidence-subject digest comparison against the digest calculated for the current artifact;
+- constrained, deterministic policy evaluation;
+- per-check explanations, execution trace and JSON report export.
+
+The browser demo does not upload the selected artifact to a SupplyLens backend. Its sample evidence is educational fixture data, not evidence from a real publisher or build.
+
+### Supported evidence subsets
+
+| Format | Implemented subset | Important boundary |
+|---|---|---|
+| SPDX | SPDX 2.3 JSON | Python adapter; exactly one described package is used as the artifact subject; SHA-256 subject checksum extraction |
+| CycloneDX | JSON 1.5 and 1.6 | `metadata.component` is the subject; SHA-256 subject hashes |
+| in-toto | Statement v1 | One subject, SHA-256 digest and object-valued predicate; unsupported predicate semantics remain unsupported |
+| SLSA | Provenance v1 predicate in an in-toto Statement v1 | One subject plus required build type and builder identifier |
+
+These are intentionally bounded subsets, not claims of complete conformance to the upstream standards. The browser playground currently exposes CycloneDX and SLSA/in-toto editors; SPDX support is in the Python adapter, not an interactive browser input.
+
+## Trust boundary and limitations
+
+| Capability | Python library | Browser playground | CLI |
+|---|---|---|---|
+| Validate/normalize supplied digest values | Yes | Yes | No assessment workflow |
+| Hash selected artifact bytes | No | Yes, SHA-256 via Web Crypto | No |
+| Parse supported evidence subsets | Yes | Yes, narrower interactive subset | No assessment workflow |
+| Compare evidence subject digest with artifact digest | Yes, supplied values | Yes, against locally computed digest | No assessment workflow |
+| Evaluate declarative policy | Yes | Yes, constrained demo rules | No assessment workflow |
+| Export assessment JSON | Library serializer | Browser-demo report download | No report command |
+| Verify Sigstore signature/certificate chain | No | No | No |
+| Verify Rekor inclusion/trusted roots | No | No | No |
+| Authenticate issuer/signer identity | No | No; issuer rule remains `unknown` | No |
+| Local HTTP API / hosted backend | No | No backend required | No |
+
+Important interpretation rules:
+
+- A successful JSON parse is not schema or semantic validation.
+- A supported document is not automatically bound to the selected artifact.
+- A digest match establishes equality of the compared digest values; it does not authenticate the producer.
+- A provenance builder or issuer string is a claim, not proof of identity.
+- The browser's signature controls are illustrative UI state only; they do not participate in assessment or establish cryptographic validity.
+- The browser report identifies its execution mode as `browser_demo` and cryptographic verification as `not_performed`.
+- A policy pass is not a statement that software is benign, vulnerability-free or safe to execute.
+
+The browser currently limits an artifact to **10 MiB**, each evidence document to **2 MiB**, the policy document to **1 MiB**, and the policy to **100 rules**. The current workspace exposes up to two evidence documents. Web Crypto must be available in the browser context.
+
+## Screenshots and demo
+
+Try the deployed application directly: **[Open the SupplyLens playground](https://sebastiangolian.github.io/test/)**.
+
+There are currently no committed, verifiable screenshot or demo-GIF assets in the repository. No mock image is presented as a product screenshot. A screenshot should be added once an actual browser capture of the deployed interface is available.
 
 ## Architecture
 
-The repository is a monorepo with explicit runtime boundaries:
+SupplyLens is a monorepo with two separate execution paths:
 
-| Area | Responsibility |
+```text
+.
+├── apps/web/                 # React + TypeScript browser playground
+├── packages/supplylens/      # Python domain/application package and CLI
+├── contracts/                # Versioned JSON Schemas and examples
+├── fixtures/                 # Deterministic test evidence and artifacts
+├── tests/                    # Cross-runtime and end-to-end tests
+├── docs/                     # Architecture, domain, security and roadmap
+├── research/                 # Product and opportunity research
+├── scripts/                  # Site and repository validation
+├── .github/workflows/        # CI, documentation, research and Pages
+├── pyproject.toml            # Python package and tooling
+├── package.json              # Root JavaScript workspace commands
+└── uv.lock / package-lock.json
+```
+
+- **Python path:** domain model → application pipeline → evidence adapters / policy engine → report projection and serialization.
+- **Browser path:** React UI → browser-only engine → Web Crypto and supported-subset evidence/policy checks → browser-demo report.
+- **Contracts and fixtures:** shared versioned shapes and deterministic examples help keep runtimes aligned where their capabilities overlap.
+
+The browser app does not call the Python package or a local/hosted HTTP API. The architecture documents include future design proposals; they must not be read as proof that the proposed API or native verifier already exists.
+
+Further reading: [Product specification](docs/PRODUCT_SPEC.md) · [Domain model](docs/DOMAIN_MODEL.md) · [Architecture](docs/ARCHITECTURE.md) · [Repository structure](docs/REPOSITORY_STRUCTURE.md) · [Playground execution boundary](docs/DEMO_PLAYGROUND.md) · [Security and reliability](docs/SECURITY_RELIABILITY.md) · [Roadmap](docs/ROADMAP.md) · [Architecture decisions](docs/adr/).
+
+## Technology stack
+
+| Area | Technology |
 |---|---|
-| `packages/supplylens/` | Python domain/application package and CLI; future native evidence adapters and cryptographic verification |
-| `apps/web/` | React + TypeScript UI and static GitHub Pages playground |
-| `contracts/` | Versioned, language-neutral JSON Schemas and examples shared across runtimes |
-| `fixtures/` | Deterministic test evidence and artifact fixtures; never production trust material |
-| `tests/` | Cross-runtime conformance and end-to-end tests |
-| `docs/adr/` | Accepted architecture decisions |
+| Native library | Python 3.12+, setuptools, uv |
+| Browser UI | React 19, TypeScript 6, Vite 8 |
+| Browser integrity hashing | Web Crypto API |
+| Python quality | pytest, Ruff, mypy |
+| Web quality | Vitest, ESLint, Prettier, TypeScript |
+| CI / publishing | GitHub Actions, GitHub Pages |
+| Contracts | JSON Schema |
 
-The Python core is the authoritative native path. CLI and any future local API should use the same application services. The browser application is a separate, bounded runtime: the planned Pages demo can perform local SHA-256, supported-subset validation, subject matching and constrained demo-policy evaluation, but it does not perform native Sigstore certificate-chain or transparency-log verification and must not claim that it does.
-
-Read the [product specification](docs/PRODUCT_SPEC.md), [technical architecture](docs/ARCHITECTURE.md), [repository structure](docs/REPOSITORY_STRUCTURE.md), [demo boundary](docs/DEMO_PLAYGROUND.md), [security and reliability requirements](docs/SECURITY_RELIABILITY.md) and [implementation roadmap](docs/ROADMAP.md) for details. The six accepted decisions are in [docs/adr](docs/adr/).
+Dependency versions are locked in `uv.lock` and `package-lock.json`.
 
 ## Requirements
 
-- Python **3.12+**
-- [uv](https://docs.astral.sh/uv/) for reproducible Python environments and builds
-- Node.js **22.13+**
-- npm **10.9+**
-
-Versions of project dependencies are pinned in `pyproject.toml` / `uv.lock` and the npm manifests / `package-lock.json`.
+- Python **3.12 or newer**
+- [uv](https://docs.astral.sh/uv/)
+- Node.js **22.13 or newer**
+- npm **10.9 or newer**
 
 ## Quick start
 
-Clone the repository, then from its root:
+Clone the repository and enter its root directory:
 
 ```bash
+git clone https://github.com/sebastiangolian/test.git
+cd test
 npm ci
 uv sync --locked --all-groups
 ```
 
-Start the web development server:
+Start the browser application:
 
 ```bash
 npm run dev
 ```
 
-The Python package and CLI can be exercised in the managed environment:
+Vite prints the local development URL in the terminal. The browser playground runs independently of the Python package; no API key or backend is required.
+
+Inspect the currently available Python CLI:
 
 ```bash
 uv run supplylens --help
+uv run supplylens --version
+uv run supplylens info
 ```
+
+The CLI currently provides help, version and informational output. It does not expose an `assess` command.
 
 ## Commands
 
-Run these commands from the repository root.
+Run root commands from the repository root.
 
-| Command | Description |
+| Command | Purpose |
 |---|---|
-| `npm run dev` | Start the Vite development server for the web workspace |
+| `npm run dev` | Start the Vite development server |
 | `npm run preview` | Preview the production web build |
 | `npm run format` | Apply Prettier and Ruff formatters |
 | `npm run format:check` | Check formatting without modifying files |
 | `npm run lint` | Run ESLint and Ruff |
-| `npm run typecheck` | Run TypeScript and mypy checks |
+| `npm run typecheck` | Run TypeScript and strict mypy |
 | `npm run test` | Run Vitest and pytest |
-| `npm run build` | Build the static web application and Python distributions |
-| `npm run check` | Run the complete formatting, lint, type, test and build gate |
+| `npm run build` | Build the static web app and Python distributions |
+| `npm run check` | Run the complete format, lint, type, test and build gate |
 
-Python-specific commands:
+Useful focused Python commands:
 
 ```bash
 uv run ruff check packages/supplylens
@@ -95,40 +202,19 @@ uv run pytest
 uv build
 ```
 
-## Configuration and GitHub Pages
+## Tests and continuous integration
 
-The product identity and deployment path are configuration values, not assumptions based on this repository's temporary name.
+The root `npm run check` command runs:
 
-For a local web build, Vite reads the following optional variables:
+1. Prettier and Ruff formatting checks;
+2. ESLint and Ruff linting;
+3. TypeScript and mypy type checks;
+4. Vitest and pytest suites;
+5. the web production build and Python distribution build.
 
-- `VITE_APP_NAME` — display name; defaults to `SupplyLens`.
-- `VITE_BASE_PATH` — absolute deployment path beginning with one slash; defaults to `/`. A trailing slash is normalized.
+GitHub Actions also runs separate documentation and research validation, browser/accessibility checks and the GitHub Pages build/deployment workflow. Pull-request validation builds the site but does not publish it; deployment runs on pushes to `main`.
 
-Example:
-
-```bash
-VITE_APP_NAME="SupplyLens Preview" VITE_BASE_PATH="/preview/" npm run build:web
-```
-
-The static frontend build is prepared for GitHub Pages through the configurable base path. The built app must be served under the configured base path (including when the repository name changes) and does not require a Python server.
-
-### One-time GitHub Pages owner setting
-
-Before the repository's first GitHub Pages deployment, a repository administrator must select:
-
-**Settings → Pages → Build and deployment → Source → GitHub Actions**
-
-This is a one-time repository setting. The deployment workflow does not change repository settings automatically. Selecting this source enables GitHub Actions to publish the Pages artifact when the deployment workflow runs on the default branch. Pull-request validation does not publish the site.
-
-This documentation describes the required configuration only; it does not assert that the Pages site has been published or is currently live. Successful publication must be verified separately from workflow configuration.
-
-Do not place secrets in `VITE_*` variables: Vite embeds these values into public client-side assets.
-
-## Testing and CI
-
-GitHub Actions runs the application quality workflow on pull requests and branch pushes. It uses npm and uv caches, locked dependency installation, read-only repository permissions and the same root quality gate documented above.
-
-The full local equivalent is:
+To reproduce the main local quality gate:
 
 ```bash
 npm ci
@@ -136,23 +222,48 @@ uv sync --locked --all-groups
 npm run check
 ```
 
-The repository also retains separate documentation and research validation workflows; application changes should not weaken or replace those checks.
+## GitHub Pages deployment
+
+The live static site is published at [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/).
+
+The Pages workflow uses the base path supplied by GitHub Pages. For a local preview build under a non-root path, for example:
+
+```bash
+VITE_BASE_PATH=/supplylens-preview/ npm run build:web
+python scripts/validate_site.py --base-path /supplylens-preview/
+```
+
+A repository administrator must configure **Settings → Pages → Build and deployment → Source → GitHub Actions** before the first deployment. The successful deployment linked above confirms that this configuration was already effective for that deployment.
+
+Do not put secrets in `VITE_*` variables: Vite embeds them in public client-side assets.
 
 ## Security and privacy
 
-- Do not commit credentials, API tokens, private keys, real private artifacts or production trust roots.
-- Local environment files are ignored by Git; commit only non-secret examples.
-- Treat evidence documents, manifests, archives and policies as untrusted input.
-- Never treat parser success, evidence presence or digest matching as proof of signer authenticity.
-- Keep `verified`, `passed`, `failed`, `missing`, `unknown`, `unsupported`, `error` and `not_applicable` semantically distinct.
-- The browser demo must explicitly identify simulated signature outcomes and its cryptographic limitations.
-- Keep default workflows local and free of telemetry or implicit network uploads.
+- Treat artifact, evidence and policy inputs as untrusted.
+- Do not commit credentials, private keys, production trust roots, private artifacts or personal data.
+- The browser demo processes visitor-selected artifact bytes locally and does not upload them to a SupplyLens backend.
+- Do not infer signer authenticity from parser success, evidence presence, a digest match or an editable identity claim.
+- Keep `passed`, `failed`, `missing`, `unknown`, `unsupported`, `error` and `not_applicable` distinct.
+- Do not treat policy success as a universal software-safety verdict.
 
-See [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [security/reliability requirements](docs/SECURITY_RELIABILITY.md).
+See [SECURITY.md](SECURITY.md) for vulnerability reporting and supported security practices.
+
+## Roadmap
+
+The [implementation roadmap](docs/ROADMAP.md) is a plan, not a feature list. The current delivered slice includes the Python domain/application baseline and a limited browser playground. The following remain future work or are not yet available as end-to-end product workflows:
+
+- native artifact-file hashing and file-based assessment workflow in Python;
+- native Sigstore verification with explicit identity, issuer and trust configuration;
+- certificate-chain, transparency-log and trusted-root verification;
+- a usable assessment CLI and optional local HTTP API;
+- broader standard/version coverage and additional evidence integrations;
+- further hardening and release-readiness work.
+
+The roadmap's milestone exit criteria, not a UI control or architecture diagram, determine when a capability can be called complete.
 
 ## Contributing
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before making changes. Architectural changes to trust boundaries, evidence standards, policy semantics or deployment should be supported by an ADR.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before making changes. For changes to trust boundaries, supported standards, report semantics, policy behavior or deployment architecture, consult the accepted [Architecture Decision Records](docs/adr/).
 
 ## License
 
