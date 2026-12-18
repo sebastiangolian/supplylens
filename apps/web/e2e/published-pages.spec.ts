@@ -88,14 +88,18 @@ test(
       .locator("link[href], script[src], img[src]")
       .evaluateAll((elements) =>
         elements
-          .map((element) =>
-            element instanceof HTMLLinkElement
-              ? element.href
-              : element instanceof HTMLScriptElement ||
-                  element instanceof HTMLImageElement
-                ? element.src
-                : "",
-          )
+          .map((element) => {
+            if (element instanceof HTMLLinkElement) {
+              return element.href;
+            }
+            if (
+              element instanceof HTMLScriptElement ||
+              element instanceof HTMLImageElement
+            ) {
+              return element.src;
+            }
+            return "";
+          })
           .filter((url) => url.startsWith(window.location.origin)),
       );
     expect(
