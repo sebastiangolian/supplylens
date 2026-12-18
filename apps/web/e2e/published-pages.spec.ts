@@ -63,6 +63,15 @@ test("published GitHub Pages serves the product and completes a user-input asses
     }),
   ).toBeVisible();
 
+  await prepareDeterministicScreenshot(page);
+  await page.screenshot({
+    path: testInfo.outputPath("published-desktop-homepage.png"),
+    fullPage: true,
+    animations: "disabled",
+    caret: "hide",
+    scale: "css",
+  });
+
   const localAssets = await page.locator('link[href], script[src], img[src]').evaluateAll(
     (elements) =>
       elements
@@ -200,6 +209,18 @@ test("published homepage has no horizontal overflow at narrow mobile widths", as
 }, testInfo) => {
   test.skip(testInfo.project.name !== "published-mobile", "mobile-only layout assertion");
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  const initialResponse = await page.goto("./");
+  expect(initialResponse?.status()).toBe(200);
+  await prepareDeterministicScreenshot(page);
+  await page.screenshot({
+    path: testInfo.outputPath("published-mobile-homepage.png"),
+    fullPage: true,
+    animations: "disabled",
+    caret: "hide",
+    scale: "css",
+  });
+
   for (const width of [320, 360, 375, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     const response = await page.goto("./");
@@ -221,15 +242,4 @@ test("published homepage has no horizontal overflow at narrow mobile widths", as
     ).toBeLessThanOrEqual(dimensions.viewport);
   }
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  const finalResponse = await page.goto("./");
-  expect(finalResponse?.status()).toBe(200);
-  await prepareDeterministicScreenshot(page);
-  await page.screenshot({
-    path: testInfo.outputPath("published-mobile-homepage.png"),
-    fullPage: true,
-    animations: "disabled",
-    caret: "hide",
-    scale: "css",
-  });
 });
