@@ -77,21 +77,23 @@ npm run check
 
 It runs formatting checks, ESLint/Ruff, TypeScript/mypy, Vitest/pytest and both production builds. GitHub Actions additionally validates documentation, Mermaid diagrams, links, built Pages assets, browser journeys and accessibility. See the workflow files under [`.github/workflows/`](../.github/workflows/) and [quality gates](QUALITY_GATES.md).
 
-For documentation-specific local validation, use the commands present in the workflow:
+For documentation-specific local validation, reproduce the pinned tools used by `.github/workflows/docs-validation.yml`:
 
 ```bash
 python scripts/validate_docs.py
 npx --yes markdownlint-cli2@0.17.2 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+npm install --no-save --package-lock=false mermaid@12.4.1 jsdom@26.1.0 dompurify@3.3.1
 node scripts/validate_mermaid.mjs
-python scripts/validate_site.py --base-path /supplylens-preview/
 ```
 
-The site validator's final command checks the built output as well as local Markdown links, so build the web application first with the same base path:
+The site validator checks local Markdown links and generated HTML assets. It requires a production build first, using the same base path:
 
 ```bash
 VITE_BASE_PATH=/supplylens-preview/ npm run build:web
 python scripts/validate_site.py --base-path /supplylens-preview/
 ```
+
+To reproduce the separate browser CI job, follow the exact pinned Playwright setup in [frontend development](FRONTEND_DEVELOPMENT.md). Browser E2E is not an npm script and is not included in `npm run check`.
 
 ## Implementation rules
 
