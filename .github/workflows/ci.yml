@@ -60,6 +60,12 @@ jobs:
       - name: Install locked Python development dependencies
         run: uv sync --locked --all-groups
 
+      - name: Lint project documentation Markdown
+        run: npx --yes markdownlint-cli2@0.18.1
+
+      - name: Validate required documentation, contracts, roadmap and Mermaid content
+        run: python scripts/validate_docs.py
+
       - name: Run formatting, lint, type checks, tests and production builds
         run: npm run check
 
@@ -75,7 +81,7 @@ jobs:
         id: external_links_attempt_1
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --verbose --no-progress --accept 200,206,429,503 --max-concurrency 8 --max-retries 5 --retry-wait-time 3 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+          args: --verbose --no-progress --accept 200,206,429,503 --max-concurrency 8 --max-retries 5 --retry-wait-time 3 --timeout 20 README.md CONTRIBUTING.md SECURITY.md "research/*.md" "docs/**/*.md"
           fail: true
           lycheeVersion: v0.24.2
           token: ""
@@ -86,7 +92,7 @@ jobs:
         if: steps.external_links_attempt_1.outcome == 'failure'
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --verbose --no-progress --accept 200,206,429,503 --max-concurrency 8 --max-retries 5 --retry-wait-time 3 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+          args: --verbose --no-progress --accept 200,206,429,503 --max-concurrency 8 --max-retries 5 --retry-wait-time 3 --timeout 20 README.md CONTRIBUTING.md SECURITY.md "research/*.md" "docs/**/*.md"
           fail: true
           lycheeVersion: v0.24.2
           token: ""
@@ -96,7 +102,7 @@ jobs:
         if: steps.external_links_attempt_1.outcome == 'failure' && steps.external_links_attempt_2.outcome == 'failure'
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --verbose --no-progress --accept 200,206,429,503 --max-concurrency 8 --max-retries 5 --retry-wait-time 3 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+          args: --verbose --no-progress --accept 200,206,429,503 --max-concurrency 8 --max-retries 5 --retry-wait-time 3 --timeout 20 README.md CONTRIBUTING.md SECURITY.md "research/*.md" "docs/**/*.md"
           fail: true
           lycheeVersion: v0.24.2
           token: ""
