@@ -77,14 +77,16 @@ npm run check
 
 It runs formatting checks, ESLint/Ruff, TypeScript/mypy, Vitest/pytest and both production builds. GitHub Actions additionally validates documentation, Mermaid diagrams, links, built Pages assets, browser journeys and accessibility. See the workflow files under [`.github/workflows/`](../.github/workflows/) and [quality gates](QUALITY_GATES.md).
 
-For documentation-specific local validation, reproduce the pinned tools used by `.github/workflows/docs-validation.yml`:
+For documentation-specific local validation, use the same pinned Markdown linter and validation scripts as `.github/workflows/docs-validation.yml`:
 
 ```bash
 python scripts/validate_docs.py
-npx --yes markdownlint-cli2@0.17.2 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+npx --yes markdownlint-cli2@0.18.1
 npm install --no-save --package-lock=false mermaid@12.4.1 jsdom@26.1.0 dompurify@3.3.1
 node scripts/validate_mermaid.mjs
 ```
+
+The Markdown linter reads `.markdownlint-cli2.jsonc`, which scopes linting to the maintained README, contributor/security guides, research notes and developer documentation. The documentation workflow also checks external URLs with Lychee; that network check is performed in CI rather than required for an offline local run.
 
 The site validator checks local Markdown links and generated HTML assets. It requires a production build first, using the same base path:
 
