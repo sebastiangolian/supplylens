@@ -1,6 +1,6 @@
 # Python development
 
-SupplyLens requires Python 3.12 or newer. The repository pins the build backend and development tools in `pyproject.toml` and `uv.lock`.
+SupplyLens requires Python 3.12 or newer. The root `pyproject.toml` defines the package, its CLI entry point and the locked development dependency group; `uv.lock` records the resolved environment.
 
 ## Setup
 
@@ -8,10 +8,14 @@ Install [uv](https://docs.astral.sh/uv/) and run from the repository root:
 
 ```bash
 uv python install 3.12
-uv sync --locked
+uv sync --locked --all-groups
 ```
 
+The Python project currently has no runtime dependencies. The `dev` group contains the pinned pytest, Ruff and mypy tools.
+
 ## Quality checks
+
+Run these commands from the repository root:
 
 ```bash
 uv run ruff format packages/supplylens
@@ -21,17 +25,20 @@ uv run mypy
 uv run pytest
 ```
 
-Ruff provides deterministic formatting and lint rules. Mypy checks the typed package source in strict mode. Pytest runs the package smoke and CLI contract tests.
+Ruff formats and lints the package source. Mypy checks the configured package source in strict mode. Pytest discovers the suite under `packages/supplylens/tests`, as configured in `pyproject.toml`.
+
+For the cross-project blocking gate, use `npm run check`; it invokes the Python checks as part of the complete workspace validation.
 
 ## Package commands
 
 ```bash
+uv run supplylens --help
 uv run supplylens --version
 uv run supplylens info
 uv run python -m supplylens
 uv build
 ```
 
-The Python package intentionally has no runtime dependencies at this bootstrap stage. Development-only tools are installed from the locked `dev` dependency group. Add runtime dependencies only when a later implementation step needs them, justify them against the ADRs, and regenerate the lockfile with `uv lock`.
+The installed `supplylens` command and `python -m supplylens` expose the same informational CLI. Available behavior is limited to help, version and `info`; there is no `assess` command or file-based assessment workflow.
 
 Domain code belongs under `packages/supplylens/src/supplylens`; tests belong under `packages/supplylens/tests`. Keep domain modules independent from CLI, filesystem and transport concerns.
