@@ -357,9 +357,21 @@ test(
       ).toBeLessThanOrEqual(dimensions.viewport);
     }
 
-    expect(diagnostics.consoleErrors, "mobile browser console must not contain errors").toEqual([]);
-    expect(diagnostics.pageErrors, "mobile uncaught page errors must not occur").toEqual([]);
-    expect(diagnostics.failedRequests, "mobile browser requests must not fail").toEqual([]);
-    expect(diagnostics.badResponses, "mobile browser responses must not return HTTP errors").toEqual([]);
+    expect(
+      diagnostics.consoleErrors,
+      "mobile browser console must not contain errors",
+    ).toEqual([]);
+    expect(
+      diagnostics.pageErrors,
+      "mobile uncaught page errors must not occur",
+    ).toEqual([]);
+    expect(
+      diagnostics.failedRequests,
+      "mobile browser requests must not fail",
+    ).toEqual([]);
+    expect(
+      diagnostics.badResponses,
+      "mobile browser responses must not return HTTP errors",
+    ).toEqual([]);
   },
 );
