@@ -25,7 +25,9 @@ function captureBrowserDiagnostics(
   diagnosticsByTest.set(testInfo, diagnostics);
 
   page.on("console", (message) => {
-    if (message.type() === "error") diagnostics.consoleErrors.push(message.text());
+    if (message.type() === "error") {
+      diagnostics.consoleErrors.push(message.text());
+    }
   });
   page.on("pageerror", (error) => diagnostics.pageErrors.push(error.message));
   page.on("requestfailed", (failed) => {
@@ -221,8 +223,12 @@ test(
       ).toBe(200);
     }
 
-    const navigation = page.getByRole("navigation", { name: "Main navigation" });
-    const playgroundLink = navigation.getByRole("link", { name: /Open playground/ });
+    const navigation = page.getByRole("navigation", {
+      name: "Main navigation",
+    });
+    const playgroundLink = navigation.getByRole("link", {
+      name: /Open playground/,
+    });
     await expect(playgroundLink).toHaveAttribute("href", "#playground");
     await playgroundLink.click();
     await expect(page).toHaveURL(/#playground$/);
@@ -273,7 +279,9 @@ test(
     ).toBeVisible();
     await expect(result).toContainText(digest);
     await expect(result).toContainText("artifact-digest-matches-sbom");
-    await expect(result).toContainText("Cryptographic verification: not performed");
+    await expect(result).toContainText(
+      "Cryptographic verification: not performed",
+    );
 
     const report = result.locator("details");
     await report.locator("summary").click();
@@ -334,7 +342,10 @@ test(
     for (const width of [320, 360, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 844 });
       const response = await page.goto("./");
-      expect(response?.status(), `homepage should load at ${width}px`).toBe(200);
+      expect(
+        response?.status(),
+        `homepage should load at ${width}px`,
+      ).toBe(200);
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
@@ -346,11 +357,15 @@ test(
       }));
       expect(
         dimensions.document,
-        `document overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`,
+        `document overflows horizontally at ${width}px: ${JSON.stringify(
+          dimensions,
+        )}`,
       ).toBeLessThanOrEqual(dimensions.viewport);
       expect(
         dimensions.body,
-        `body overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`,
+        `body overflows horizontally at ${width}px: ${JSON.stringify(
+          dimensions,
+        )}`,
       ).toBeLessThanOrEqual(dimensions.viewport);
     }
 
