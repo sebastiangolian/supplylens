@@ -149,7 +149,8 @@ def test_digest_v1_projection_and_canonical_encoding() -> None:
         "algorithm": "sha256",
         "value": "ab" * 32,
     }
-    assert serialize_digest(digest) == '{"algorithm":"sha256","value":"abababababababababababababababababababababababababababababababab"}'
+    expected_json = '{"algorithm":"sha256","value":"' + "ab" * 32 + '"}'
+    assert serialize_digest(digest) == expected_json
 
 
 def test_report_serialization_is_stable_and_canonical() -> None:
