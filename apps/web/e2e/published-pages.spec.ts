@@ -38,7 +38,9 @@ test(
     page.on("pageerror", (error) => pageErrors.push(error.message));
     page.on("requestfailed", (failed) => {
       failedRequests.push(
-        `${failed.method()} ${failed.url()}: ${failed.failure()?.errorText ?? "request failed"}`,
+        `${failed.method()} ${failed.url()}: ${
+          failed.failure()?.errorText ?? "request failed"
+        }`,
 
       );
     });
