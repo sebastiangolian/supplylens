@@ -82,3 +82,32 @@ The existing successful deployment remains the earlier deployment from `main` co
 **Current conclusion: INCOMPLETE.** The PR's Pages workflow did not deploy, the application CI has a failing quality/build job, and the production Playwright smoke workflow has not produced a run or evidence artifact. Do not infer a successful smoke test from the successful homepage browser job: that job is part of the ordinary application CI, not the dedicated production-URL smoke test.
 
 Issue [#14](https://github.com/sebastiangolian/test/issues/14) remains **OPEN** because its acceptance criteria are not met. Do not close it until the PR is merged, the deployment from the updated default branch succeeds, the dedicated Playwright smoke test against the live URL succeeds, and the retained artifact is verified to contain desktop/mobile screenshots and the HTML/JSON evidence (plus any generated traces).
+
+## Final acceptance checkpoint — 18 December 2026
+
+This checkpoint supersedes earlier pending-status snapshots above. The latest inspected PR revision was `489e40ef19c4e0e98146b33e11b7fea5b85f83da` on `test/issue-14-published-pages-smoke`.
+
+### Pull request and checks
+
+[PR #52](https://github.com/sebastiangolian/test/pull/52) remains **OPEN / NOT MERGED**. The latest observed workflow results for that revision are:
+
+| Workflow | Run | Latest observed result | Notes |
+|---|---:|---|---|
+| SupplyLens application CI | [#993](https://github.com/sebastiangolian/test/actions/runs/50249370810) | **in progress** | Not a completed green check. |
+| SupplyLens documentation validation | [#347](https://github.com/sebastiangolian/test/actions/runs/50249370802) | **failure** | Markdown lint reported `MD012/no-multiple-blanks` at `docs/PAGES_VERIFICATION.md:63` (expected one consecutive blank line; found two). |
+| Research validation | [#313](https://github.com/sebastiangolian/test/actions/runs/50249370762) | **failure** | The same `MD012/no-multiple-blanks` finding was reported. |
+| Secret scanning | [#120](https://github.com/sebastiangolian/test/actions/runs/50249370801) | **success** | Completed successfully at the latest inspection. |
+| Dependency vulnerability scan | [#121](https://github.com/sebastiangolian/test/actions/runs/50249370698) | **in progress** | No final conclusion recorded. |
+| GitHub Pages | [#68](https://github.com/sebastiangolian/test/actions/runs/50249370695) | **success** | This PR-associated run is not proof of a new deployment from merged `main`; the PR remains unmerged. |
+
+### Production deployment and browser evidence
+
+The latest verified deployment from the default branch remains [GitHub Pages run #50246943544](https://github.com/sebastiangolian/test/actions/runs/50246943544), for `main` commit `650f498346a49a8c61b4fcb63c7bed48546c4997`. It predates PR #52. It does not contain the production Playwright smoke workflow introduced by that PR.
+
+No successful post-merge deployment exists because PR #52 is not merged. No dedicated production Playwright smoke run has been verified. Consequently, there is no verified smoke artifact containing desktop/mobile screenshots, an HTML report, JSON results, or Playwright traces. Do not treat the earlier `github-pages` deployment artifact as a substitute for this browser evidence.
+
+### Final acceptance decision
+
+**OVERALL STATUS: INCOMPLETE — ACCEPTANCE CRITERIA NOT MET.** The PR is open; documentation and research validation fail; other checks have not all completed successfully; and the required post-merge production smoke run and evidence artifact are absent.
+
+Issue [#14](https://github.com/sebastiangolian/test/issues/14) remains **OPEN**. It must not be closed until PR #52 is merged, the deployment from the updated `main` succeeds, the dedicated live-site Playwright smoke workflow succeeds against the published URL, and its downloadable artifact is inspected to confirm desktop/mobile screenshots, HTML report, JSON results and generated traces.
