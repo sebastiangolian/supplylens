@@ -157,13 +157,13 @@ test(
     const internalLinks = await page
       .locator("a[href]")
       .evaluateAll((anchors) =>
-      anchors
-        .map((anchor) => (anchor as HTMLAnchorElement).href)
-        .filter((href) => {
-          const url = new URL(href);
-          return url.origin === window.location.origin;
-        }),
-    );
+        anchors
+          .map((anchor) => (anchor as HTMLAnchorElement).href)
+          .filter((href) => {
+            const url = new URL(href);
+            return url.origin === window.location.origin;
+          }),
+      );
     expect(
       internalLinks.length,
       "the homepage should expose internal navigation",
