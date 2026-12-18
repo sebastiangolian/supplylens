@@ -7,9 +7,13 @@ async function prepareDeterministicScreenshot(page: import("@playwright/test").P
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
-      Array.from(document.images, (image) =>
-        image.decode().catch(() => undefined),
-      ),
+      Array.from(document.images, (image) => {
+        image.loading = "eager";
+        return image.decode();
+      }),
+    );
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );
   });
 }
