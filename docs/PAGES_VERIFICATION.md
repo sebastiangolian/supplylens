@@ -60,7 +60,6 @@ Until the blocker is resolved, a successful deployment is recorded, and the live
 
 Release verification is complete only after a smoke workflow run against the deployed commit has conclusion **success**, and its retained artifact is downloadable and contains the desktop/mobile screenshots plus HTML and JSON reports. Update this report with that run ID, deployed SHA and artifact reference after the run exists.
 
-
 ## Update: PR #52 verification attempt (18 December 2026)
 
 The dedicated smoke-test implementation is still under review in [PR #52](https://github.com/sebastiangolian/test/pull/52), branch `test/issue-14-published-pages-smoke`, HEAD `c3c219616447b2c4491e9378df3b60bf748a2b30`. The PR is **OPEN / NOT MERGED**. Therefore the following checks are not production smoke-test evidence.
