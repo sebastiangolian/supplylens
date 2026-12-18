@@ -106,9 +106,9 @@ SupplyLens is a monorepo with two separate execution paths:
 .
 ├── apps/web/                 # React + TypeScript browser playground
 ├── packages/supplylens/      # Python domain/application package and CLI
-├── contracts/                # Versioned JSON Schemas and examples
-├── fixtures/                 # Deterministic test evidence and artifacts
-├── tests/                    # Cross-runtime and end-to-end tests
+├── contracts/                # Versioned JSON Schemas, examples and test vectors
+├── packages/supplylens/tests/ # Python package tests
+├── apps/web/e2e/              # Playwright browser journeys
 ├── docs/                     # Architecture, domain, security and roadmap
 ├── research/                 # Product and opportunity research
 ├── scripts/                  # Site and repository validation
