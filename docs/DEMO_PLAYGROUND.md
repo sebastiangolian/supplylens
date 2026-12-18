@@ -335,6 +335,7 @@ npx playwright test --config apps/web/playwright.config.ts
 Playwright is configured with `screenshot: "only-on-failure"` and `trace: "retain-on-failure"`; it does not create a full-page screenshot for every viewport on every run. The job uploads `test-results/` and `playwright-report/` under the artifact name `homepage-browser-evidence` with 14-day retention when those paths exist. These CI artifacts are not committed product screenshots.
 
 The separate application quality job runs `npm run check`. That command covers formatting, lint, type checks, Vitest/pytest and production builds; it does not run Playwright.
+
 ## 11. Acceptance criteria
 
 The following are acceptance criteria for the complete playground experience. They are target requirements, not a claim that every workflow or E2E test is already implemented. The current delivered subset is described in [implemented architecture](IMPLEMENTED_ARCHITECTURE.md):
