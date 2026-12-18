@@ -1,7 +1,7 @@
 # GitHub Pages release verification report
 
 **Report date:** 18 December 2026  
-**Published URL:** https://sebastiangolian.github.io/test/  
+**Published URL:** [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/)  
 **Recorded deployment commit:** `650f498346a49a8c61b4fcb63c7bed48546c4997` (`main`)
 
 ## Status
