@@ -32,7 +32,13 @@ export default defineConfig({
   projects: [
     {
       name: "published-chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 1000 },
+        deviceScaleFactor: 1,
+        colorScheme: "light",
+        reducedMotion: "reduce",
+      },
     },
     {
       name: "published-mobile",
