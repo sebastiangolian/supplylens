@@ -1,7 +1,7 @@
 # SupplyLens — Execution Boundary and Demo Playground
 
 **Status:** Implemented capability boundary and roadmap notes  
-**Related documents:** [Product specification](PRODUCT_SPEC.md), [Technical architecture](ARCHITECTURE.md)  
+**Related documents:** [Product specification](PRODUCT_SPEC.md), [Implemented architecture](IMPLEMENTED_ARCHITECTURE.md), [Technical architecture proposal](ARCHITECTURE.md), [API and JSON contracts](API_CONTRACTS.md)  
 **Scope:** Define which results are genuinely computed, which require native cryptographic verification, and which are illustrative in the GitHub Pages playground.
 
 ## 1. Purpose and non-negotiable trust boundary
@@ -60,7 +60,7 @@ The browser workbench calls `assessBrowserInputWithTrace()` from `apps/web/src/f
 
 The current interactive evidence inputs are one CycloneDX SBOM editor and one SLSA/in-toto provenance editor. The generated payments-api examples are educational fixtures: names, component metadata, builder URL, build type, serial number and provenance claims are representative placeholders, not evidence from a real build or publisher. Their subject digest is calculated for the current sample bytes so visitors can exercise genuine digest matching. The digest-mismatch scenario deliberately inserts a fixed incorrect digest. Editing a fixture does not turn its claims into authenticated facts.
 
-The browser enforces a 25 MB artifact limit, a 2 MB per-evidence-document limit, a 256 KB policy limit, and a maximum of 100 policy rules. The current workspace supplies at most two evidence documents (SBOM and provenance); the engine also has a 100-document boundary. Web Crypto must be available in the browser context. If it is unavailable or fails, the assessment reports an error; no fallback or fabricated digest is used.
+The browser enforces a 10 MiB artifact limit, a 2 MiB per-evidence-document limit, a 10 MiB aggregate evidence limit, a 1 MiB policy limit, a maximum of 100 evidence documents and 100 policy rules. The evidence JSON editor accepts one document or a JSON array, subject to those engine limits. Web Crypto must be available in the browser context. If it is unavailable or fails, the assessment reports an error; no fallback or fabricated digest is used.
 
 ### Python package: real operations and current gaps
 
