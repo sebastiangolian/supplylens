@@ -71,7 +71,7 @@ To apply formatters, run `npm run format`. Focused scripts are also available in
 - Treat all supplied evidence and policies as untrusted input.
 - Do not equate parse success, evidence presence or digest matching with cryptographic authenticity.
 - Do not map `missing`, `unknown` or `unsupported` to `passed` or `verified`.
-- Browser-demo signature scenarios must remain visibly simulated. Native cryptographic verification belongs to the Python verifier path.
+- Browser-demo signature scenarios must remain visibly simulated. Native signature, certificate-chain and Sigstore verification are not implemented in the current Python or browser paths; do not describe them as available.
 - Do not add telemetry, upload workflows, implicit network access or executable policy scripts without an explicit product/architecture decision.
 
 ## Code style
