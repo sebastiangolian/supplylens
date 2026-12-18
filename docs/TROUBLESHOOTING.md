@@ -82,7 +82,14 @@ Do not skip or weaken a failing quality gate. Reproduce the issue and fix the un
 
 ### Mermaid validation fails
 
-Run `node scripts/validate_mermaid.mjs` after installing the locked npm dependencies. Check the syntax in the indicated fenced Mermaid block.
+The Mermaid validator uses pinned packages installed transiently by the documentation workflow; they are not part of the root npm lockfile. From the repository root, run:
+
+```bash
+npm install --no-save --package-lock=false mermaid@12.4.1 jsdom@26.1.0 dompurify@3.3.1
+node scripts/validate_mermaid.mjs
+```
+
+Check the syntax in the indicated fenced Mermaid block.
 
 ## GitHub Pages
 
