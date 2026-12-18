@@ -57,4 +57,4 @@ These automated checks reduce risk but do not prove that the project or its depe
 - GitHub Secret Scanning and private vulnerability reporting are GitHub repository features whose availability and enablement are controlled by repository settings. This project policy does not claim either feature is enabled.
 - Findings may require human triage. Do not suppress or ignore a finding without recording its identifier, affected dependency, rationale, and any compensating action in a reviewed change.
 
-For general usage, contribution and product security boundaries, see [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/SECURITY_RELIABILITY.md](docs/SECURITY_RELIABILITY.md).
+For the current implementation's threat model, local-processing behavior, cryptographic limitations and CI controls, see [Security, privacy and trust boundaries](docs/SECURITY_RELIABILITY.md). For setup and contribution practices, see [CONTRIBUTING.md](CONTRIBUTING.md).

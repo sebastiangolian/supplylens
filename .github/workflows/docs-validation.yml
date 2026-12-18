@@ -3,7 +3,7 @@ name: SupplyLens documentation validation
 on:
   push:
     branches:
-      - docs/supplylens-product-architecture
+      - "**"
   pull_request:
     branches:
       - main
@@ -51,7 +51,7 @@ jobs:
         run: python scripts/validate_docs.py
 
       - name: Lint Markdown
-        run: npx --yes markdownlint-cli2@0.17.2 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+        run: npx --yes markdownlint-cli2@0.18.1
 
       - name: Install pinned Mermaid parser and Node DOM
         run: npm install --no-save --package-lock=false mermaid@12.4.1 jsdom@26.1.0 dompurify@3.3.1
@@ -70,7 +70,7 @@ jobs:
       - name: Check local and external documentation links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+          args: --verbose --no-progress --accept 200,206,429,503 --max-retries 2 --timeout 20 README.md CONTRIBUTING.md SECURITY.md "research/*.md" "docs/**/*.md"
           fail: true
           lycheeVersion: v0.24.2
           token: ""
