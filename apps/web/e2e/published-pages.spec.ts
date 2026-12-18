@@ -301,8 +301,14 @@ test(
       diagnostics.consoleErrors,
       "browser console must not contain errors",
     ).toEqual([]);
-    expect(diagnostics.pageErrors, "uncaught page errors must not occur").toEqual([]);
-    expect(diagnostics.failedRequests, "browser requests must not fail").toEqual([]);
+    expect(
+      diagnostics.pageErrors,
+      "uncaught page errors must not occur",
+    ).toEqual([]);
+    expect(
+      diagnostics.failedRequests,
+      "browser requests must not fail",
+    ).toEqual([]);
     expect(
       diagnostics.badResponses,
       "browser responses must not return HTTP errors",
