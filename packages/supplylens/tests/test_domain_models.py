@@ -33,7 +33,9 @@ def test_domain_errors_expose_stable_codes_and_remain_value_errors() -> None:
 
 def test_evidence_subject_requires_unique_digest_algorithms() -> None:
     with pytest.raises(DomainError) as error:
-        EvidenceSubject((Digest("sha256", "aa" * 32), Digest("SHA256", "bb" * 32)))
+        EvidenceSubject(
+            (Digest("sha256", "aa" * 32), Digest("SHA256", "bb" * 32))
+        )
     assert error.value.code is ErrorCode.DUPLICATE_ID
 
 
