@@ -1,0 +1,93 @@
+name: Bug report
+description: Report a reproducible defect in SupplyLens.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, search existing issues and check the [troubleshooting guide](../../docs/TROUBLESHOOTING.md).
+        Do not include credentials, private keys, confidential artifacts, personal data or exploitable vulnerability details.
+        For suspected security vulnerabilities, follow [SECURITY.md](../../SECURITY.md) and use a private reporting channel. Do not file a public bug report containing vulnerability details.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A concise description of the defect.
+      placeholder: Describe the unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Provide minimal, non-sensitive steps and sanitized sample input where possible.
+      placeholder: |
+        1. Open ...
+        2. Enter ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include sanitized error messages if relevant.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Browser playground
+        - Python library
+        - CLI
+        - JSON Schema / contracts
+        - Documentation
+        - CI / build
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Release, branch or commit SHA.
+      placeholder: e.g. main @ abc1234
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser and relevant runtime versions.
+      placeholder: e.g. Ubuntu 24.04, Chrome 130, Python 3.12
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs or screenshots
+      description: Remove secrets, tokens, private URLs, private package names and sensitive metadata before attaching.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I searched for an existing issue.
+          required: true
+        - label: I removed credentials and sensitive/private data from this report.
+          required: true
+        - label: This is not a vulnerability disclosure; I will use the private security reporting process for security issues.
+          required: true
