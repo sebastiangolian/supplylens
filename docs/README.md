@@ -21,7 +21,7 @@ Start with the guide that matches your task:
 - [Domain model and assessment reports](DOMAIN_MODEL.md) — Python types, processing semantics and report shape.
 - [Repository structure](REPOSITORY_STRUCTURE.md) — repository layout and package boundaries.
 - [Playground execution boundary](DEMO_PLAYGROUND.md) — browser and Python capability distinctions.
-- [Security and reliability](SECURITY_RELIABILITY.md) — threat model, input handling and non-guarantees.
+- [Security, privacy and trust boundaries](SECURITY_RELIABILITY.md) — current threat model, local processing, crypto limits, input validation and CI security controls.
 - [Quality gates](QUALITY_GATES.md) — test and CI acceptance requirements.
 
 ## Product direction and decisions
