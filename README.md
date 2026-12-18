@@ -4,11 +4,11 @@
 
 SupplyLens is an open-source, local-first software supply-chain evidence analyzer. It helps developers inspect whether SBOM and build-provenance documents refer to the same artifact, understand which checks actually ran, and evaluate a small declarative policy without confusing structural validation or digest matching with signer authenticity.
 
-- **Live browser playground:** [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/)
+- **GitHub Pages URL (successful deployment recorded):** [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/)
 - **Source repository:** [github.com/sebastiangolian/test](https://github.com/sebastiangolian/test)
 - **License:** [MIT](LICENSE)
 
-The GitHub Pages deployment is backed by a successful deployment run for commit [07e84b5](https://github.com/sebastiangolian/test/commit/07e84b5d689cd4ad751e4b575bf8832be57ff20a) on 17 December 2026. The demo is a static browser application; it does not call a hosted SupplyLens API.
+A successful GitHub Pages deployment is recorded for commit [07e84b5](https://github.com/sebastiangolian/test/commit/07e84b5d689cd4ad751e4b575bf8832be57ff20a) on 17 December 2026. This is deployment evidence for that commit, not an independent browser smoke test of the current page. The demo is a static browser application; it does not call a hosted SupplyLens API.
 
 > **Current implementation, not the end-state vision:** SupplyLens has a Python domain/application library, supported-subset evidence adapters, deterministic policy evaluation and report serialization, plus a React browser playground that computes SHA-256 locally. Native Sigstore signature, certificate-chain and transparency-log verification are **not implemented**. The Python CLI is currently informational, not an end-to-end assessment command.
 
@@ -43,7 +43,7 @@ The Python package does **not** currently hash artifact files, read artifact/evi
 
 ### Browser playground
 
-The [live playground](https://sebastiangolian.github.io/test/) runs in the visitor's browser and currently provides:
+The published Pages application at [the project URL](https://sebastiangolian.github.io/test/) is designed to run in the visitor's browser and provides:
 
 - local artifact selection or editable artifact text;
 - real SHA-256 calculation over the selected bytes using the browser Web Crypto API;
@@ -94,7 +94,7 @@ The browser currently limits an artifact to **10 MiB**, each evidence document t
 
 ## Screenshots and demo
 
-Try the deployed application directly: **[Open the SupplyLens playground](https://sebastiangolian.github.io/test/)**.
+The repository has a successful Pages deployment record for the URL above. The rendered page has not been independently browser-smoke-tested as part of this documentation change.
 
 There are currently no committed, verifiable screenshot or demo-GIF assets in the repository. No mock image is presented as a product screenshot. A screenshot should be added once an actual browser capture of the deployed interface is available.
 
@@ -224,7 +224,7 @@ npm run check
 
 ## GitHub Pages deployment
 
-The live static site is published at [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/).
+The configured GitHub Pages project URL is [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/). A successful deployment is recorded for commit `07e84b5d689cd4ad751e4b575bf8832be57ff20a` on 17 December 2026; this record does not independently verify the current rendered page.
 
 The Pages workflow uses the base path supplied by GitHub Pages. For a local preview build under a non-root path, for example:
 
