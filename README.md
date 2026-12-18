@@ -90,7 +90,7 @@ Important interpretation rules:
 - The browser report identifies its execution mode as `browser_demo` and cryptographic verification as `not_performed`.
 - A policy pass is not a statement that software is benign, vulnerability-free or safe to execute.
 
-The browser currently limits an artifact to **10 MiB**, each evidence document to **2 MiB**, the policy document to **1 MiB**, and the policy to **100 rules**. The current workspace exposes up to two evidence documents. Web Crypto must be available in the browser context.
+The browser currently limits an artifact to **10 MiB**, each evidence document to **2 MiB**, the policy document to **1 MiB**, and the policy to **100 rules**. The evidence JSON editor accepts one document or an array of documents, subject to the 100-document engine limit and aggregate/per-document byte limits. Web Crypto must be available in the browser context.
 
 ## Screenshots and demo
 
