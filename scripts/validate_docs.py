@@ -74,7 +74,7 @@ REQUIRED_HEADINGS = {
         "## 11. Acceptance criteria",
     ],
     "docs/SECURITY_RELIABILITY.md": [
-        "## 2. Threat model",
+        "## 2. Assets and adversaries",
         "## 3. Untrusted file validation and parsing",
         "## 4. Resource limits",
         "## 5. Malformed, unsupported and partially valid evidence",
