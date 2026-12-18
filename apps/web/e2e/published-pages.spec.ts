@@ -3,6 +3,59 @@ import { expect, test } from "@playwright/test";
 
 const artifactContent = "SupplyLens published Pages smoke artifact v1";
 
+type BrowserDiagnostics = {
+  consoleErrors: string[];
+  pageErrors: string[];
+  failedRequests: string[];
+  badResponses: string[];
+};
+
+const diagnosticsByTest = new WeakMap<object, BrowserDiagnostics>();
+
+function captureBrowserDiagnostics(
+  page: import("@playwright/test").Page,
+  testInfo: import("@playwright/test").TestInfo,
+) {
+  const diagnostics: BrowserDiagnostics = {
+    consoleErrors: [],
+    pageErrors: [],
+    failedRequests: [],
+    badResponses: [],
+  };
+  diagnosticsByTest.set(testInfo, diagnostics);
+
+  page.on("console", (message) => {
+    if (message.type() === "error") diagnostics.consoleErrors.push(message.text());
+  });
+  page.on("pageerror", (error) => diagnostics.pageErrors.push(error.message));
+  page.on("requestfailed", (failed) => {
+    diagnostics.failedRequests.push(
+      `${failed.method()} ${failed.url()}: ${
+        failed.failure()?.errorText ?? "request failed"
+      }`,
+    );
+  });
+  page.on("response", (received) => {
+    if (received.status() >= 400) {
+      diagnostics.badResponses.push(
+        `${received.status()} ${received.request().method()} ${received.url()}`,
+      );
+    }
+  });
+
+  return diagnostics;
+}
+
+test.afterEach(async ({}, testInfo) => {
+  const diagnostics = diagnosticsByTest.get(testInfo);
+  if (diagnostics) {
+    await testInfo.attach("browser-diagnostics.json", {
+      body: Buffer.from(JSON.stringify(diagnostics, null, 2)),
+      contentType: "application/json",
+    });
+  }
+});
+
 async function prepareDeterministicScreenshot(
   page: import("@playwright/test").Page,
 ) {
@@ -27,29 +80,7 @@ test(
       testInfo.project.name !== "published-chromium",
       "full assessment journey runs on desktop Chromium",
     );
-    const consoleErrors: string[] = [];
-    const pageErrors: string[] = [];
-    const failedRequests: string[] = [];
-    const badResponses: string[] = [];
-
-    page.on("console", (message) => {
-      if (message.type() === "error") consoleErrors.push(message.text());
-    });
-    page.on("pageerror", (error) => pageErrors.push(error.message));
-    page.on("requestfailed", (failed) => {
-      failedRequests.push(
-        `${failed.method()} ${failed.url()}: ${
-          failed.failure()?.errorText ?? "request failed"
-        }`,
-      );
-    });
-    page.on("response", (received) => {
-      if (received.status() >= 400) {
-        badResponses.push(
-          `${received.status()} ${received.request().method()} ${received.url()}`,
-        );
-      }
-    });
+    const diagnostics = captureBrowserDiagnostics(page, testInfo);
 
     expect(baseURL).toBe("https://sebastiangolian.github.io/test/");
 
@@ -267,13 +298,13 @@ test(
     });
 
     expect(
-      consoleErrors,
+      diagnostics.consoleErrors,
       "browser console must not contain errors",
     ).toEqual([]);
-    expect(pageErrors, "uncaught page errors must not occur").toEqual([]);
-    expect(failedRequests, "browser requests must not fail").toEqual([]);
+    expect(diagnostics.pageErrors, "uncaught page errors must not occur").toEqual([]);
+    expect(diagnostics.failedRequests, "browser requests must not fail").toEqual([]);
     expect(
-      badResponses,
+      diagnostics.badResponses,
       "browser responses must not return HTTP errors",
     ).toEqual([]);
   },
@@ -282,6 +313,7 @@ test(
 test(
   "published homepage has no horizontal overflow at narrow mobile widths",
   async ({ page }, testInfo) => {
+    const diagnostics = captureBrowserDiagnostics(page, testInfo);
     test.skip(
       testInfo.project.name !== "published-mobile",
       "mobile-only layout assertion",
@@ -324,5 +356,10 @@ test(
         `body overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`,
       ).toBeLessThanOrEqual(dimensions.viewport);
     }
+
+    expect(diagnostics.consoleErrors, "mobile browser console must not contain errors").toEqual([]);
+    expect(diagnostics.pageErrors, "mobile uncaught page errors must not occur").toEqual([]);
+    expect(diagnostics.failedRequests, "mobile browser requests must not fail").toEqual([]);
+    expect(diagnostics.badResponses, "mobile browser responses must not return HTTP errors").toEqual([]);
   },
 );
