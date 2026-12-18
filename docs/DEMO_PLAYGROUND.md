@@ -8,7 +8,7 @@
 
 SupplyLens has two execution environments with deliberately different capabilities:
 
-1. **Python package (current implementation):** provides an in-memory domain/application pipeline, supported-subset evidence adapters, digest-value normalization/correlation, deterministic policy evaluation and report serialization. It does not currently hash artifact files or implement a Sigstore verifier. The CLI currently exposes only `--version` and `info`; an operational local HTTP API is not implemented.
+1. **Python package (current implementation):** provides an in-memory domain/application pipeline, supported-subset evidence adapters, digest-value normalization/correlation, deterministic policy evaluation and report serialization. It does not currently hash artifact files or implement a Sigstore verifier. The CLI currently exposes `--help`, `--version` and `info`; an operational local HTTP API is not implemented.
 2. **Static browser execution (GitHub Pages):** performs real SHA-256 hashing with Web Crypto, supported-subset JSON checks, evidence-to-artifact digest matching and deterministic demo-policy evaluation on visitor-controlled inputs. It does not perform native Sigstore trust verification. The current signature controls are illustrative UI state only and do not participate in the assessment.
 
 The interface and report must make the execution mode visible. A result from the browser demo must never be mistaken for a native cryptographic verification.
@@ -311,24 +311,33 @@ Every report must identify its execution environment and capability boundary. Th
 - Use bundled fixtures and avoid external scripts/CDNs in the critical execution path.
 - If Web Crypto is unavailable, show an actionable unsupported-runtime message; never substitute an unverified digest.
 
-## 10. Automated browser validation and screenshot evidence
+## 10. Automated browser validation and evidence
 
-The repository runs the production Vite build under the configured `/supplylens-preview/` base path before launching Playwright. The browser workflow checks:
+The current Playwright suite is a homepage/product-journey suite, not a full end-to-end test of every playground workflow. It runs against the production Vite preview under `/supplylens-preview/`; the Playwright `webServer` configuration builds the app and starts the preview server.
 
-- keyboard reachability of the skip link and accessible names for the form controls;
-- keyboard activation of scenario selection, execution-stage navigation and trace reset;
-- axe-core WCAG 2.0/2.1 A/AA rules on the rendered assessment view at 320, 375, 430, 768, 1024 and 1440 CSS pixels;
-- horizontal overflow at each of those viewport widths;
-- the complete visitor journey, report export, malformed and missing evidence, replay determinism, and local-only operation;
-- continued assessment and JSON export after the already-loaded page is switched offline.
+The checked-in `apps/web/e2e/homepage.spec.ts` currently verifies:
 
-Each viewport test writes a full-page PNG to Playwright's `test-results` output directory. The `Browser accessibility and responsive checks` GitHub Actions job uploads `test-results/` and `playwright-report/` as the `playground-browser-evidence` artifact (14-day retention), including screenshots and failure diagnostics. Screenshots are generated from the production build on every CI run rather than committed as brittle binary snapshots.
+- homepage title, metadata, semantic landmarks and heading hierarchy;
+- primary navigation to the product sections and playground anchor;
+- uniqueness of local anchors and existence of their targets;
+- mobile navigation at a 375 CSS-pixel viewport;
+- opening the embedded local playground and running its bundled example;
+- axe-core WCAG 2.0/2.1 A/AA checks and horizontal-overflow assertions at 320, 375, 430, 768, 1024 and 1440 CSS pixels.
 
-The `Application quality gates` job runs `npm run check`, which includes formatting checks, lint, Python and TypeScript type checks, Vitest/Pytest and production builds. The accessibility job separately installs pinned Playwright and axe dependencies, installs Chromium and executes `apps/web/playwright.config.ts`.
+The current suite does **not** yet provide full E2E coverage for visitor file selection, arbitrary evidence/policy editing, report download contents, malformed/boundary input flows, replay determinism, keyboard operation of the full assessment workspace or an explicit no-network assertion. Unit tests for the browser engine are separate from this browser journey. Do not describe those broader workflows as covered by the current Playwright suite.
 
+The CI job is named `Product homepage browser, accessibility and responsive tests` in `.github/workflows/ci.yml`. It installs pinned `@playwright/test` and `@axe-core/playwright` packages, installs Chromium and runs:
+
+```bash
+npx playwright test --config apps/web/playwright.config.ts
+```
+
+Playwright is configured with `screenshot: "only-on-failure"` and `trace: "retain-on-failure"`; it does not create a full-page screenshot for every viewport on every run. The job uploads `test-results/` and `playwright-report/` under the artifact name `homepage-browser-evidence` with 14-day retention when those paths exist. These CI artifacts are not committed product screenshots.
+
+The separate application quality job runs `npm run check`. That command covers formatting, lint, type checks, Vitest/pytest and production builds; it does not run Playwright.
 ## 11. Acceptance criteria
 
-The playground design is ready for implementation when all criteria below can be verified:
+The following are acceptance criteria for the complete playground experience. They are target requirements, not a claim that every workflow or E2E test is already implemented. The current delivered subset is described in [implemented architecture](IMPLEMENTED_ARCHITECTURE.md):
 
 - [ ] A visitor can select a local file or edit sample bytes and the browser computes the actual SHA-256 digest.
 - [ ] A one-byte artifact change changes the digest and invalidates matching evidence subjects.
@@ -344,16 +353,15 @@ The playground design is ready for implementation when all criteria below can be
 - [ ] Input limits and malformed-input handling are tested.
 - [ ] Browser and native reports cannot be confused because execution mode is explicit.
 
-## 12. Implementation sequence
+## 12. Current delivery status and remaining work
 
-1. Define a shared, versioned demo report schema and reason-code vocabulary.
-2. Implement browser SHA-256 and artifact input with limits.
-3. Implement small pure TypeScript parsers/validators for the selected SBOM and provenance subsets.
-4. Implement subject digest extraction and matching.
-5. Implement a non-executable policy evaluator with unit tests.
-6. Build React input panels, result explanations and evidence graph from engine outputs.
-7. Add bundled scenarios and explicit simulated signature education.
-8. Add JSON export and report-schema validation.
-9. Add browser E2E tests for tampering, malformed inputs, policy edits, no-network behavior and export metadata.
+The current browser baseline already implements local artifact-byte SHA-256, the documented CycloneDX and in-toto/SLSA evidence subsets, subject-digest matching, constrained policy evaluation and browser-demo JSON report export. The signature controls remain illustrative UI state and are not part of cryptographic verification.
+
+Remaining work must be tracked against the [roadmap](ROADMAP.md) and verified on the integrated branch. In particular:
+
+1. Expand browser E2E coverage from the homepage/sample journey to the complete interactive assessment workflow, including file selection, editing evidence and policy, export contents, malformed/boundary inputs and state preservation.
+2. Add explicit browser network-boundary assertions for assessment inputs and outputs.
+3. Keep Python and browser capability differences visible; do not infer browser support from Python adapters or vice versa.
+4. Treat native artifact-file assessment, CLI assessment commands, an HTTP API and native Sigstore verification as separate future capabilities. None is implemented by this browser playground.
 
 Keep the browser engine's supported subset intentionally small. Native adapter capability must not be inferred from what the demo can parse.
