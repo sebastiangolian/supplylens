@@ -1,5 +1,7 @@
 # SupplyLens domain model and assessment reports
 
+**Related:** [Implemented architecture](IMPLEMENTED_ARCHITECTURE.md), [API and JSON contracts](API_CONTRACTS.md), [Documentation index](README.md).
+
 This document describes the implemented Python domain/application core and its
 public, language-neutral JSON contracts. The report is an evidence summary, not
 a universal statement that an artifact is safe.
