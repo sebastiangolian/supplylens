@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before submitting, search existing issues and check the [troubleshooting guide](../../docs/TROUBLESHOOTING.md).
+        Before submitting, search existing issues and check the [troubleshooting guide](https://github.com/sebastiangolian/test/blob/main/docs/TROUBLESHOOTING.md).
         Do not include credentials, private keys, confidential artifacts, personal data or exploitable vulnerability details.
-        For suspected security vulnerabilities, follow [SECURITY.md](../../SECURITY.md) and use a private reporting channel. Do not file a public bug report containing vulnerability details.
+        For suspected security vulnerabilities, follow [SECURITY.md](https://github.com/sebastiangolian/test/blob/main/SECURITY.md) and use a private reporting channel. Do not file a public bug report containing vulnerability details.
   - type: textarea
     id: summary
     attributes:
