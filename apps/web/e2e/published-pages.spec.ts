@@ -3,6 +3,17 @@ import { expect, test } from "@playwright/test";
 
 const artifactContent = "SupplyLens published Pages smoke artifact v1";
 
+async function prepareDeterministicScreenshot(page: import("@playwright/test").Page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      Array.from(document.images, (image) =>
+        image.decode().catch(() => undefined),
+      ),
+    );
+  });
+}
+
 test("published GitHub Pages serves the product and completes a user-input assessment", async ({
   page,
   request,
@@ -165,6 +176,15 @@ test("published GitHub Pages serves the product and completes a user-input asses
   await expect(report.locator("pre")).toContainText('"execution_mode": "browser_demo"');
   await expect(report.locator("pre")).toContainText('"status": "passed"');
 
+  await prepareDeterministicScreenshot(page);
+  await page.screenshot({
+    path: testInfo.outputPath("published-desktop-assessment.png"),
+    fullPage: true,
+    animations: "disabled",
+    caret: "hide",
+    scale: "css",
+  });
+
   expect(consoleErrors, "browser console must not contain errors").toEqual([]);
   expect(pageErrors, "uncaught page errors must not occur").toEqual([]);
   expect(failedRequests, "browser requests must not fail").toEqual([]);
@@ -196,4 +216,16 @@ test("published homepage has no horizontal overflow at narrow mobile widths", as
       `body overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`,
     ).toBeLessThanOrEqual(dimensions.viewport);
   }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const finalResponse = await page.goto("./");
+  expect(finalResponse?.status()).toBe(200);
+  await prepareDeterministicScreenshot(page);
+  await page.screenshot({
+    path: testInfo.outputPath("published-mobile-homepage.png"),
+    fullPage: true,
+    animations: "disabled",
+    caret: "hide",
+    scale: "css",
+  });
 });
