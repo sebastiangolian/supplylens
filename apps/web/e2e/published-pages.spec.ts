@@ -212,7 +212,9 @@ test(
     const policy = {
       id: "published-pages-smoke",
       version: "1",
-      rules: [{ id: "artifact-digest-matches-sbom", requirement: "digest.match" }],
+      rules: [
+        { id: "artifact-digest-matches-sbom", requirement: "digest.match" },
+      ],
     };
 
     await page
@@ -256,12 +258,16 @@ test(
       scale: "css",
     });
 
-    expect(consoleErrors, "browser console must not contain errors").toEqual([]);
+    expect(
+      consoleErrors,
+      "browser console must not contain errors",
+    ).toEqual([]);
     expect(pageErrors, "uncaught page errors must not occur").toEqual([]);
     expect(failedRequests, "browser requests must not fail").toEqual([]);
-    expect(badResponses, "browser responses must not return HTTP errors").toEqual(
-      [],
-    );
+    expect(
+      badResponses,
+      "browser responses must not return HTTP errors",
+    ).toEqual([]);
   },
 );
 
