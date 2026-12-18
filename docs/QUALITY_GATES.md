@@ -1,11 +1,11 @@
 # SupplyLens — Non-functional Requirements and CI Acceptance Gates
 
-**Status:** Normative implementation and release-quality baseline  
-**Applies to:** Python core, evidence adapters, CLI, optional local API and GitHub Pages playground  
+**Status:** Proposed non-functional and release-acceptance targets; not a declaration of implemented coverage  
+**Applies to:** Current Python library and browser playground, plus explicitly marked future native CLI/API capabilities  
 **Product:** SupplyLens — Open-Source Software Supply Chain Evidence Analyzer  
 **Related documents:** [Product specification](PRODUCT_SPEC.md), [architecture](ARCHITECTURE.md), [demo boundary](DEMO_PLAYGROUND.md), [security and reliability](SECURITY_RELIABILITY.md), [implementation roadmap](ROADMAP.md)
 
-This document turns the architecture and roadmap into measurable requirements. A requirement is considered satisfied only when the named automated test or CI check exists and passes. A manual assertion or a successful happy-path demonstration is not sufficient.
+This document turns the target architecture and roadmap into measurable acceptance requirements. **The requirements and numeric targets below are not evidence that the corresponding capability, limit or test exists today.** Current implementation facts are documented in [implemented architecture](IMPLEMENTED_ARCHITECTURE.md), [security and reliability](SECURITY_RELIABILITY.md) and [development guide](DEVELOPMENT.md). A requirement is satisfied only when the named automated test or CI check exists and passes.
 
 ## 1. Requirement levels and status semantics
 
@@ -16,6 +16,8 @@ This document turns the architecture and roadmap into measurable requirements. A
 The implementation must preserve these independent outcomes: `verified`, `passed`, `failed`, `missing`, `unknown`, `unsupported`, `error` and `not_applicable`. Parsing success, digest binding, cryptographic authenticity and policy compliance are separate dimensions. A policy pass must never be serialized as proof that software is safe.
 
 ## 2. Measurable non-functional requirements
+
+The numeric native-input, streaming, storage, scale and API limits in this section are future acceptance targets. They must not be presented as enforced runtime limits until a native file-assessment path and its boundary tests exist. The current browser limits are separately recorded in [security and reliability](SECURITY_RELIABILITY.md) and [playground execution boundary](DEMO_PLAYGROUND.md).
 
 | ID | Area | Requirement / target | Verification |
 |---|---|---|---|
@@ -207,36 +209,58 @@ CI must use pinned or lockfile-resolved dependencies, least-privilege GitHub Act
 | M7 Pages demo | Visitor input mutation changes SHA-256; evidence mismatch affects policy; export schema-valid demo report; no secrets/backend; offline, accessibility and responsive E2E |
 | M8 Hardening/release | Full required CI matrix green; extended fuzz corpus; dependency/security checks; reproducible clean build; deployed Pages smoke test |
 
-## 11. CI command interface
+## 11. Verified command interface
 
-The exact toolchain may be selected during implementation, but CI and contributor documentation MUST expose equivalent stable commands. The following command interface is the expected target:
+Run commands from the repository root unless noted. These commands were checked against the current root `package.json`, `pyproject.toml`, `uv.lock` and workflow files.
+
+### Local quality gate
 
 ```bash
-# Python
-python -m pytest -q
-python -m ruff check .
-python -m mypy src
-python -m pytest tests/contracts tests/security tests/determinism -q
-
-# Frontend (from the web workspace)
 npm ci
-npm run lint
-npm run typecheck
-npm run test
-npm run build
-npm run test:e2e
-
-# Documentation
-python scripts/validate_docs.py
-markdownlint-cli2 "**/*.md"
-lychee --no-progress "**/*.md"
-
-# Mermaid syntax (pinned parser installed in CI)
-npm install --no-save --no-package-lock mermaid@12.4.1 jsdom@26.1.0 dompurify@3.3.1
-node scripts/validate_mermaid.mjs
+uv sync --locked --all-groups
+npm run check
 ```
 
-If selected tools or workspace paths differ, update this document and CI together; do not silently omit a gate. Mermaid diagrams must be syntax-checked or rendered in CI using a pinned validator. Commands for components not yet implemented are target commands, not claims that the current repository already contains those toolchains.
+The root `npm run check` script runs formatting checks, lint, type checks, Vitest/pytest and the web/Python distribution builds. It does not include Markdown validation, Mermaid validation, external link checking or Playwright E2E.
+
+### Python package
+
+```bash
+uv run ruff format --check packages/supplylens
+uv run ruff check packages/supplylens
+uv run mypy
+uv run pytest
+uv run supplylens --help
+uv build
+```
+
+The test root is `packages/supplylens/tests`, as configured in `pyproject.toml`. The current CLI supports help, version and `info`; there is no assessment subcommand.
+
+### Browser E2E (separate CI job)
+
+```bash
+npm ci
+npm install --no-save --package-lock=false @playwright/test@1.57.0 @axe-core/playwright@4.10.2
+npx playwright install --with-deps chromium
+npx playwright test --config apps/web/playwright.config.ts
+```
+
+There is no `npm run test:e2e` script. The Playwright command is the command used by `.github/workflows/ci.yml`; it is separate from `npm run check`.
+
+### Documentation and built-site validation
+
+```bash
+python scripts/validate_docs.py
+npx --yes markdownlint-cli2@0.17.2 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+npm install --no-save --package-lock=false mermaid@12.4.1 jsdom@26.1.0 dompurify@3.3.1
+node scripts/validate_mermaid.mjs
+VITE_BASE_PATH=/supplylens-preview/ npm run build:web
+python scripts/validate_site.py --base-path /supplylens-preview/
+```
+
+The Mermaid packages are installed transiently by the workflow and are not part of the root lockfile. The site validator requires the matching production build first. External documentation links are checked by the Lychee GitHub Action in `.github/workflows/ci.yml`; that action is not exposed as a root npm script or as a local command in this guide.
+
+The commands above reflect the current workflow. Future acceptance requirements for an API, native file verifier, extended parser suites or other not-yet-implemented components remain design targets and must be added to CI only when those components are implemented.
 
 ## 12. Release acceptance checklist
 
@@ -259,7 +283,7 @@ An MVP release candidate is accepted only when:
 
 ## 13. Bootstrap quality commands
 
-The initial repository bootstrap implements a blocking baseline for both maintained application components. From the repository root, `npm run check` executes:
+The current repository implements a blocking baseline for the Python package and browser workspace. From the repository root, `npm run check` executes:
 
 1. Prettier format verification for frontend source/configuration and Ruff format verification for the Python package.
 2. ESLint (TypeScript and React Hooks rules) and Ruff linting.
@@ -267,11 +291,11 @@ The initial repository bootstrap implements a blocking baseline for both maintai
 4. Vitest frontend unit/render smoke tests and pytest Python package/CLI tests.
 5. A production Vite build and Python wheel/source-distribution build.
 
-The individual commands are documented in [frontend development](FRONTEND_DEVELOPMENT.md) and [Python development](PYTHON_DEVELOPMENT.md). CI wiring is intentionally delivered in the dedicated CI implementation step. This bootstrap baseline does not claim that the broader contract, adapter, security, fuzz, offline, accessibility or browser E2E gates in this document have already been implemented.
+The individual commands are documented in [frontend development](FRONTEND_DEVELOPMENT.md) and [Python development](PYTHON_DEVELOPMENT.md). The current workflow wiring is in `.github/workflows/ci.yml` and `.github/workflows/docs-validation.yml`. The baseline does not claim that every broader contract, adapter, security, fuzz, offline or full-workspace E2E gate in this document has been implemented.
 
 ## 14. Current test coverage inventory and integration gaps
 
-**Snapshot:** 2026-12-17, based on the `main` tree at `27eebf4a383ad77323a42bbb7f3ea0b9d8760e59`. This section records files that are present on that revision; it is not a claim that every broader requirement above is implemented.
+**Snapshot:** 2026-12-17, based on the `main` tree at `07e84b5d689cd4ad751e4b575bf8832be57ff20a` (the base commit for the documentation branch). This section records files that are present on that revision; it is not a claim that every broader requirement above is implemented.
 
 ### Existing automated coverage on this snapshot
 
