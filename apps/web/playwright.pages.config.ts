@@ -30,5 +30,9 @@ export default defineConfig({
       name: "published-chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    {
+      name: "published-mobile",
+      use: { ...devices["Pixel 7"] },
+    },
   ],
 });
