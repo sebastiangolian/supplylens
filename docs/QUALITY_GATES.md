@@ -221,7 +221,7 @@ uv sync --locked --all-groups
 npm run check
 ```
 
-The root `npm run check` script runs formatting checks, lint, type checks, Vitest/pytest and the web/Python distribution builds. It does not include Markdown validation, Mermaid validation, external link checking or Playwright E2E.
+The root `npm run check` script runs formatting checks, lint, type checks, Vitest/pytest and the web/Python distribution builds. It does not include Markdown validation, Mermaid validation, external link checking or Playwright E2E. Those documentation and browser checks run as separate GitHub Actions jobs/workflows.
 
 ### Python package
 
@@ -251,14 +251,14 @@ There is no `npm run test:e2e` script. The Playwright command is the command use
 
 ```bash
 python scripts/validate_docs.py
-npx --yes markdownlint-cli2@0.17.2 README.md CONTRIBUTING.md "research/*.md" "docs/**/*.md"
+npx --yes markdownlint-cli2@0.18.1
 npm install --no-save --package-lock=false mermaid@12.4.1 jsdom@26.1.0 dompurify@3.3.1
 node scripts/validate_mermaid.mjs
 VITE_BASE_PATH=/supplylens-preview/ npm run build:web
 python scripts/validate_site.py --base-path /supplylens-preview/
 ```
 
-The Mermaid packages are installed transiently by the workflow and are not part of the root lockfile. The site validator requires the matching production build first. External documentation links are checked by the Lychee GitHub Action in `.github/workflows/ci.yml`; that action is not exposed as a root npm script or as a local command in this guide.
+The Markdown linter reads `.markdownlint-cli2.jsonc` for its maintained-documentation file scope and rule configuration. The Mermaid packages are installed transiently by the documentation workflow and are not part of the root lockfile. The site validator requires the matching production build first. External documentation links are checked by the Lychee GitHub Actions steps in `.github/workflows/docs-validation.yml` and `.github/workflows/ci.yml`; those network checks are not exposed as root npm scripts or required for an offline local run.
 
 The commands above reflect the current workflow. Future acceptance requirements for an API, native file verifier, extended parser suites or other not-yet-implemented components remain design targets and must be added to CI only when those components are implemented.
 
