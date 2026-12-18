@@ -6,7 +6,10 @@ if (!baseURL) {
 }
 
 const publishedUrl = new URL(baseURL);
-if (publishedUrl.protocol !== "https:" || publishedUrl.hostname !== "sebastiangolian.github.io") {
+if (
+  publishedUrl.protocol !== "https:" ||
+  publishedUrl.hostname !== "sebastiangolian.github.io"
+) {
   throw new Error("PAGES_BASE_URL must use the official HTTPS GitHub Pages origin.");
 }
 
