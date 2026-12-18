@@ -12,7 +12,7 @@ from supplylens.domain.status import Status
 
 
 def payload(
-    *, artifact_value: str = "ab12", evidence_subject: object = None
+    *, artifact_value: str = "ab" * 32, evidence_subject: object = None
 ) -> dict[str, object]:
     evidence: dict[str, object] = {
         "id": "prov-1",
@@ -32,7 +32,7 @@ def payload(
 def test_pipeline_normalizes_input_and_correlates_matching_digest() -> None:
     result = process_assessment(
         payload(
-            evidence_subject={"digests": [{"algorithm": "sha256", "value": "AB12"}]}
+            evidence_subject={"digests": [{"algorithm": "sha256", "value": "AB" * 32}]}
         )
     )
     assert result.subject is not None
@@ -66,7 +66,7 @@ def test_unknown_digest_algorithm_remains_unknown() -> None:
 def test_mismatching_subject_digest_fails_correlation() -> None:
     result = process_assessment(
         payload(
-            evidence_subject={"digests": [{"algorithm": "sha256", "value": "ffff"}]}
+            evidence_subject={"digests": [{"algorithm": "sha256", "value": "ff" * 32}]}
         )
     )
     assert result.correlations[0].status is Status.FAILED
@@ -91,7 +91,7 @@ def test_semantic_duplicate_evidence_ids_are_rejected() -> None:
     result = process_assessment(
         {
             "artifact_id": "a",
-            "artifact_digests": [{"algorithm": "sha256", "value": "aa"}],
+            "artifact_digests": [{"algorithm": "sha256", "value": "aa" * 32}],
             "evidence": [item, item],
         }
     )
@@ -103,18 +103,18 @@ def test_semantic_duplicate_evidence_ids_are_rejected() -> None:
 
 def test_pipeline_is_deterministic_for_identical_input() -> None:
     source = payload(
-        evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab12"}]}
+        evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab" * 32}]}
     )
     assert process_assessment(source) == process_assessment(source)
 
 
 def test_different_artifact_input_changes_result() -> None:
     source = payload(
-        evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab12"}]}
+        evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab" * 32}]}
     )
     changed = payload(
-        artifact_value="ff00",
-        evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab12"}]},
+        artifact_value="ff" * 32,
+        evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab" * 32}]},
     )
     assert process_assessment(source).status is Status.UNKNOWN
     assert process_assessment(changed).status is Status.FAILED
@@ -130,7 +130,7 @@ def test_conflicting_comparable_digest_fails_correlation() -> None:
         {
             "artifact_id": "artifact-1",
             "artifact_digests": [
-                {"algorithm": "sha256", "value": "aa"},
+                {"algorithm": "sha256", "value": "aa" * 32},
                 {"algorithm": "sha512", "value": "bb"},
             ],
             "evidence": [
@@ -141,7 +141,7 @@ def test_conflicting_comparable_digest_fails_correlation() -> None:
                     "source_label": "statement.json",
                     "subject": {
                         "digests": [
-                            {"algorithm": "sha256", "value": "aa"},
+                            {"algorithm": "sha256", "value": "aa" * 32},
                             {"algorithm": "sha512", "value": "cc"},
                         ]
                     },
