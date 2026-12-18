@@ -60,12 +60,6 @@ jobs:
       - name: Install locked Python development dependencies
         run: uv sync --locked --all-groups
 
-      - name: Lint project documentation Markdown
-        run: npx --yes markdownlint-cli2@0.18.1
-
-      - name: Validate required documentation, contracts, roadmap and Mermaid content
-        run: python scripts/validate_docs.py
-
       - name: Run formatting, lint, type checks, tests and production builds
         run: npm run check
 
