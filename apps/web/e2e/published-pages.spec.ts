@@ -25,9 +25,8 @@ function captureBrowserDiagnostics(
   diagnosticsByTest.set(testInfo, diagnostics);
 
   page.on("console", (message) => {
-    if (message.type() === "error") {
+    if (message.type() === "error")
       diagnostics.consoleErrors.push(message.text());
-    }
   });
   page.on("pageerror", (error) => diagnostics.pageErrors.push(error.message));
   page.on("requestfailed", (failed) => {
@@ -357,15 +356,11 @@ test(
       }));
       expect(
         dimensions.document,
-        `document overflows horizontally at ${width}px: ${JSON.stringify(
-          dimensions,
-        )}`,
+        `document overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`,
       ).toBeLessThanOrEqual(dimensions.viewport);
       expect(
         dimensions.body,
-        `body overflows horizontally at ${width}px: ${JSON.stringify(
-          dimensions,
-        )}`,
+        `body overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`,
       ).toBeLessThanOrEqual(dimensions.viewport);
     }
 
