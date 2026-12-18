@@ -340,7 +340,10 @@ test(
     for (const width of [320, 360, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 844 });
       const response = await page.goto("./");
-      expect(response?.status(), `homepage should load at ${width}px`).toBe(200);
+      expect(
+        response?.status(),
+        `homepage should load at ${width}px`,
+      ).toBe(200);
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
