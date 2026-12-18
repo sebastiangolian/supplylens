@@ -52,7 +52,7 @@ The published Pages application at [the project URL](https://sebastiangolian.git
 - constrained, deterministic policy evaluation;
 - per-check explanations, execution trace and JSON report export.
 
-The browser demo does not upload the selected artifact to a SupplyLens backend. Its sample evidence is educational fixture data, not evidence from a real publisher or build.
+The browser demo does not upload the selected artifact to a SupplyLens backend. Its bundled sample evidence is educational example data, not evidence from a real publisher or build.
 
 ### Supported evidence subsets
 
