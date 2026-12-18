@@ -110,9 +110,7 @@ def test_pipeline_is_deterministic_for_identical_input() -> None:
 
 def test_different_artifact_input_changes_result() -> None:
     source = payload(
-        evidence_subject={
-            "digests": [{"algorithm": "sha256", "value": "ab" * 32}]
-        }
+        evidence_subject={"digests": [{"algorithm": "sha256", "value": "ab" * 32}]}
     )
     changed = payload(
         artifact_value="ff" * 32,
