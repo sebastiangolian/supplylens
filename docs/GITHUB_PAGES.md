@@ -2,7 +2,7 @@
 
 SupplyLens publishes its static React playground through GitHub Pages. The deployment does not host the Python package or an assessment API.
 
-**Live site:** [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/)  
+**Configured Pages URL (deployment recorded):** [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/)  
 **Workflow:** [`.github/workflows/pages.yml`](../.github/workflows/pages.yml)
 
 ## Workflow behavior
@@ -23,7 +23,7 @@ Pull requests build and validate the site but do not deploy it. Deployment occur
 
 A repository administrator must configure **Settings → Pages → Build and deployment → Source → GitHub Actions**. The workflow needs the Pages deployment environment and the permissions declared in the workflow. Do not broaden workflow permissions to work around an unrelated configuration error.
 
-The repository already has a successful Pages deployment recorded for commit `07e84b5d689cd4ad751e4b575bf8832be57ff20a` (17 December 2026). This is deployment evidence, not a substitute for checking the current deployment after a new change.
+A successful Pages deployment is recorded for commit `07e84b5d689cd4ad751e4b575bf8832be57ff20a` (17 December 2026). This confirms that GitHub published an artifact for that commit; it is not an independent browser smoke test and does not prove that a later commit has been deployed. Verify the deployment commit and render the page before describing the current site as live.
 
 ## Local production build
 
