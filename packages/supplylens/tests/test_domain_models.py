@@ -33,7 +33,7 @@ def test_domain_errors_expose_stable_codes_and_remain_value_errors() -> None:
 
 def test_evidence_subject_requires_unique_digest_algorithms() -> None:
     with pytest.raises(DomainError) as error:
-        EvidenceSubject((Digest("sha256", "aa"), Digest("SHA256", "bb")))
+        EvidenceSubject((Digest("sha256", "aa" * 32), Digest("SHA256", "bb" * 32)))
     assert error.value.code is ErrorCode.DUPLICATE_ID
 
 
@@ -44,7 +44,7 @@ def test_evidence_document_keeps_parse_validation_and_binding_separate() -> None
         "in-toto",
         "statement.json",
         parse_status=Status.PASSED,
-        subject=EvidenceSubject((Digest("sha256", "ab"),)),
+        subject=EvidenceSubject((Digest("sha256", "ab" * 32),)),
         validation_status=Status.UNKNOWN,
         subject_binding_status=Status.MISSING,
     )
@@ -87,7 +87,7 @@ def test_validation_cannot_report_success_with_issues() -> None:
 def test_assessment_rejects_checks_referencing_unknown_evidence() -> None:
     from supplylens.domain import ArtifactSubject
 
-    subject = ArtifactSubject("artifact-1", (Digest("sha256", "aa"),))
+    subject = ArtifactSubject("artifact-1", (Digest("sha256", "aa" * 32),))
     check = VerificationCheck(
         "check-1",
         "presence",
@@ -102,6 +102,6 @@ def test_assessment_rejects_checks_referencing_unknown_evidence() -> None:
 
 
 def test_domain_entities_are_immutable() -> None:
-    digest = Digest("sha256", "aa")
+    digest = Digest("sha256", "aa" * 32)
     with pytest.raises(FrozenInstanceError):
         digest.value = "bb"  # type: ignore[misc]

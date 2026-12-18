@@ -31,7 +31,13 @@ def test_digest_normalizes_algorithm_and_hex_value() -> None:
 
 @pytest.mark.parametrize(
     ("algorithm", "value"),
-    [("", "abcd"), ("sha256", ""), ("sha256", "not-hex")],
+    [
+        ("", "abcd"),
+        ("sha256", ""),
+        ("sha256", "not-hex"),
+        ("sha256", "a" * 63),
+        ("SHA-256", "a" * 65),
+    ],
 )
 def test_digest_rejects_invalid_values(algorithm: str, value: str) -> None:
     with pytest.raises(ValueError):
@@ -47,7 +53,7 @@ def test_artifact_subject_rejects_duplicate_digest_algorithms() -> None:
     with pytest.raises(ValueError, match="cannot repeat"):
         ArtifactSubject(
             artifact_id="artifact-1",
-            digests=(Digest("sha256", "a1"), Digest("SHA256", "b2")),
+            digests=(Digest("sha256", "a" * 64), Digest("SHA256", "b" * 64)),
         )
 
 

@@ -7,6 +7,7 @@ from supplylens.domain.errors import DomainError, ErrorCode
 
 _ALGORITHM = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 _HEX = re.compile(r"^[0-9a-fA-F]+$")
+_SHA256_LENGTH = 64
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +29,11 @@ class Digest:
             raise DomainError(
                 ErrorCode.INVALID_DIGEST,
                 "Digest value must contain hexadecimal characters.",
+            )
+        if algorithm.replace("-", "") == "sha256" and len(value) != _SHA256_LENGTH:
+            raise DomainError(
+                ErrorCode.INVALID_DIGEST,
+                "SHA-256 digest values must contain exactly 64 hexadecimal characters.",
             )
         object.__setattr__(self, "algorithm", algorithm)
         object.__setattr__(self, "value", value)

@@ -140,16 +140,17 @@ def test_report_and_digest_contract_versions_are_rejected_when_unknown() -> None
     with pytest.raises(DomainError):
         build_assessment_report(assessment(), contract_version="2")
     with pytest.raises(DomainError):
-        digest_to_contract(Digest("sha256", "ab"), contract_version="2")
+        digest_to_contract(Digest("sha256", "ab" * 32), contract_version="2")
 
 
 def test_digest_v1_projection_and_canonical_encoding() -> None:
-    digest = Digest("SHA256", "ABCD")
+    digest = Digest("SHA256", "AB" * 32)
     assert digest_to_contract(digest) == {
         "algorithm": "sha256",
-        "value": "abcd",
+        "value": "ab" * 32,
     }
-    assert serialize_digest(digest) == '{"algorithm":"sha256","value":"abcd"}'
+    expected_json = '{"algorithm":"sha256","value":"' + "ab" * 32 + '"}'
+    assert serialize_digest(digest) == expected_json
 
 
 def test_report_serialization_is_stable_and_canonical() -> None:
@@ -228,7 +229,7 @@ def test_not_applicable_evidence_dimensions_are_not_promoted_to_passed() -> None
     )
     source = Assessment(
         "assessment-crypto",
-        ArtifactSubject("artifact-crypto", (Digest("sha256", "aa"),)),
+        ArtifactSubject("artifact-crypto", (Digest("sha256", "aa" * 32),)),
         evidence=(item,),
     )
     report = build_assessment_report(source)
@@ -242,6 +243,6 @@ def test_digest_projection_matches_digest_v1_schema() -> None:
             encoding="utf-8"
         )
     )
-    digest = digest_to_contract(Digest("sha256", "aabb"))
+    digest = digest_to_contract(Digest("sha256", "ab" * 32))
     assert set(digest) == set(schema["required"])
     assert set(digest).issubset(set(schema["properties"]))
