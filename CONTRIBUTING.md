@@ -8,7 +8,7 @@ Thank you for helping improve SupplyLens. The project is an artifact-centric sof
 2. Check the existing issues and roadmap so work stays within an agreed scope.
 3. For changes to trust boundaries, supported standards, report semantics, policy behavior or deployment architecture, propose or update an ADR before implementation.
 
-## Development environment
+## Contributor documentation\n\nFor the step-by-step setup, see [Getting started](docs/GETTING_STARTED.md). Day-to-day commands and CI reproduction are in the [development guide](docs/DEVELOPMENT.md); current runtime boundaries are in the [implemented architecture](docs/IMPLEMENTED_ARCHITECTURE.md). Public Python and JSON interfaces are documented in [API and contracts](docs/API_CONTRACTS.md). Deployment details and common failures are covered by [GitHub Pages deployment](docs/GITHUB_PAGES.md) and [troubleshooting](docs/TROUBLESHOOTING.md).\n\n## Development environment
 
 Requirements:
 
