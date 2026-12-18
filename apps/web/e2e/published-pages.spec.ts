@@ -154,7 +154,9 @@ test(
     );
     expect(faviconResponse.status()).toBe(200);
 
-    const internalLinks = await page.locator("a[href]").evaluateAll((anchors) =>
+    const internalLinks = await page
+      .locator("a[href]")
+      .evaluateAll((anchors) =>
       anchors
         .map((anchor) => (anchor as HTMLAnchorElement).href)
         .filter((href) => {
