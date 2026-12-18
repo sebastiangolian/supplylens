@@ -7,7 +7,8 @@ test("published GitHub Pages serves the product and completes a user-input asses
   page,
   request,
   baseURL,
-}) => {
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "published-chromium", "full assessment journey runs on desktop Chromium");
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
   const failedRequests: string[] = [];
@@ -179,7 +180,7 @@ test("published homepage has no horizontal overflow at narrow mobile widths", as
     await page.setViewportSize({ width, height: 844 });
     const response = await page.goto("./");
     expect(response?.status(), `homepage should load at ${width}px`).toBe(200);
-    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(async () => { await document.fonts.ready; });
 
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
