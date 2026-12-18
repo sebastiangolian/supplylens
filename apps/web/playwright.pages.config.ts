@@ -16,7 +16,12 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: true,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? "github" : "list",
+  outputDir: "test-results",
+  reporter: [
+    process.env.CI ? ["github"] : ["list"],
+    ["html", { outputFolder: "playwright-report", open: "never" }],
+    ["json", { outputFile: "playwright-results.json" }],
+  ],
   timeout: 60_000,
   expect: { timeout: 10_000 },
   use: {
