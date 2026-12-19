@@ -494,7 +494,7 @@ footer span:first-child {
 .playground-field input,
 .playground-field textarea {
   padding: 10px 11px;
-  border-color: #dce5de;
+  border-color: #7d8f84;
   border-radius: 7px;
   font-size: 0.78rem;
 }
@@ -503,7 +503,7 @@ footer span:first-child {
 .playground-actions button:focus-visible,
 .secondary-button:focus-visible,
 .raw-report summary:focus-visible {
-  outline: 3px solid #74b99a;
+  outline: 3px solid #28775c;
   outline-offset: 2px;
 }
 .field-hint {
@@ -821,7 +821,7 @@ footer span:first-child {
   min-width: 0;
   min-height: 42px;
   padding: 10px 11px;
-  border: 1px solid #dce5de;
+  border: 1px solid #7d8f84;
   border-radius: 7px;
   background: #fff;
   color: #172321;
@@ -830,7 +830,7 @@ footer span:first-child {
 }
 .playground-field select:focus-visible,
 .signature-demo input:focus-visible {
-  outline: 3px solid #74b99a;
+  outline: 3px solid #28775c;
   outline-offset: 2px;
 }
 .scenario-actions {
@@ -2366,6 +2366,10 @@ textarea {
   border-color: #397c60;
   background: #edf5ef;
   box-shadow: inset 3px 0 #28775c;
+}
+/* The homepage focus colour is below 3:1 on the playground's light surfaces. */
+.playground summary:focus-visible {
+  outline-color: #28775c;
 }
 .trace-step:focus-visible,
 .trace-navigation button:focus-visible {
