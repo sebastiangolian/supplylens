@@ -41,7 +41,7 @@ npx playwright install --with-deps chromium
 npx playwright test --config apps/web/playwright.config.ts
 ```
 
-The suite is separate from `npm run test` and `npm run check`. It covers the product homepage (`apps/web/e2e/homepage.spec.ts`), the interactive playground journeys (`apps/web/e2e/playground.spec.ts`: input changes, digest and evidence-binding changes, invalid input, scenario JSON export/import, report export, external-request isolation and offline interaction) keyboard/axe/responsive checks (`apps/web/e2e/accessibility.spec.ts`) and deterministic layout geometry of the workbench panels and result states at six viewports (`apps/web/e2e/layout.spec.ts`). On failure, CI uploads screenshots, traces and Playwright diagnostics as `homepage-browser-evidence` for 14 days.
+The suite is separate from `npm run test` and `npm run check`. It covers the product homepage (`apps/web/e2e/homepage.spec.ts`), the interactive playground journeys (`apps/web/e2e/playground.spec.ts`: input changes, digest and evidence-binding changes, invalid input, scenario JSON export/import, report export, external-request isolation and offline interaction) keyboard, focus-visibility, non-text contrast, reduced-motion, axe and responsive checks (`apps/web/e2e/accessibility.spec.ts`) and deterministic layout geometry of the workbench panels and result states at six viewports (`apps/web/e2e/layout.spec.ts`). CI then repeats the focus-contrast, control-boundary and reduced-motion checks three times without retries (output in `test-results/a11y-repeat/`). On failure, CI uploads screenshots, traces and Playwright diagnostics as `homepage-browser-evidence` for 14 days.
 
 ## Product name and GitHub Pages base path
 

@@ -329,7 +329,8 @@ The individual commands are documented in [frontend development](FRONTEND_DEVELO
 | Atomic import failure leaves the workspace unchanged | `playground.spec.ts` (unsupported schema version, keyboard-opened chooser) | Extended the same test with a non-UTF-8 file, which is rejected by the UI decoder before parsing |
 | Evidence/policy negative paths and limits (malformed, unsupported, duplicate IDs, sizes, counts, rule limits) | `engine.test.ts`, `scenario-configuration.test.ts`, `scenarios.test.ts`; malformed JSON in `playground.spec.ts` | — |
 | No network, offline operation, Pages base path | `playground.spec.ts` (request interception, offline, asset paths) | — |
-| Accessibility and responsive workspace (axe, overflow at six viewports, keyboard activation, visible focus) | `accessibility.spec.ts`, `homepage.spec.ts` | — (contrast and reduced-motion assertions are tracked by issue #49) |
+| Accessibility and responsive workspace (axe, overflow at six viewports, keyboard activation, visible focus) | `accessibility.spec.ts`, `homepage.spec.ts` | — |
+| Focus indicator contrast (3:1), form-control boundary contrast (WCAG 1.4.11) and `prefers-reduced-motion` | `accessibility.spec.ts` (issue #49) | — |
 | Workbench layout and result-state geometry (columns, ordering, containment) at six viewports | `layout.spec.ts` (issue #50) | — |
 
 ### Intentionally uncovered behavior
