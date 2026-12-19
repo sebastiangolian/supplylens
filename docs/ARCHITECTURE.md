@@ -569,7 +569,7 @@ The 5-second target is a fixture-level performance budget, not a guarantee for a
 The following choices are intentionally deferred until dependency/API compatibility is checked during implementation:
 
 - Exact Python parser libraries and supported SPDX/CycloneDX/SLSA/in-toto version matrix.
-- Exact Sigstore library and supported bundle profile.
+- Exact Sigstore library and supported bundle profile (resolved by [ADR 0007](adr/0007-native-sigstore-verifier.md): sigstore-python, bundle v0.2/v0.3 message signatures).
 - Typer versus standard-library argparse for CLI.
 - Whether local API is shipped in the first runnable slice or added after CLI/library contracts stabilize.
 - Canonical multipart API encoding and report JSON Schema details.

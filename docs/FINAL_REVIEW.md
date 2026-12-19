@@ -3,7 +3,8 @@
 **Review date:** 2026-12-18  
 **Scope:** Issue #15 — senior-level product review and critical portfolio gaps  
 **Review basis:** repository source, checked-in tests, product/architecture/security documentation, GitHub Actions configuration, and the deployment evidence recorded during this review sequence.  
-**Status:** Evidence-based assessment; not a claim that every planned capability or acceptance gate is complete.
+**Status:** Evidence-based assessment; not a claim that every planned capability or acceptance gate is complete.  
+**Update (2026-12-19):** after this review, issue #25 added an opt-in native Sigstore verifier for message-signature bundles ([ADR 0007](adr/0007-native-sigstore-verifier.md)). Statements below about missing native verification describe the reviewed revision.
 
 ## Executive assessment
 

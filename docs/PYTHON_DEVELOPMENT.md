@@ -11,7 +11,9 @@ uv python install 3.12
 uv sync --locked --all-groups
 ```
 
-The Python project currently has no runtime dependencies. The `dev` group contains the pinned pytest, Ruff and mypy tools.
+The base Python package has no runtime dependencies. The optional `sigstore` extra (`pip install "supplylens[sigstore]"`) adds the maintained sigstore-python library for native Sigstore verification. The `dev` group contains the pinned pytest, Ruff and mypy tools and pins `sigstore` so the verifier is type-checked and tested.
+
+The Sigstore tests are offline: they use the recorded staging bundle and trusted root in [`fixtures/sigstore`](../fixtures/sigstore/README.md) and block socket access.
 
 ## Quality checks
 

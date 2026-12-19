@@ -10,7 +10,7 @@ SupplyLens is an open-source, local-first software supply-chain evidence analyze
 
 A successful GitHub Pages deployment is recorded for commit [07e84b5](https://github.com/sebastiangolian/test/commit/07e84b5d689cd4ad751e4b575bf8832be57ff20a) on 17 December 2026. This is deployment evidence for that commit, not an independent browser smoke test of the current page. The demo is a static browser application; it does not call a hosted SupplyLens API.
 
-> **Current implementation, not the end-state vision:** SupplyLens has a Python domain/application library, supported-subset evidence adapters, deterministic policy evaluation and report serialization, plus a React browser playground that computes SHA-256 locally. Native Sigstore signature, certificate-chain and transparency-log verification are **not implemented**. The Python CLI is currently informational, not an end-to-end assessment command.
+> **Current implementation, not the end-state vision:** SupplyLens has a Python domain/application library, supported-subset evidence adapters, deterministic policy evaluation and report serialization, plus a React browser playground that computes SHA-256 locally. Native Sigstore verification exists only as an opt-in Python library entry point (`supplylens[sigstore]` extra) for a narrow bundle profile with an explicitly configured trusted root, signer identity and OIDC issuer; the browser playground never verifies signatures. The Python CLI is currently informational, not an end-to-end assessment command.
 
 ## The problem
 
@@ -75,9 +75,9 @@ These are intentionally bounded subsets, not claims of complete conformance to t
 | Compare evidence subject digest with artifact digest | Yes, supplied values | Yes, against locally computed digest | No assessment workflow |
 | Evaluate declarative policy | Yes | Yes, constrained demo rules | No assessment workflow |
 | Export assessment JSON | Library serializer | Browser-demo report download | No report command |
-| Verify Sigstore signature/certificate chain | No | No | No |
-| Verify Rekor inclusion/trusted roots | No | No | No |
-| Authenticate issuer/signer identity | No | No; issuer rule remains `unknown` | No |
+| Verify Sigstore signature/certificate chain | Yes, opt-in `supplylens[sigstore]` extra, supported profile only | No | No |
+| Verify Rekor inclusion/trusted roots | Yes, against an explicitly configured local trusted root | No | No |
+| Authenticate issuer/signer identity | Yes, exact configured identity and OIDC issuer | No; issuer rule remains `unknown` | No |
 | Local HTTP API / hosted backend | No | No backend required | No |
 
 Important interpretation rules:
@@ -122,7 +122,7 @@ SupplyLens is a monorepo with two separate execution paths:
 - **Browser path:** React UI → browser-only engine → Web Crypto and supported-subset evidence/policy checks → browser-demo report.
 - **Contracts and fixtures:** shared versioned shapes and deterministic examples help keep runtimes aligned where their capabilities overlap.
 
-The browser app does not call the Python package or a local/hosted HTTP API. The architecture documents include future design proposals; they must not be read as proof that the proposed API or native verifier already exists.
+The browser app does not call the Python package or a local/hosted HTTP API. The architecture documents include future design proposals; they must not be read as proof that the proposed API exists. The native Sigstore verifier is a library function (`supplylens.adapters.verify_sigstore_bundle`), described in [ADR 0007](docs/adr/0007-native-sigstore-verifier.md).
 
 Further reading: [Getting started](docs/GETTING_STARTED.md) · [Development guide](docs/DEVELOPMENT.md) · [Implemented architecture](docs/IMPLEMENTED_ARCHITECTURE.md) · [Target architecture proposal](docs/ARCHITECTURE.md) · [API and JSON contracts](docs/API_CONTRACTS.md) · [GitHub Pages deployment](docs/GITHUB_PAGES.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Contribution guide](docs/CONTRIBUTING.md) · [Product specification](docs/PRODUCT_SPEC.md) · [Domain model](docs/DOMAIN_MODEL.md) · [Repository structure](docs/REPOSITORY_STRUCTURE.md) · [Playground execution boundary](docs/DEMO_PLAYGROUND.md) · [Security, privacy and trust boundaries](docs/SECURITY_RELIABILITY.md) · [Roadmap](docs/ROADMAP.md) · [Architecture decisions](docs/adr/).
 
@@ -253,8 +253,7 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting and supported securit
 The [implementation roadmap](docs/ROADMAP.md) is a plan, not a feature list. The current delivered slice includes the Python domain/application baseline and a limited browser playground. The following remain future work or are not yet available as end-to-end product workflows:
 
 - native artifact-file hashing and file-based assessment workflow in Python;
-- native Sigstore verification with explicit identity, issuer and trust configuration;
-- certificate-chain, transparency-log and trusted-root verification;
+- Sigstore verification beyond the supported profile (DSSE attestations, bundle v0.1, key-based bundles) and a CLI command for it;
 - a usable assessment CLI and optional local HTTP API;
 - broader standard/version coverage and additional evidence integrations;
 - further hardening and release-readiness work.
