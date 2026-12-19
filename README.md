@@ -4,11 +4,11 @@
 
 SupplyLens is an open-source, local-first software supply-chain evidence analyzer. It helps developers inspect whether SBOM and build-provenance documents refer to the same artifact, understand which checks actually ran, and evaluate a small declarative policy without confusing structural validation or digest matching with signer authenticity.
 
-- **GitHub Pages URL (successful deployment recorded):** [https://sebastiangolian.github.io/supplylens/](https://sebastiangolian.github.io/supplylens/)
+- **Live demo (GitHub Pages):** [https://sebastiangolian.github.io/supplylens/](https://sebastiangolian.github.io/supplylens/)
 - **Source repository:** [github.com/sebastiangolian/supplylens](https://github.com/sebastiangolian/supplylens)
 - **License:** [MIT](LICENSE)
 
-A successful GitHub Pages deployment is recorded for commit [07e84b5](https://github.com/sebastiangolian/supplylens/commit/07e84b5d689cd4ad751e4b575bf8832be57ff20a) on 17 December 2026. This is deployment evidence for that commit, not an independent browser smoke test of the current page. The demo is a static browser application; it does not call a hosted SupplyLens API.
+Every deployment from `main` is followed by a Playwright smoke test against the live site; see [Pages verification](docs/PAGES_VERIFICATION.md) for the latest verified run and its screenshots. The demo is a static browser application; it does not call a hosted SupplyLens API.
 
 > **Current implementation, not the end-state vision:** SupplyLens has a Python domain/application library, supported-subset evidence adapters, deterministic policy evaluation and report serialization, plus a React browser playground that computes SHA-256 locally. Native Sigstore verification exists only as an opt-in Python library entry point (`supplylens[sigstore]` extra) for a narrow bundle profile with an explicitly configured trusted root, signer identity and OIDC issuer; the browser playground never verifies signatures. The Python CLI is currently informational, not an end-to-end assessment command.
 
