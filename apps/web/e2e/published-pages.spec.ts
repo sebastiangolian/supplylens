@@ -192,18 +192,17 @@ test("published GitHub Pages serves the product and completes a user-input asses
     internalLinks.length,
     "the homepage should expose internal navigation",
   ).toBeGreaterThan(0);
+  // This loop runs in Node, not in the page: compare with the page's URL and look fragments up in the page.
+  const pageUrl = new URL(page.url());
   for (const href of [...new Set(internalLinks)]) {
     const url = new URL(href);
-    if (
-      url.pathname === window.location.pathname &&
-      url.search === window.location.search
-    ) {
+    if (url.pathname === pageUrl.pathname && url.search === pageUrl.search) {
       if (url.hash) {
         const targetId = decodeURIComponent(url.hash.slice(1));
         expect(
-          await page.locator(`#${CSS.escape(targetId)}`).count(),
+          await page.evaluate((id) => document.getElementById(id) !== null, targetId),
           `internal fragment should resolve: ${href}`,
-        ).toBeGreaterThan(0);
+        ).toBe(true);
       }
       continue;
     }
