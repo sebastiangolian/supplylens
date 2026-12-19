@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security vulnerability privately
-    url: https://github.com/sebastiangolian/test/security/policy
+    url: https://github.com/sebastiangolian/supplylens/security/policy
     about: Do not disclose vulnerabilities in public issues. Private vulnerability reporting is available only if enabled by the repository owner; see SECURITY.md for the fallback guidance.
   - name: Read the documentation
-    url: https://sebastiangolian.github.io/test/
+    url: https://sebastiangolian.github.io/supplylens/
     about: Start with the documentation and troubleshooting guides before opening a support issue.

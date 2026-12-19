@@ -4,11 +4,11 @@
 
 SupplyLens is an open-source, local-first software supply-chain evidence analyzer. It helps developers inspect whether SBOM and build-provenance documents refer to the same artifact, understand which checks actually ran, and evaluate a small declarative policy without confusing structural validation or digest matching with signer authenticity.
 
-- **GitHub Pages URL (successful deployment recorded):** [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/)
-- **Source repository:** [github.com/sebastiangolian/test](https://github.com/sebastiangolian/test)
+- **GitHub Pages URL (successful deployment recorded):** [https://sebastiangolian.github.io/supplylens/](https://sebastiangolian.github.io/supplylens/)
+- **Source repository:** [github.com/sebastiangolian/supplylens](https://github.com/sebastiangolian/supplylens)
 - **License:** [MIT](LICENSE)
 
-A successful GitHub Pages deployment is recorded for commit [07e84b5](https://github.com/sebastiangolian/test/commit/07e84b5d689cd4ad751e4b575bf8832be57ff20a) on 17 December 2026. This is deployment evidence for that commit, not an independent browser smoke test of the current page. The demo is a static browser application; it does not call a hosted SupplyLens API.
+A successful GitHub Pages deployment is recorded for commit [07e84b5](https://github.com/sebastiangolian/supplylens/commit/07e84b5d689cd4ad751e4b575bf8832be57ff20a) on 17 December 2026. This is deployment evidence for that commit, not an independent browser smoke test of the current page. The demo is a static browser application; it does not call a hosted SupplyLens API.
 
 > **Current implementation, not the end-state vision:** SupplyLens has a Python domain/application library, supported-subset evidence adapters, deterministic policy evaluation and report serialization, plus a React browser playground that computes SHA-256 locally. Native Sigstore verification exists only as an opt-in Python library entry point (`supplylens[sigstore]` extra) for a narrow bundle profile with an explicitly configured trusted root, signer identity and OIDC issuer; the browser playground never verifies signatures. The Python CLI is currently informational, not an end-to-end assessment command.
 
@@ -43,7 +43,7 @@ The Python package does **not** currently hash artifact files, read artifact/evi
 
 ### Browser playground
 
-The published Pages application at [the project URL](https://sebastiangolian.github.io/test/) is designed to run in the visitor's browser and provides:
+The published Pages application at [the project URL](https://sebastiangolian.github.io/supplylens/) is designed to run in the visitor's browser and provides:
 
 - local artifact selection or editable artifact text;
 - real SHA-256 calculation over the selected bytes using the browser Web Crypto API;
@@ -152,7 +152,7 @@ Dependency versions are locked in `uv.lock` and `package-lock.json`.
 Clone the repository and enter its root directory:
 
 ```bash
-git clone https://github.com/sebastiangolian/test.git
+git clone https://github.com/sebastiangolian/supplylens.git
 cd test
 npm ci
 uv sync --locked --all-groups
@@ -184,7 +184,7 @@ Run root commands from the repository root.
 |---|---|
 | `npm run dev` | Start the Vite development server |
 | `npm run preview` | Preview the production web build |
-| `VITE_BASE_PATH=/test/ npm run build:web` | Build the frontend for the repository GitHub Pages subpath |
+| `VITE_BASE_PATH=/supplylens/ npm run build:web` | Build the frontend for the repository GitHub Pages subpath |
 | `npx playwright test --config apps/web/playwright.config.ts` | Build and test the production frontend under `/supplylens-preview/` (after installing the pinned Playwright tooling used by CI) |
 | `npm run format` | Apply Prettier and Ruff formatters |
 | `npm run format:check` | Check formatting without modifying files |
@@ -226,7 +226,7 @@ npm run check
 
 ## GitHub Pages deployment
 
-The configured GitHub Pages project URL is [https://sebastiangolian.github.io/test/](https://sebastiangolian.github.io/test/). A successful deployment is recorded for commit `07e84b5d689cd4ad751e4b575bf8832be57ff20a` on 17 December 2026; this record does not independently verify the current rendered page.
+The configured GitHub Pages project URL is [https://sebastiangolian.github.io/supplylens/](https://sebastiangolian.github.io/supplylens/). A successful deployment is recorded for commit `07e84b5d689cd4ad751e4b575bf8832be57ff20a` on 17 December 2026; this record does not independently verify the current rendered page.
 
 The Pages workflow uses the base path supplied by GitHub Pages. For a local preview build under a non-root path, for example:
 
