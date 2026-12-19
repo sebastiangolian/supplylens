@@ -21,7 +21,7 @@ npm --version
 ## Clone and install
 
 ```bash
-git clone https://github.com/sebastiangolian/test.git
+git clone https://github.com/sebastiangolian/supplylens.git
 cd test
 npm ci
 uv sync --locked --all-groups

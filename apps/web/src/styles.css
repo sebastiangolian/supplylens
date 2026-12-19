@@ -2446,6 +2446,25 @@ textarea {
 }
 .trace-navigation button {
   min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #176b52;
+  border-radius: 8px;
+  background: #176b52;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.trace-navigation button:hover:not(:disabled) {
+  background: #10543f;
+}
+.trace-navigation .secondary-button {
+  border-color: #7d8f84;
+  background: #fff;
+  color: #315744;
+}
+.trace-navigation .secondary-button:hover:not(:disabled) {
+  background: #f0f6f1;
 }
 .trace-empty {
   margin: 0;
