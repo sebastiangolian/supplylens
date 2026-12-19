@@ -15,3 +15,6 @@ __pycache__/
 *.egg-info/
 test-results/
 playwright-report/
+playwright-results.json
+build/
+.DS_Store
