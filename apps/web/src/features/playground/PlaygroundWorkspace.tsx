@@ -548,6 +548,9 @@ export function PlaygroundWorkspace() {
               ref={scenarioImportInputRef}
               className="sr-only"
               type="file"
+              // Keyboard users open this hidden picker through the visible
+              // "Import scenario JSON" button, so keep it out of the tab order.
+              tabIndex={-1}
               accept=".json,application/json"
               aria-label="Choose a SupplyLens scenario JSON file"
               onChange={(event) => {
