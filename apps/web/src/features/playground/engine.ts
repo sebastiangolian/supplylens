@@ -125,7 +125,9 @@ export async function sha256(bytes: ArrayBuffer | Uint8Array): Promise<Digest> {
   } catch (error) {
     const detail =
       error instanceof Error ? error.message : "unknown Web Crypto failure";
-    throw new Error(`WEB_CRYPTO_FAILED: SHA-256 computation failed (${detail}).`);
+    throw new Error(`WEB_CRYPTO_FAILED: SHA-256 computation failed (${detail}).`, {
+      cause: error,
+    });
   }
   return {
     algorithm: "sha256",
@@ -150,7 +152,7 @@ function hasUnsupportedDigestAlgorithm(
   document: Record<string, unknown>,
   format: string,
 ): boolean {
-  let digestMaps: unknown[] = [];
+  let digestMaps: unknown[];
   if (format === "spdx") {
     const packages = Array.isArray(document.packages) ? document.packages : [];
     const described = Array.isArray(document.documentDescribes)
@@ -266,7 +268,7 @@ export function parseEvidence(
   let format = "unknown";
   let version: string | undefined;
   let kind: EvidenceKind = "sbom";
-  let supported = true;
+  let supported: boolean;
   if (parsed.spdxVersion !== undefined) {
     format = "spdx";
     version = String(parsed.spdxVersion);
