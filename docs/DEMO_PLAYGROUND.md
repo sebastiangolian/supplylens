@@ -326,7 +326,7 @@ The checked-in `apps/web/e2e/homepage.spec.ts` currently verifies:
 
 `apps/web/e2e/playground.spec.ts` covers the interactive workspace: changing inputs and observing digest, binding and policy changes, malformed and missing evidence, report download, file-based scenario export/import (including rejection of invalid files without changing the workspace), interaction after the browser goes offline, the absence of external requests, asset paths under the Pages base path, the showcase outcomes and deterministic replay. `apps/web/e2e/accessibility.spec.ts` checks accessible names, keyboard reachability and keyboard activation of the scenario and trace controls, plus axe and horizontal-overflow checks of the workspace at the same viewports.
 
-Unit tests for the browser engine and the scenario format are separate from these browser journeys. Boundary-sized inputs are covered by the unit tests, not by Playwright.
+Unit tests for the browser engine and the scenario format are separate from these browser journeys. Most boundary-sized inputs are covered by the unit tests; the browser suite additionally selects local artifact files exactly at and one byte above the 10 MiB limit, imports a scenario with a binary artifact and checks that rejected input clears the previous report. The boundary-to-test matrix is in [quality gates](QUALITY_GATES.md#14-current-test-coverage-inventory-and-integration-gaps).
 
 The CI job is named `Product homepage browser, accessibility and responsive tests` in `.github/workflows/ci.yml`. It installs pinned `@playwright/test` and `@axe-core/playwright` packages, installs Chromium and runs:
 
@@ -362,8 +362,7 @@ The current browser baseline implements local artifact-byte SHA-256, the documen
 
 Remaining work must be tracked against the [roadmap](ROADMAP.md) and verified on the integrated branch. In particular:
 
-1. Add browser E2E coverage for local artifact file selection and boundary-sized inputs; these are currently covered only by unit tests.
-2. Keep Python and browser capability differences visible; do not infer browser support from Python adapters or vice versa.
-3. Treat native artifact-file assessment, CLI assessment commands, an HTTP API and native Sigstore verification as separate capabilities. None is implemented by this browser playground; native Sigstore verification exists only as an opt-in Python library function.
+1. Keep Python and browser capability differences visible; do not infer browser support from Python adapters or vice versa.
+2. Treat native artifact-file assessment, CLI assessment commands, an HTTP API and native Sigstore verification as separate capabilities. None is implemented by this browser playground; native Sigstore verification exists only as an opt-in Python library function.
 
 Keep the browser engine's supported subset intentionally small. Native adapter capability must not be inferred from what the demo can parse.

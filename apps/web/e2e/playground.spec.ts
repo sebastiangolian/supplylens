@@ -1,4 +1,12 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+
+const MAX_ARTIFACT_BYTES = 10 * 1024 * 1024;
+
+function sha256Hex(bytes: Buffer | string): string {
+  return createHash("sha256").update(bytes).digest("hex");
+}
 
 async function expectVisibleWithDiagnostics(
   page: Page,
@@ -86,6 +94,8 @@ test("visitor can assess, mutate inputs, inspect failures and export a local rep
     ),
   );
   await expect(page.getByText(/Assessment updated\. Policy outcome:/)).toBeVisible();
+  await expect(page.locator(".rule-row")).toHaveCount(1);
+  await expect(page.locator(".rule-row")).toContainText("sbom-required");
 
   const downloadPromise = page.waitForEvent("download");
   await page
@@ -102,11 +112,18 @@ test("visitor can assess, mutate inputs, inspect failures and export a local rep
   ) as {
     execution_mode: string;
     cryptographic_verification: string;
-    assessment: { subject: { digests: Array<{ value: string }> } };
+    assessment: {
+      subject: { digests: Array<{ value: string }> };
+      policy: { id: string; rules: Array<{ id: string }> };
+    };
   };
   expect(report.execution_mode).toBe("browser_demo");
   expect(report.cryptographic_verification).toBe("not_performed");
   expect(report.assessment.subject.digests[0]?.value).toBe(mismatchScenarioDigest);
+  expect(report.assessment.policy.id).toBe("browser-e2e-policy");
+  expect(report.assessment.policy.rules.map((rule) => rule.id)).toEqual([
+    "sbom-required",
+  ]);
 
   expect(externalRequests).toEqual([]);
 
@@ -183,6 +200,22 @@ test("scenario import is keyboard operable and invalid files preserve the worksp
   );
   await expect(artifactName).toHaveValue("keep-current-workspace.bin");
   await expect(importButton).toBeVisible();
+
+  const binaryChooserPromise = page.waitForEvent("filechooser");
+  await importButton.click();
+  await (
+    await binaryChooserPromise
+  ).setFiles({
+    name: "not-utf8-scenario.json",
+    mimeType: "application/json",
+    buffer: Buffer.from([0x7b, 0xff, 0xfe, 0x7d]),
+  });
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("alert")).not.toContainText(
+    "Scenario file must contain only",
+  );
+  await expect(page.getByText("Scenario configuration imported")).toHaveCount(0);
+  await expect(artifactName).toHaveValue("keep-current-workspace.bin");
 });
 
 test("loaded application remains interactive after the browser goes offline", async ({
@@ -380,4 +413,162 @@ test("visitor journey exposes ordered transitions, all showcase outcomes and det
     ),
   ).toBe(true);
   expect(editedReport.assessment.policy.status).toBe("failed");
+});
+
+test("local artifact files drive the digest, round-trip through scenario JSON and respect the size limit", async ({
+  page,
+}, testInfo) => {
+  await page.goto("./");
+  await expectVisibleWithDiagnostics(
+    page,
+    page.getByRole("heading", { name: /Inspect an artifact/ }),
+    "playground should render before the local-file journey",
+  );
+  const status = page.getByRole("status").filter({ hasText: "Assessment" });
+  const digest = page.locator(".digest-card code");
+  const artifactName = page.getByRole("textbox", { name: "Artifact name" });
+  const artifactText = page.getByRole("textbox", { name: /Or UTF-8 artifact content/ });
+  const fileInput = page.getByLabel("Select local artifact file");
+  const policy = page.getByRole("textbox", { name: "Policy definition" });
+  const reportJson = page.locator(".raw-report pre");
+
+  // Non-UTF-8 bytes can only be represented by the local file path.
+  const binaryArtifact = Buffer.from([0x00, 0xff, 0x10, 0x80, 0xfe, 0x7f, 0x00, 0xc3]);
+  await fileInput.setInputFiles({
+    name: "firmware-image.bin",
+    mimeType: "application/octet-stream",
+    buffer: binaryArtifact,
+  });
+  await expect(artifactName).toHaveValue("firmware-image.bin");
+  await expect(page.getByText("Selected file: firmware-image.bin")).toBeVisible();
+  await expect(digest).toHaveText(sha256Hex(binaryArtifact));
+
+  await policy.fill(
+    JSON.stringify({
+      id: "imported-policy",
+      version: "1",
+      rules: [
+        {
+          id: "sbom-required",
+          requirement: "evidence.required",
+          parameters: { kind: "sbom" },
+        },
+      ],
+    }),
+  );
+  await expect(status).toContainText("Policy outcome: missing");
+  await expect(page.locator(".rule-row")).toHaveCount(1);
+  const reportBeforeExport = await reportJson.textContent();
+
+  const exportPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export scenario JSON" }).click();
+  const exportPath = testInfo.outputPath("binary-artifact-scenario.json");
+  await (await exportPromise).saveAs(exportPath);
+  const exported = JSON.parse(await readFile(exportPath, "utf8")) as {
+    configuration: {
+      artifact: { name: string; content: { encoding: string; data: string } };
+    };
+  };
+  expect(exported.configuration.artifact.name).toBe("firmware-image.bin");
+  expect(exported.configuration.artifact.content).toEqual({
+    encoding: "base64",
+    data: binaryArtifact.toString("base64"),
+  });
+
+  await page.getByRole("button", { name: "Reset to defaults" }).click();
+  await expect(artifactName).toHaveValue("payments-api-2.4.1.bin");
+  await expect(page.getByText(/Selected file:/)).toHaveCount(0);
+  await expect(page.locator(".rule-row")).toHaveCount(4);
+  await expect(digest).not.toHaveText(sha256Hex(binaryArtifact));
+
+  const chooserPromise = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Import scenario JSON" }).click();
+  await (await chooserPromise).setFiles(exportPath);
+  await expect(page.getByText(/Scenario configuration imported/)).toBeVisible();
+  await expect(artifactName).toHaveValue("firmware-image.bin");
+  await expect(page.getByText("Selected file: firmware-image.bin")).toBeVisible();
+  await expect(digest).toHaveText(sha256Hex(binaryArtifact));
+  await expect(page.locator(".rule-row")).toHaveCount(1);
+  await expect(reportJson).toHaveText(reportBeforeExport ?? "");
+
+  await page.getByRole("button", { name: "Remove selected file" }).click();
+  await expect(page.getByText(/Selected file:/)).toHaveCount(0);
+  await expect(digest).toHaveText(sha256Hex(await artifactText.inputValue()));
+
+  const atLimit = Buffer.alloc(MAX_ARTIFACT_BYTES, 0x61);
+  await fileInput.setInputFiles({
+    name: "at-limit.bin",
+    mimeType: "application/octet-stream",
+    buffer: atLimit,
+  });
+  await expect(digest).toHaveText(sha256Hex(atLimit));
+
+  await fileInput.setInputFiles({
+    name: "over-limit.bin",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.alloc(MAX_ARTIFACT_BYTES + 1, 0x61),
+  });
+  await expect(page.getByRole("alert")).toContainText("ARTIFACT_SIZE_LIMIT_EXCEEDED");
+  await expect(digest).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Download current assessment report as JSON" }),
+  ).toHaveCount(0);
+});
+
+test("rejected policy and artifact input clears the stale report and reset restores defaults", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await expectVisibleWithDiagnostics(
+    page,
+    page.getByRole("heading", { name: /Inspect an artifact/ }),
+    "playground should render before the rejected-input journey",
+  );
+  const download = page.getByRole("button", {
+    name: "Download current assessment report as JSON",
+  });
+  const policy = page.getByRole("textbox", { name: "Policy definition" });
+  const artifactName = page.getByRole("textbox", { name: "Artifact name" });
+  const status = page.getByRole("status").filter({ hasText: "Assessment" });
+
+  await page.getByRole("button", { name: "Load example" }).click();
+  await expect(status).toContainText("Assessment updated. Policy outcome:");
+  await expect(download).toBeVisible();
+
+  await policy.fill(
+    JSON.stringify({
+      id: "duplicate-ids",
+      version: "1",
+      rules: [
+        { id: "same", requirement: "digest.match" },
+        { id: "same", requirement: "provenance.present" },
+      ],
+    }),
+  );
+  await expect(page.getByRole("alert")).toContainText(
+    "Every policy rule must have a unique, non-empty id.",
+  );
+  await expect(status).toContainText("Assessment unavailable.");
+  await expect(download).toHaveCount(0);
+  await expect(page.locator(".raw-report")).toHaveCount(0);
+  await expect(page.locator(".rule-row")).toHaveCount(0);
+
+  await artifactName.fill("");
+  await expect(page.getByRole("alert")).toContainText("Enter an artifact name.");
+  await expect(download).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Reset to defaults" }).click();
+  await expect(status).toContainText("Policy outcome: missing");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(artifactName).toHaveValue("payments-api-2.4.1.bin");
+  await expect(page.getByRole("textbox", { name: "SBOM document" })).toHaveValue("");
+  await expect(page.getByRole("textbox", { name: "Provenance document" })).toHaveValue(
+    "",
+  );
+  expect(JSON.parse(await policy.inputValue())).toMatchObject({
+    id: "release-baseline",
+    version: "1",
+  });
+  await expect(page.locator(".rule-row")).toHaveCount(4);
+  await expect(download).toBeVisible();
 });
