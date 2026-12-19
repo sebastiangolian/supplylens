@@ -49,7 +49,7 @@ jobs:
         run: npx playwright test --config apps/web/playwright.pages.config.ts
         env:
           CI: "true"
-          PAGES_BASE_URL: https://sebastiangolian.github.io/test/
+          PAGES_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
 
       - name: Upload Playwright screenshots, traces and reports
         if: always()
