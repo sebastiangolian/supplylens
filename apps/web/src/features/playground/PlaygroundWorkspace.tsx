@@ -905,6 +905,146 @@ export function PlaygroundWorkspace() {
         </section>
 
         <section
+          className="workbench-panel decision-panel"
+          aria-labelledby="decision-title"
+        >
+          <div className="panel-heading">
+            <span className="panel-index">03</span>
+            <div>
+              <p className="eyebrow">DECISION</p>
+              <h3 id="decision-title">Policy &amp; report</h3>
+            </div>
+          </div>
+          <p className="panel-description">
+            Configure deterministic policy requirements and inspect each rule's outcome.
+          </p>
+          <label className="playground-field">
+            <span>
+              Policy definition{" "}
+              <span className="field-hint">
+                Version 1 · max {formatBytes(MAX_POLICY_BYTES)}
+              </span>
+            </span>
+            <textarea
+              value={policySource}
+              onChange={(event) => {
+                setPolicySource(event.target.value);
+                invalidateReport();
+              }}
+              rows={12}
+              spellCheck={false}
+              id="policy-json"
+              name="policy"
+            />
+          </label>
+          <details className="signature-demo">
+            <summary>Signature demonstration parameters</summary>
+            <label className="signature-toggle">
+              <input
+                type="checkbox"
+                checked={signatureDemo.enabled}
+                onChange={(event) =>
+                  setSignatureDemo((current) => ({
+                    ...current,
+                    enabled: event.target.checked,
+                  }))
+                }
+              />{" "}
+              Show simulated signature status
+            </label>
+            <label className="playground-field">
+              <span>Demo signer identity</span>
+              <input
+                value={signatureDemo.signer}
+                maxLength={200}
+                onChange={(event) =>
+                  setSignatureDemo((current) => ({
+                    ...current,
+                    signer: event.target.value,
+                  }))
+                }
+              />
+            </label>
+            <label className="playground-field">
+              <span>Simulated bundle state</span>
+              <select
+                value={signatureDemo.outcome}
+                onChange={(event) =>
+                  setSignatureDemo((current) => ({
+                    ...current,
+                    outcome: event.target.value as SignatureDemo["outcome"],
+                  }))
+                }
+              >
+                <option value="presented">Bundle presented (simulated)</option>
+                <option value="missing">No bundle supplied (simulated)</option>
+                <option value="invalid">Invalid bundle (simulated)</option>
+              </select>
+            </label>
+            <p className="execution-note">
+              Simulation is illustrative UI state only. It is not sent to the assessment
+              engine and never represents cryptographic verification.
+            </p>
+          </details>
+          <div className="simulation-status">
+            <span>Signature demo</span>
+            <strong>
+              {signatureDemo.enabled
+                ? `${signatureDemo.outcome} · ${signatureDemo.signer || "unnamed signer"}`
+                : "Hidden"}
+            </strong>
+            <span className="field-hint">Simulated · not verified</span>
+          </div>
+          <div className="decision-outcome" aria-live="polite">
+            <span>Policy outcome</span>
+            <strong className={report ? `state-${outcome}` : "state-idle"}>
+              {outcome}
+            </strong>
+          </div>
+          {report ? (
+            <div className="rule-list">
+              {report.assessment.policy.rules.map((rule) => (
+                <article className="rule-row" key={rule.id}>
+                  <div>
+                    <strong>{rule.id}</strong>
+                    <p>{rule.explanation}</p>
+                    {rule.evidence_refs.length > 0 && (
+                      <span className="rule-evidence">
+                        Evidence: {rule.evidence_refs.join(", ")}
+                      </span>
+                    )}
+                  </div>
+                  <span className={`state-tag state-${rule.status}`}>
+                    {rule.status}
+                  </span>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="empty-state compact-empty">
+              Policy results will appear here after a local run.
+            </p>
+          )}
+          <div className="playground-actions">
+            <button type="button" onClick={() => void runAssessment()} disabled={busy}>
+              {busy ? "Assessing locally…" : "Re-run assessment"}
+            </button>
+            {report && (
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={downloadReport}
+                aria-label="Download current assessment report as JSON"
+              >
+                Download JSON report
+              </button>
+            )}
+          </div>
+          <p className="privacy-note">
+            <span aria-hidden="true">●</span> No network · No credentials · No uploads
+          </p>
+        </section>
+        <section
           className="execution-panel"
           aria-labelledby="execution-title"
           aria-describedby="execution-description"
@@ -1043,147 +1183,6 @@ export function PlaygroundWorkspace() {
             Web Crypto. Signature, certificate-chain, issuer and transparency-log
             verification are not performed; any signature demo state is illustrative
             only.
-          </p>
-        </section>
-
-        <section
-          className="workbench-panel decision-panel"
-          aria-labelledby="decision-title"
-        >
-          <div className="panel-heading">
-            <span className="panel-index">03</span>
-            <div>
-              <p className="eyebrow">DECISION</p>
-              <h3 id="decision-title">Policy &amp; report</h3>
-            </div>
-          </div>
-          <p className="panel-description">
-            Configure deterministic policy requirements and inspect each rule's outcome.
-          </p>
-          <label className="playground-field">
-            <span>
-              Policy definition{" "}
-              <span className="field-hint">
-                Version 1 · max {formatBytes(MAX_POLICY_BYTES)}
-              </span>
-            </span>
-            <textarea
-              value={policySource}
-              onChange={(event) => {
-                setPolicySource(event.target.value);
-                invalidateReport();
-              }}
-              rows={12}
-              spellCheck={false}
-              id="policy-json"
-              name="policy"
-            />
-          </label>
-          <details className="signature-demo">
-            <summary>Signature demonstration parameters</summary>
-            <label className="signature-toggle">
-              <input
-                type="checkbox"
-                checked={signatureDemo.enabled}
-                onChange={(event) =>
-                  setSignatureDemo((current) => ({
-                    ...current,
-                    enabled: event.target.checked,
-                  }))
-                }
-              />{" "}
-              Show simulated signature status
-            </label>
-            <label className="playground-field">
-              <span>Demo signer identity</span>
-              <input
-                value={signatureDemo.signer}
-                maxLength={200}
-                onChange={(event) =>
-                  setSignatureDemo((current) => ({
-                    ...current,
-                    signer: event.target.value,
-                  }))
-                }
-              />
-            </label>
-            <label className="playground-field">
-              <span>Simulated bundle state</span>
-              <select
-                value={signatureDemo.outcome}
-                onChange={(event) =>
-                  setSignatureDemo((current) => ({
-                    ...current,
-                    outcome: event.target.value as SignatureDemo["outcome"],
-                  }))
-                }
-              >
-                <option value="presented">Bundle presented (simulated)</option>
-                <option value="missing">No bundle supplied (simulated)</option>
-                <option value="invalid">Invalid bundle (simulated)</option>
-              </select>
-            </label>
-            <p className="execution-note">
-              Simulation is illustrative UI state only. It is not sent to the assessment
-              engine and never represents cryptographic verification.
-            </p>
-          </details>
-          <div className="simulation-status">
-            <span>Signature demo</span>
-            <strong>
-              {signatureDemo.enabled
-                ? `${signatureDemo.outcome} · ${signatureDemo.signer || "unnamed signer"}`
-                : "Hidden"}
-            </strong>
-            <span className="field-hint">Simulated · not verified</span>
-          </div>
-          <div className="decision-outcome" aria-live="polite">
-            <span>Policy outcome</span>
-            <strong className={report ? `state-${outcome}` : "state-idle"}>
-              {outcome}
-            </strong>
-          </div>
-          {report ? (
-            <div className="rule-list">
-              {report.assessment.policy.rules.map((rule) => (
-                <article className="rule-row" key={rule.id}>
-                  <div>
-                    <strong>{rule.id}</strong>
-                    <p>{rule.explanation}</p>
-                    {rule.evidence_refs.length > 0 && (
-                      <span className="rule-evidence">
-                        Evidence: {rule.evidence_refs.join(", ")}
-                      </span>
-                    )}
-                  </div>
-                  <span className={`state-tag state-${rule.status}`}>
-                    {rule.status}
-                  </span>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <p className="empty-state compact-empty">
-              Policy results will appear here after a local run.
-            </p>
-          )}
-          <div className="playground-actions">
-            <button type="button" onClick={() => void runAssessment()} disabled={busy}>
-              {busy ? "Assessing locally…" : "Re-run assessment"}
-            </button>
-            {report && (
-              <button
-                className="secondary-button"
-                type="button"
-                onClick={downloadReport}
-                aria-label="Download current assessment report as JSON"
-              >
-                Download JSON report
-              </button>
-            )}
-          </div>
-          <p className="privacy-note">
-            <span aria-hidden="true">●</span> No network · No credentials · No uploads
           </p>
         </section>
       </div>

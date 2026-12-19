@@ -304,7 +304,7 @@ The individual commands are documented in [frontend development](FRONTEND_DEVELO
 | Python domain, adapters, policy, reports, CLI, Sigstore | `packages/supplylens/tests/test_*.py` | `uv run pytest` via `npm run check` in the application quality job |
 | Browser engine unit/contract | `apps/web/src/features/playground/engine.test.ts`, `scenarios.test.ts`, `scenario-configuration.test.ts`, `report-contract.test.ts` | `npm run test:web` (Vitest) via `npm run check` |
 | Frontend render/configuration | `apps/web/src/App.test.tsx`, `apps/web/src/app-config.test.ts` | Vitest via `npm run check` |
-| Browser journeys | `apps/web/e2e/homepage.spec.ts`, `playground.spec.ts`, `accessibility.spec.ts` | `npx playwright test --config apps/web/playwright.config.ts` in the job `Product homepage browser, accessibility and responsive tests`; failure screenshots/traces uploaded as `homepage-browser-evidence` |
+| Browser journeys | `apps/web/e2e/homepage.spec.ts`, `playground.spec.ts`, `accessibility.spec.ts`, `layout.spec.ts` | `npx playwright test --config apps/web/playwright.config.ts` in the job `Product homepage browser, accessibility and responsive tests`; failure screenshots/traces uploaded as `homepage-browser-evidence` |
 | Published site smoke | `apps/web/e2e/published-pages.spec.ts` | `playwright.pages.config.ts` in `.github/workflows/pages-smoke.yml` (deployed site, not a PR gate) |
 
 ### Boundary-to-test matrix
@@ -329,7 +329,8 @@ The individual commands are documented in [frontend development](FRONTEND_DEVELO
 | Atomic import failure leaves the workspace unchanged | `playground.spec.ts` (unsupported schema version, keyboard-opened chooser) | Extended the same test with a non-UTF-8 file, which is rejected by the UI decoder before parsing |
 | Evidence/policy negative paths and limits (malformed, unsupported, duplicate IDs, sizes, counts, rule limits) | `engine.test.ts`, `scenario-configuration.test.ts`, `scenarios.test.ts`; malformed JSON in `playground.spec.ts` | — |
 | No network, offline operation, Pages base path | `playground.spec.ts` (request interception, offline, asset paths) | — |
-| Accessibility and responsive workspace (axe, overflow at six viewports, keyboard activation, visible focus) | `accessibility.spec.ts`, `homepage.spec.ts` | — (contrast and reduced-motion assertions are tracked by issue #49, layout geometry by issue #50) |
+| Accessibility and responsive workspace (axe, overflow at six viewports, keyboard activation, visible focus) | `accessibility.spec.ts`, `homepage.spec.ts` | — (contrast and reduced-motion assertions are tracked by issue #49) |
+| Workbench layout and result-state geometry (columns, ordering, containment) at six viewports | `layout.spec.ts` (issue #50) | — |
 
 ### Intentionally uncovered behavior
 
