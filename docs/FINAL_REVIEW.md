@@ -1,10 +1,9 @@
 # SupplyLens — Final Product Review
 
-**Review date:** 2026-12-18  
+**Review date:** 2026-12-18; re-reviewed 2026-12-19 on the integrated `main` (`48b66fc`) and the live site  
 **Scope:** Issue #15 — senior-level product review and critical portfolio gaps  
 **Review basis:** repository source, checked-in tests, product/architecture/security documentation, GitHub Actions configuration, and the deployment evidence recorded during this review sequence.  
-**Status:** Evidence-based assessment; not a claim that every planned capability or acceptance gate is complete.  
-**Update (2026-12-19):** after this review, issue #25 added an opt-in native Sigstore verifier for message-signature bundles ([ADR 0007](adr/0007-native-sigstore-verifier.md)). Statements below about missing native verification describe the reviewed revision.
+**Status:** Evidence-based assessment; not a claim that every planned capability is complete. The acceptance evidence for issue #15 (integrated playground, green CI, verified live site) is recorded in [Re-review on the integrated main](#re-review-on-the-integrated-main-2026-12-19).
 
 ## Executive assessment
 
@@ -12,7 +11,7 @@ SupplyLens is a credible, technically substantive portfolio project in the narro
 
 The repository demonstrates meaningful engineering depth: immutable Python domain types, explicit application processing states, format adapters, a constrained policy evaluator, versioned report contracts, a separate browser execution engine, regression tests, CI quality gates, and unusually explicit trust-boundary documentation.
 
-**The product is not yet a complete end-to-end native supply-chain verifier.** The Python package processes normalized in-memory data and supplied digest values; it does not read and hash artifact files. The CLI is informational rather than an assessment CLI. There is no local or hosted API. Native Sigstore signature, certificate-chain, Fulcio/Rekor and trusted-root verification are not implemented. The browser playground does perform real local hashing and representative evidence/policy analysis, but its cryptographic signature controls are illustrative only.
+**The product is not yet a complete end-to-end native supply-chain verifier.** The Python package processes normalized in-memory data and supplied digest values; it does not read and hash artifact files. The CLI is informational rather than an assessment CLI. There is no local or hosted API. Native Sigstore verification exists only as an opt-in Python library entry point (`supplylens[sigstore]`) for message-signature bundles with an explicitly configured trusted root, signer identity and issuer ([ADR 0007](adr/0007-native-sigstore-verifier.md)); it is not wired into the pipeline or a CLI. The browser playground does perform real local hashing and representative evidence/policy analysis, but its cryptographic signature controls are illustrative only.
 
 The honest portfolio description is therefore: **an open-source evidence-analysis library and interactive browser demonstrator**, not a production-ready artifact trust verifier.
 
@@ -26,10 +25,10 @@ The honest portfolio description is therefore: **an open-source evidence-analysi
 | Is the architecture sound? | **Mostly, for the current scope.** | Python domain/application code and browser-only execution are separated. Shared schemas and fixtures are intended contract boundaries. The two runtimes are independent implementations, not one shared execution engine; parity must not be assumed. |
 | Is it maintainable? | **Promising.** | Typed Python/TypeScript, formatting/lint/type/test/build gates, focused modules, ADRs and contributor guidance support maintainability. Future standard coverage and semantic parity will need disciplined contract tests. |
 | Is the UX credible? | **Promising as a demonstrator.** | The playground accepts visitor-controlled inputs, explains checks and exports a browser-demo report. It must not be confused with the native Python path or a signature verifier. |
-| Is accessibility demonstrated? | **Partially.** | The CI workflow defines Playwright browser, axe and responsive checks. The existence of those checks is verified from workflow configuration; a green run for the exact review head must be confirmed from GitHub Actions before claiming the result. |
+| Is accessibility demonstrated? | **Yes, for the tested behaviours.** | Playwright axe, keyboard, focus-visibility (3:1), form-control contrast, reduced-motion, layout-geometry and responsive checks run in CI and were green for `48b66fc` (application CI run 50534381050). They found and fixed real contrast and layout defects (PRs #61, #62). Automated checks are not a full manual accessibility audit. |
 | Is documentation honest? | **Strong.** | Implemented architecture, playground boundary, API contracts and security docs explicitly distinguish implemented behavior from target architecture. This review preserves those distinctions. |
 | Is it open-source ready? | **Good foundation.** | MIT license, CONTRIBUTING.md, SECURITY.md, AGENTS.md, pinned dependencies, CI and a documented development workflow are present. Release/versioning and an operational vulnerability-reporting contact remain governance considerations. |
-| Is it production-ready for release enforcement? | **No.** | No native Sigstore verifier, artifact-file assessment pipeline, operational assessment CLI/API or demonstrated end-to-end native trust workflow. |
+| Is it production-ready for release enforcement? | **No.** | The native Sigstore verifier is opt-in and narrow (message-signature bundles only, not wired into the pipeline); there is no artifact-file assessment pipeline, operational assessment CLI/API or end-to-end native trust workflow. |
 
 ## Implemented product and architecture
 
@@ -71,10 +70,9 @@ The browser exposes one SBOM input (SPDX 2.3 or CycloneDX 1.5/1.6 subset) and on
 
 The following must not be represented as available product features:
 
-- Native Sigstore signature and bundle verification.
-- Fulcio certificate-chain and trusted-root validation.
-- Rekor inclusion/checkpoint verification.
-- Authenticated signer or issuer identity.
+- Sigstore verification in the browser, in the assessment pipeline or from a CLI (the opt-in Python verifier is a separate library call).
+- Verification of DSSE/in-toto attestation bundles, bundle v0.1 and log-entry kinds other than `hashedrekord`.
+- Use of the production Sigstore trust root by default or any online trust-root update.
 - Python hashing of artifact file bytes.
 - End-to-end file-based Python assessment workflow.
 - CLI `assess` command (the current CLI is informational: help, version and info).
@@ -113,9 +111,7 @@ The root `npm run check` script includes:
 
 The application CI workflow additionally runs workflow validation, a Pages-path production build, local documentation/link/asset validation, and a separate Playwright job covering homepage journeys, axe accessibility and responsive behavior. Playwright is **not** included in `npm run check`; it is a separate CI job.
 
-A successful GitHub Pages deployment record was identified during the preceding deployment review. That establishes that a deployment occurred; it does **not** establish that the exact current review commit was independently browser-smoke-tested. PR #52 adds a dedicated production-URL Playwright smoke journey, including visitor-controlled artifact, CycloneDX evidence and policy input. Until the relevant workflow run is green against the published deployment, do not claim the live smoke acceptance criterion is satisfied.
-
-For this reason, this document intentionally does not state that the full CI suite or live Pages smoke test is green. Those are run-specific facts that must be checked on the current PR head and deployment.
+The production-URL Playwright smoke journey (PR #52, fixed in #54) runs after every deployment from `main`. For `48b66fc` the full CI suite and the live smoke test are green; the run identifiers and retained desktop/mobile artifacts are listed in [Re-review on the integrated main](#re-review-on-the-integrated-main-2026-12-19) and in [PAGES_VERIFICATION.md](PAGES_VERIFICATION.md).
 
 ## Competitive position
 
@@ -125,7 +121,7 @@ SupplyLens operates in an established ecosystem. It should be positioned as a fo
 |---|---|---|
 | [Syft](https://github.com/anchore/syft) | SBOM generation across ecosystems | Complementary: SupplyLens consumes supported SBOM evidence; it is not an SBOM generator. |
 | [Grype](https://github.com/anchore/grype) | Vulnerability matching against software inventories | Complementary: SupplyLens does not provide a vulnerability database or vulnerability scanner. |
-| [Sigstore Cosign](https://github.com/sigstore/cosign) | Signing and verification workflows for container artifacts and related attestations | Not a substitute: native signature/trust verification is not implemented in SupplyLens. |
+| [Sigstore Cosign](https://github.com/sigstore/cosign) | Signing and verification workflows for container artifacts and related attestations | Not a substitute: SupplyLens only verifies a narrow message-signature bundle profile through sigstore-python, opt-in and offline. |
 | [SLSA](https://slsa.dev/) tooling and verifiers | Provenance generation and verification against SLSA expectations | Adjacent: SupplyLens parses a supported provenance subset and evaluates supplied claims; it does not establish cryptographic provenance authenticity. |
 | [GUAC](https://github.com/guacsec/guac) | Aggregation and graph-based analysis of software supply-chain metadata | Adjacent: GUAC has broader graph/ingestion ambitions; SupplyLens is a smaller artifact-centric assessment and explanation library/demo. |
 
@@ -146,9 +142,8 @@ The project should avoid claims such as “verifies the software supply chain en
 
 ### High impact
 
-- **No native cryptographic trust verification.** The product cannot currently authenticate a Sigstore signer, certificate chain, transparency-log inclusion or trusted root. This is the largest gap between the original ambition and a full supply-chain evidence verifier.
+- **Native trust verification is narrow and not integrated.** The opt-in verifier authenticates message-signature bundles against a configured trusted root, identity and issuer, but attestation (DSSE) bundles are unsupported and verification is not part of the assessment pipeline, a CLI or the browser.
 - **No end-to-end Python artifact workflow.** The library consumes normalized in-memory mappings and supplied digest values; there is no file intake/hash/assessment command. The CLI is informational.
-- **Live demo acceptance needs run-specific proof.** A deployment record is not equivalent to a green production-URL smoke test. PR #52 and the deployment-triggered smoke workflow must provide that evidence.
 
 ### Medium impact
 
@@ -156,13 +151,13 @@ The project should avoid claims such as “verifies the software supply chain en
 - **Narrow policy language.** A closed rule vocabulary is safer and easier to reason about, but limits complex organizational policy expression.
 - **No vulnerability intelligence.** SupplyLens does not replace Syft/Grype or a vulnerability-management platform.
 - **No operational service.** No API, hosted backend, database, registry integration, batch assessment service or remote trust-material retrieval exists.
-- **No committed visual proof identified.** The implemented architecture documentation records that verifiable screenshots/demo GIFs are not currently committed. Add real captures only after a reproducible browser capture of the deployed interface exists.
+- **No committed visual proof.** Desktop and mobile screenshots of the live site are produced by every smoke run (retained 30 days as workflow artifacts), but none are committed to the README yet.
 
 ### Governance and release maturity
 
 The MIT license and contributor/security documentation are present. However, the security policy itself correctly notes that private vulnerability reporting depends on repository settings and is not guaranteed to be enabled. A tagged release, compatibility policy and published support matrix would improve adoption readiness.
 
-## Critical review fix in this PR
+## Critical fixes from the review
 
 The review found a domain-integrity defect: the Python `Digest` value object accepted any non-empty hexadecimal string for SHA-256. A malformed digest could therefore enter normalized domain objects and participate in correlation despite not being a valid SHA-256 representation.
 
@@ -177,21 +172,26 @@ The implementation and tests are in `packages/supplylens/src/supplylens/domain/d
 
 This fix is intentionally narrow. No unsupported product capability was added to disguise the larger roadmap gaps.
 
+The re-review on the integrated `main` found and fixed further material defects, each with a regression test:
+
+- **Inconsistent input limits** (PR #26): the scenario format accepted 25 MB artifacts that the engine rejected above 10 MiB, and the homepage repeated the wrong figure; the format now uses the engine's limits.
+- **Hidden focus target** (PR #56): the scenario-import file input was in the tab order as a 1×1 px target.
+- **Playground layout** (PR #61): the Policy & report panel sat alone below the execution trace; relationship-map labels broke mid-word.
+- **Contrast** (PR #62): focus outlines (2.2–2.7:1) and form-control borders (1.2–1.3:1) were below WCAG non-text contrast; now at least 3:1.
+- **Unreported browser-report contract gaps** (PR #59): browser reports are now validated against `contracts/json-schema/assessment-report-v1.schema.json`.
+- **Live smoke test defects** (PRs #54, #57): the test used `window` outside the page, and failed runs uploaded no screenshots.
+
 ## Prioritized roadmap
 
-### P0 — prove the current product works as published
+### P0 — prove the current product works as published (done, 2026-12-19)
 
-1. Obtain a green full application CI run for the review PR head, including `npm run check`.
-2. Obtain a green Playwright/axe/responsive browser job for the same PR head.
-3. Confirm the GitHub Pages deployment and production-URL smoke journey are green for the intended published revision; retain run/deployment identifiers in the issue/PR record.
-4. Keep the playground's real-versus-simulated boundary visible in UI and exported reports.
+Full CI, the browser suites and the production-URL smoke journey are green for `48b66fc`, with run identifiers and retained artifacts recorded below. Keep the playground's real-versus-simulated boundary visible in UI and exported reports.
 
-### P1 — close the largest product capability gap
+### P1 — extend native verification (first step done in #25)
 
-1. Select and document a maintained Sigstore verification integration and a narrowly defined supported bundle profile through an ADR.
-2. Implement native verification with explicit identity, issuer and trust-root configuration; fail closed on missing trust material and verifier errors.
-3. Add offline fixtures for valid, invalid, wrong-identity, wrong-issuer, expired/untrusted and unsupported bundles; do not rely on live transparency services in unit tests.
-4. Expose verification results as a separate report dimension; never conflate signature validity with truth of the signed claim or software safety.
+1. Done: ADR 0007, opt-in sigstore-python verifier with explicit identity, issuer and trusted root, fail-closed behaviour, offline fixtures and negative tests, separate report dimension.
+2. Next: support DSSE/in-toto attestation bundles, so provenance attestations can be authenticated, not only message signatures.
+3. Next: call the verifier from the assessment pipeline and a CLI, keeping it opt-in and offline by default.
 
 ### P1 — make native assessment end-to-end
 
@@ -211,6 +211,22 @@ This fix is intentionally narrow. No unsupported product capability was added to
 
 **Portfolio value: strong, with an important scope qualification.** SupplyLens demonstrates sound software engineering and a relevant security-domain problem. The strongest portfolio story is the combination of explicit trust semantics, deterministic evidence correlation, explainable policy outcomes, Python domain design and real browser-side computation.
 
-**Product completeness: partial.** The project is a useful evidence-analysis foundation and demonstrator, not yet a full native supply-chain verifier or production release gate. The missing native Sigstore verification and artifact-file CLI workflow are material, not cosmetic, limitations.
+**Product completeness: partial.** The project is a useful evidence-analysis foundation and demonstrator, not yet a full native supply-chain verifier or production release gate. The narrow, unintegrated native verification and the missing artifact-file CLI workflow are material, not cosmetic, limitations.
 
-**Acceptance status for Issue #15:** this review document and the focused SHA-256 regression fix are prepared in the existing PR. Full CI and live Pages smoke acceptance remain run-specific checks and must not be marked complete without green evidence. No pull request is merged as part of this issue.
+**Acceptance status for Issue #15: met.** The playground is integrated on `main`, the follow-up issues (#5, #7, #10, #14, #24, #25, #27, #45, #49, #50) are closed, critical findings are fixed with tests, and full CI plus the live smoke test are green with retained evidence (below).
+
+## Re-review on the integrated main (2026-12-19)
+
+Reviewed revision: `main` at `48b66fc`, deployed to [https://sebastiangolian.github.io/supplylens/](https://sebastiangolian.github.io/supplylens/) (the repository was renamed from `test` to `supplylens` the same day).
+
+| Evidence | Identifier | Result |
+|---|---|---|
+| GitHub Pages build, deploy and live smoke | run [50534381077](https://github.com/sebastiangolian/supplylens/actions/runs/50534381077) (jobs 155927828390, 155928005927, 155928142350) | success |
+| Application CI (quality gate, browser, layout and accessibility suites) | run [50534381050](https://github.com/sebastiangolian/supplylens/actions/runs/50534381050) | success |
+| Documentation validation | run [50534381061](https://github.com/sebastiangolian/supplylens/actions/runs/50534381061) | success |
+| Secret scanning | run [50534381042](https://github.com/sebastiangolian/supplylens/actions/runs/50534381042) | success |
+| Dependency vulnerability scan | run [50534381078](https://github.com/sebastiangolian/supplylens/actions/runs/50534381078) | success |
+| Live-site browser artifacts | `published-pages-smoke-evidence-50534381077-1` (artifact ID 17328641133): desktop homepage and assessment screenshots, mobile homepage screenshot, browser diagnostics, HTML and JSON reports | 2 passed, 0 failed |
+| Deployed site artifact | `github-pages` (artifact ID 17328850294) | deployed |
+
+The desktop assessment screenshot shows the full journey on the live site: homepage sections, the playground with visitor-supplied artifact, evidence and policy, the inspection and policy/report panels in one row, the execution trace and the exported report. No repository settings or protections were changed, and every pull request was merged only after its required checks passed.
