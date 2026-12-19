@@ -58,9 +58,9 @@ The browser workbench calls `assessBrowserInputWithTrace()` from `apps/web/src/f
 5. Evaluates the constrained policy rules against those computed evidence findings.
 6. Builds a browser-demo report and ordered execution trace from that same run.
 
-The current interactive evidence inputs are one CycloneDX SBOM editor and one SLSA/in-toto provenance editor. The generated payments-api examples are educational fixtures: names, component metadata, builder URL, build type, serial number and provenance claims are representative placeholders, not evidence from a real build or publisher. Their subject digest is calculated for the current sample bytes so visitors can exercise genuine digest matching. The digest-mismatch scenario deliberately inserts a fixed incorrect digest. Editing a fixture does not turn its claims into authenticated facts.
+The current interactive evidence inputs are one SBOM editor (SPDX 2.3 or CycloneDX 1.5/1.6 subset) and one SLSA/in-toto provenance editor. The generated payments-api examples are educational fixtures: names, component metadata, builder URL, build type, serial number and provenance claims are representative placeholders, not evidence from a real build or publisher. Their subject digest is calculated for the current sample bytes so visitors can exercise genuine digest matching. The digest-mismatch scenario deliberately inserts a fixed incorrect digest. Editing a fixture does not turn its claims into authenticated facts.
 
-The browser enforces a 10 MiB artifact limit, a 2 MiB per-evidence-document limit, a 10 MiB aggregate evidence limit, a 1 MiB policy limit, a maximum of 100 evidence documents and 100 policy rules. The evidence JSON editor accepts one document or a JSON array, subject to those engine limits. Web Crypto must be available in the browser context. If it is unavailable or fails, the assessment reports an error; no fallback or fabricated digest is used.
+The browser enforces a 10 MiB artifact limit, a 2 MiB per-evidence-document limit, a 10 MiB aggregate evidence limit, a 1 MiB policy limit, a maximum of 100 evidence documents and 100 policy rules. The playground has one SBOM field and one provenance field; each accepts a single JSON object. The workspace rejects oversized input with the engine's error codes (`ARTIFACT_SIZE_LIMIT_EXCEEDED`, `EVIDENCE_SIZE_LIMIT_EXCEEDED`, `EVIDENCE_TOTAL_SIZE_LIMIT_EXCEEDED`, `EVIDENCE_COUNT_LIMIT_EXCEEDED`, `POLICY_SIZE_LIMIT_EXCEEDED`) before parsing it. Scenario JSON import uses the same artifact, evidence and policy limits and a 32 MiB file limit. Web Crypto must be available in the browser context. If it is unavailable or fails, the assessment reports an error; no fallback or fabricated digest is used.
 
 ### Python package: real operations and current gaps
 
@@ -102,7 +102,7 @@ Current browser workbench inputs:
 - An in-toto Statement v1 with the SLSA provenance v1 predicate subset.
 - A constrained SupplyLens policy document. The browser evaluator currently supports `evidence.required`, `digest.match`, `schema.valid`, `provenance.present` and `issuer.identity`; the issuer rule deliberately returns `unknown` because no identity is authenticated.
 
-SPDX 2.3 is supported by the Python evidence adapter, but it is not currently exposed as an interactive browser input.
+An SPDX 2.3 document in the supported subset can also be pasted into the SBOM editor.
 
 The execution trace and assessment report expose the detected evidence format, supported-subset validation status, subject-binding status and available diagnostic codes. The current UI does not provide a complete field-by-field schema diff or a listing of every ignored field.
 
@@ -313,7 +313,7 @@ Every report must identify its execution environment and capability boundary. Th
 
 ## 10. Automated browser validation and evidence
 
-The current Playwright suite is a homepage/product-journey suite, not a full end-to-end test of every playground workflow. It runs against the production Vite preview under `/supplylens-preview/`; the Playwright `webServer` configuration builds the app and starts the preview server.
+The Playwright suite runs against the production Vite preview under `/supplylens-preview/`; the Playwright `webServer` configuration builds the app and starts the preview server.
 
 The checked-in `apps/web/e2e/homepage.spec.ts` currently verifies:
 
@@ -324,7 +324,9 @@ The checked-in `apps/web/e2e/homepage.spec.ts` currently verifies:
 - opening the embedded local playground and running its bundled example;
 - axe-core WCAG 2.0/2.1 A/AA checks and horizontal-overflow assertions at 320, 375, 430, 768, 1024 and 1440 CSS pixels.
 
-The current suite does **not** yet provide full E2E coverage for visitor file selection, arbitrary evidence/policy editing, report download contents, malformed/boundary input flows, replay determinism, keyboard operation of the full assessment workspace or an explicit no-network assertion. Unit tests for the browser engine are separate from this browser journey. Do not describe those broader workflows as covered by the current Playwright suite.
+`apps/web/e2e/playground.spec.ts` covers the interactive workspace: changing inputs and observing digest, binding and policy changes, malformed and missing evidence, report download, file-based scenario export/import (including rejection of invalid files without changing the workspace), interaction after the browser goes offline, the absence of external requests, asset paths under the Pages base path, the showcase outcomes and deterministic replay. `apps/web/e2e/accessibility.spec.ts` checks accessible names, keyboard reachability and keyboard activation of the scenario and trace controls, plus axe and horizontal-overflow checks of the workspace at the same viewports.
+
+Unit tests for the browser engine and the scenario format are separate from these browser journeys. Boundary-sized inputs are covered by the unit tests, not by Playwright.
 
 The CI job is named `Product homepage browser, accessibility and responsive tests` in `.github/workflows/ci.yml`. It installs pinned `@playwright/test` and `@axe-core/playwright` packages, installs Chromium and runs:
 
@@ -356,13 +358,12 @@ The following are acceptance criteria for the complete playground experience. Th
 
 ## 12. Current delivery status and remaining work
 
-The current browser baseline already implements local artifact-byte SHA-256, the documented CycloneDX and in-toto/SLSA evidence subsets, subject-digest matching, constrained policy evaluation and browser-demo JSON report export. The signature controls remain illustrative UI state and are not part of cryptographic verification.
+The current browser baseline implements local artifact-byte SHA-256, the documented SPDX, CycloneDX and in-toto/SLSA evidence subsets, subject-digest matching, constrained policy evaluation, curated scenarios, an ordered execution trace, versioned scenario JSON export/import and browser-demo JSON report export. The signature controls remain illustrative UI state and are not part of cryptographic verification.
 
 Remaining work must be tracked against the [roadmap](ROADMAP.md) and verified on the integrated branch. In particular:
 
-1. Expand browser E2E coverage from the homepage/sample journey to the complete interactive assessment workflow, including file selection, editing evidence and policy, export contents, malformed/boundary inputs and state preservation.
-2. Add explicit browser network-boundary assertions for assessment inputs and outputs.
-3. Keep Python and browser capability differences visible; do not infer browser support from Python adapters or vice versa.
-4. Treat native artifact-file assessment, CLI assessment commands, an HTTP API and native Sigstore verification as separate capabilities. None is implemented by this browser playground; native Sigstore verification exists only as an opt-in Python library function.
+1. Add browser E2E coverage for local artifact file selection and boundary-sized inputs; these are currently covered only by unit tests.
+2. Keep Python and browser capability differences visible; do not infer browser support from Python adapters or vice versa.
+3. Treat native artifact-file assessment, CLI assessment commands, an HTTP API and native Sigstore verification as separate capabilities. None is implemented by this browser playground; native Sigstore verification exists only as an opt-in Python library function.
 
 Keep the browser engine's supported subset intentionally small. Native adapter capability must not be inferred from what the demo can parse.

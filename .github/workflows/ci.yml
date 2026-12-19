@@ -131,7 +131,7 @@ jobs:
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps chromium
 
-      - name: Run homepage journeys, anchor, axe and responsive checks
+      - name: Run homepage and playground journeys, anchor, axe and responsive checks
         run: npx playwright test --config apps/web/playwright.config.ts
 
       - name: Upload browser screenshots and failure diagnostics

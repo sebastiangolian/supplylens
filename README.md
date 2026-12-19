@@ -90,7 +90,7 @@ Important interpretation rules:
 - The browser report identifies its execution mode as `browser_demo` and cryptographic verification as `not_performed`.
 - A policy pass is not a statement that software is benign, vulnerability-free or safe to execute.
 
-The browser currently limits an artifact to **10 MiB**, each evidence document to **2 MiB**, the policy document to **1 MiB**, and the policy to **100 rules**. The evidence JSON editor accepts one document or an array of documents, subject to the 100-document engine limit and aggregate/per-document byte limits. Web Crypto must be available in the browser context.
+The browser currently limits an artifact to **10 MiB**, each evidence document to **2 MiB**, the policy document to **1 MiB**, and the policy to **100 rules**. The playground has one SBOM field and one provenance field; each accepts a single JSON object. Oversized input is rejected before it is parsed. Scenario JSON files can be exported and imported locally; imports are validated against the same limits. Web Crypto must be available in the browser context.
 
 ## Screenshots and demo
 
@@ -184,6 +184,8 @@ Run root commands from the repository root.
 |---|---|
 | `npm run dev` | Start the Vite development server |
 | `npm run preview` | Preview the production web build |
+| `VITE_BASE_PATH=/test/ npm run build:web` | Build the frontend for the repository GitHub Pages subpath |
+| `npx playwright test --config apps/web/playwright.config.ts` | Build and test the production frontend under `/supplylens-preview/` (after installing the pinned Playwright tooling used by CI) |
 | `npm run format` | Apply Prettier and Ruff formatters |
 | `npm run format:check` | Check formatting without modifying files |
 | `npm run lint` | Run ESLint and Ruff |

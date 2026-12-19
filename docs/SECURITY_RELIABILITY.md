@@ -109,7 +109,7 @@ The browser engine enforces the following current limits:
 | Policy JSON | 1 MiB |
 | Policy rules | 100 |
 
-The evidence editor accepts one JSON object or an array of objects. The limits are implementation safeguards, not guarantees against every browser resource-exhaustion scenario.
+The playground has one SBOM field and one provenance field; each accepts a single JSON object. Oversized input is rejected before it is parsed. The limits are implementation safeguards, not guarantees against every browser resource-exhaustion scenario.
 
 The Python application pipeline validates mapping structure, required fields, digest syntax and domain invariants, then reports validation issues and processing status. Its digest correlation operates on values supplied in memory; it does not independently establish that a supplied digest represents the bytes of a particular artifact. Do not apply the browser-specific byte limits to the Python package unless a future file/API intake layer actually enforces them.
 

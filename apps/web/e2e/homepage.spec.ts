@@ -137,11 +137,15 @@ test("the product journey opens the local playground and runs an example", async
   await page.getByRole("link", { name: /Try the local playground/ }).click();
   await expect(page).toHaveURL(/#playground$/);
   await expect(
-    page.getByRole("heading", { name: /Explore evidence, not assumptions/ }),
+    page.getByRole("heading", { name: /Inspect an artifact. Follow its evidence./ }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Run local assessment" }).click();
-  await expect(page.getByRole("heading", { name: /Policy outcome:/ })).toBeVisible();
+  await page.getByRole("button", { name: "Load example" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Assessment updated." }),
+  ).toContainText("2 evidence records");
+  await page.getByRole("button", { name: "Re-run assessment" }).click();
+  await expect(page.locator(".rule-row")).toHaveCount(4);
 });
 
 for (const viewport of viewports) {

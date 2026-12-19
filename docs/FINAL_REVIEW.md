@@ -65,7 +65,7 @@ The documented and implemented flow is:
 
 The documented limits are 10 MiB per artifact, 2 MiB per evidence document, 10 MiB aggregate evidence, 1 MiB policy, 100 evidence documents and 100 policy rules. These are implementation limits, not general production sizing guarantees.
 
-The browser exposes CycloneDX and in-toto/SLSA interactive evidence inputs; it does not expose an interactive SPDX editor. Browser format coverage is narrower than Python coverage.
+The browser exposes one SBOM input (SPDX 2.3 or CycloneDX 1.5/1.6 subset) and one in-toto/SLSA provenance input. Browser format coverage is narrower than Python coverage.
 
 ### Explicitly unimplemented capabilities
 

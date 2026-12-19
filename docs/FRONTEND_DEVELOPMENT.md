@@ -41,7 +41,7 @@ npx playwright install --with-deps chromium
 npx playwright test --config apps/web/playwright.config.ts
 ```
 
-The suite is separate from `npm run test` and `npm run check`.
+The suite is separate from `npm run test` and `npm run check`. It covers the product homepage (`apps/web/e2e/homepage.spec.ts`), the interactive playground journeys (`apps/web/e2e/playground.spec.ts`: input changes, digest and evidence-binding changes, invalid input, scenario JSON export/import, report export, external-request isolation and offline interaction) and keyboard/axe/responsive checks (`apps/web/e2e/accessibility.spec.ts`). On failure, CI uploads screenshots, traces and Playwright diagnostics as `homepage-browser-evidence` for 14 days.
 
 ## Product name and GitHub Pages base path
 
@@ -69,3 +69,11 @@ Before the first Pages deployment for this repository, a repository administrato
 This is an owner-side prerequisite; the workflow does not enable Pages or modify repository settings. Pull-request checks build and validate the site but do not deploy it.
 
 A successful workflow deployment confirms that GitHub accepted and published the artifact. It does not by itself prove that the rendered page has been independently browser-smoke-tested.
+
+## Scenario configuration privacy
+
+The playground exports scenario configurations as a JSON file generated locally in the browser. The file is not uploaded by the application and scenario contents are never encoded into a share URL. The temporary `blob:` URL used by the browser download is an in-memory download handle, not a network destination or share link.
+
+There is deliberately no URL-based scenario sharing in schema version 1. Do not add query-string, fragment, clipboard-link or remote-persistence sharing for scenario contents without a separate privacy design and explicit consent. In particular, artifact bytes, evidence contents, secrets, personal data and local filesystem paths must never be placed in URLs.
+
+A downloaded scenario JSON is a portable copy of the configured inputs. It can contain the complete artifact bytes (Base64 for file-backed binary artifacts), evidence documents and policy values. Treat it as sensitive: inspect it and remove credentials, personal data and private artifact content before sending it to another person. The app does not claim to automatically detect or redact arbitrary secrets or personal data. Import is local and applies validated values only after the complete file passes size, version and schema checks.

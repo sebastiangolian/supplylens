@@ -76,7 +76,7 @@ The browser engine:
 - evaluates constrained demo policy rules;
 - emits a `browser_demo` report whose `cryptographic_verification` is `not_performed`.
 
-The evidence editor accepts one JSON document or an array of documents. Current limits are 10 MiB per artifact, 2 MiB per evidence document, 10 MiB aggregate evidence, 1 MiB policy, 100 evidence documents and 100 policy rules. These limits are implementation constraints, not recommended production sizing.
+The playground has one SBOM field and one provenance field; each accepts a single JSON object. Current limits are 10 MiB per artifact, 2 MiB per evidence document, 10 MiB aggregate evidence, 1 MiB policy, 100 evidence documents and 100 policy rules. These limits are implementation constraints, not recommended production sizing.
 
 ## Data and trust flow
 
@@ -111,7 +111,7 @@ The Python pipeline records deterministic processing states: `received`, `normal
 
 ## Supported evidence formats
 
-The Python adapters implement documented subsets of SPDX JSON 2.3, CycloneDX JSON 1.5/1.6, in-toto Statement v1 and SLSA Provenance v1. The browser playground exposes a narrower interactive subset: CycloneDX and in-toto/SLSA. It does not expose an interactive SPDX editor.
+The Python adapters implement documented subsets of SPDX JSON 2.3, CycloneDX JSON 1.5/1.6, in-toto Statement v1 and SLSA Provenance v1. The browser playground parses a narrower subset of SPDX 2.3, CycloneDX 1.5/1.6 and in-toto/SLSA provenance through its SBOM and provenance fields.
 
 A successful parse or digest match does not authenticate a publisher. The browser signature controls are illustrative UI state only.
 

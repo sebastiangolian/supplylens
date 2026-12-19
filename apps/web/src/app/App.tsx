@@ -189,7 +189,7 @@ export default function App() {
           <div className="verification-heading"><p className="eyebrow">CAPABILITY & TRUST BOUNDARY</p><h3 id="verification-title">Three different things. Never one misleading green tick.</h3></div>
           <div className="verification-grid">
             <article className="verification-item is-real"><span className="verification-state">REAL · IN THIS BROWSER</span><h4>Computed locally</h4><p>SHA-256 over selected bytes, supported JSON parsing and subset checks, digest comparison, deterministic policy evaluation and report generation.</p></article>
-            <article className="verification-item is-demo"><span className="verification-state">NOT IN CURRENT PLAYGROUND</span><h4>Signature simulation</h4><p>The current playground does not expose signature-scenario controls. The issuer.identity policy rule returns unknown because a text claim cannot be authenticated; no simulated signature result is generated.</p></article>
+            <article className="verification-item is-demo"><span className="verification-state">SIMULATED · NOT VERIFIED</span><h4>Signature simulation</h4><p>The playground's signature demonstration controls change only a clearly labelled UI simulation; they are not evidence and never affect the policy result. The issuer.identity policy rule returns unknown because a text claim cannot be authenticated.</p></article>
             <article className="verification-item is-unavailable"><span className="verification-state">NOT AVAILABLE IN THIS DEMO</span><h4>Cryptographic verification</h4><p>No signature verification, certificate-chain or trust-root validation, Fulcio identity authentication, Rekor inclusion proof verification or native Sigstore verifier is performed here.</p></article>
           </div>
           <p className="verification-footnote">A valid JSON document is not proof of authenticity. A matching digest binds evidence to bytes; it does not prove who created the evidence or whether the software is safe.</p>
@@ -210,7 +210,7 @@ export default function App() {
 
         <div className="safety-grid">
           <article className="safety-card"><span className="safety-index">01 / INPUT SAFETY</span><h3>Evidence is data, never code.</h3><p>The browser parses JSON and evaluates a closed, declarative policy vocabulary. It does not execute artifacts, embedded scripts, policy expressions or build instructions. Unsupported formats and predicates stay unsupported; missing and unknown are not success.</p></article>
-          <article className="safety-card"><span className="safety-index">02 / BOUNDED PROCESSING</span><h3>Limits are part of the contract.</h3><p>The current browser engine caps an artifact at 25 MB, each evidence JSON document at 2 MB, evidence at 100 documents and policy rules at 100. Web Crypto must be available; if hashing fails, the assessment reports an error rather than inventing a digest.</p><p className="safety-note">The current engine does not enforce a separate policy-text byte limit. These are implementation limits, not guarantees against every browser or parser resource-exhaustion risk.</p></article>
+          <article className="safety-card"><span className="safety-index">02 / BOUNDED PROCESSING</span><h3>Limits are part of the contract.</h3><p>The current browser engine caps an artifact at 10 MiB, each evidence JSON document at 2 MiB, combined evidence at 10 MiB, the policy document at 1 MiB, evidence at 100 documents and policy rules at 100. Oversized input is rejected before it is parsed. Web Crypto must be available; if hashing fails, the assessment reports an error rather than inventing a digest.</p><p className="safety-note">These are implementation limits, not guarantees against every browser or parser resource-exhaustion risk.</p></article>
           <article className="safety-card"><span className="safety-index">03 / TRUST MODEL</span><h3>A match is not authenticity.</h3><p>Digest equality connects a supported evidence subject to the selected bytes. It does not authenticate the evidence producer, validate a signer, prove a build claim or establish that software is safe. Schema checks, binding, policy and cryptographic verification remain separate.</p></article>
         </div>
 
@@ -220,9 +220,9 @@ export default function App() {
             <li>No artifact or evidence upload</li>
             <li>No localStorage or IndexedDB persistence</li>
             <li>No registry, trust-root or remote-evidence fetch</li>
-            <li>JSON report is downloaded only when you choose</li>
+            <li>JSON report and scenario files are downloaded only when you choose</li>
           </ul>
-          <p className="privacy-caveat">Downloaded reports may contain artifact names, digests, package metadata and policy findings. Review and redact them before sharing; once downloaded, their storage and disclosure are under your control.</p>
+          <p className="privacy-caveat">Downloaded reports may contain artifact names, digests, package metadata and policy findings; exported scenario files also contain the artifact bytes, evidence and policy. Review and redact them before sharing; once downloaded, their storage and disclosure are under your control.</p>
         </div>
 
         <div className="implementation-status" aria-labelledby="implementation-status-title">
@@ -236,7 +236,7 @@ export default function App() {
             <table className="status-table">
               <thead><tr><th scope="col">Area</th><th scope="col">Current implementation</th><th scope="col">Status</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Browser playground</th><td>Local SHA-256, supported-subset parsing (SPDX 2.3, CycloneDX 1.5/1.6, in-toto Statement v1 / SLSA provenance v1), subject-digest matching, constrained policy evaluation and assessment JSON export.</td><td><span className="status-current">Implemented</span></td></tr>
+                <tr><th scope="row">Browser playground</th><td>Local SHA-256, supported-subset parsing (SPDX 2.3, CycloneDX 1.5/1.6, in-toto Statement v1 / SLSA provenance v1), subject-digest matching, constrained policy evaluation, curated example scenarios, a step-by-step execution trace, versioned scenario JSON export/import and assessment JSON export.</td><td><span className="status-current">Implemented</span></td></tr>
                 <tr><th scope="row">Python package</th><td>Immutable domain model, supported-subset evidence adapters, in-memory digest normalization/correlation, deterministic policy evaluation and versioned report serialization. It accepts digest values; it does not hash artifact files.</td><td><span className="status-current">Implemented core</span></td></tr>
                 <tr><th scope="row">CLI</th><td>Only <code>--version</code> and <code>info</code> are available. There is no assessment command.</td><td><span className="status-limited">Limited</span></td></tr>
                 <tr><th scope="row">Native trust verification</th><td>Python library only, via the opt-in <code>supplylens[sigstore]</code> extra: Sigstore bundle v0.2/v0.3 message signatures verified with sigstore-python against an explicitly configured trusted root, signer identity and OIDC issuer (certificate chain, Rekor inclusion proof, signature over the exact bytes). Not available in this browser playground and no CLI command.</td><td><span className="status-limited">Python opt-in</span></td></tr>
@@ -245,7 +245,7 @@ export default function App() {
               </tbody>
             </table>
           </div>
-          <p className="status-footnote">The playground accepts one evidence JSON object or an array of objects in its current editor. Documentation also describes planned sample and signature-teaching scenarios; those controls are not present in the current playground component. The browser subset is deliberately narrower than full standards conformance.</p>
+          <p className="status-footnote">The playground submits one SBOM and one provenance JSON document per run. Its signature demonstration is a labelled simulation, not verification. The browser subset is deliberately narrower than full standards conformance.</p>
         </div>
       </section>
 

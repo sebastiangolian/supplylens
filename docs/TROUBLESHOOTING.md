@@ -37,7 +37,7 @@ Current browser limits are:
 - Evidence documents: 100 maximum.
 - Policy rules: 100 maximum.
 
-The evidence editor accepts one JSON document or a JSON array. Check both per-document and aggregate sizes. Unsupported versions, predicates, digest algorithms or malformed fields are not treated as valid evidence.
+The playground has one SBOM field and one provenance field; each accepts a single JSON object. Check both per-document and aggregate sizes. Unsupported versions, predicates, digest algorithms or malformed fields are not treated as valid evidence.
 
 ### A digest matches but the publisher is not trusted
 
