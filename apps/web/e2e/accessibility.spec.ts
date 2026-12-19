@@ -141,3 +141,56 @@ test("scenario and execution trace controls support keyboard activation", async 
     "step",
   );
 });
+
+test("every keyboard-focusable playground control shows a visible focus indicator", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const playground = page.locator("#playground");
+  await expectVisibleWithDiagnostics(
+    page,
+    playground.getByRole("heading", { name: /Inspect an artifact/ }),
+    "playground heading should render",
+  );
+  await page.getByRole("button", { name: "Load example" }).click();
+  await expect(page.locator(".trace-step").first()).toBeVisible();
+
+  // Start keyboard navigation just before the playground and tab through it.
+  await page.locator(".playground-entry .primary-link").focus();
+  const visited: string[] = [];
+  const missingIndicator: unknown[] = [];
+  for (let step = 0; step < 200; step += 1) {
+    await page.keyboard.press("Tab");
+    const focused = await page.evaluate(() => {
+      const element = document.activeElement as HTMLElement | null;
+      const container = document.getElementById("playground");
+      if (!element || !container?.contains(element)) return null;
+      const style = window.getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      const label =
+        element.getAttribute("aria-label") ??
+        element.textContent?.trim().slice(0, 60) ??
+        "";
+      return {
+        description: `${element.tagName.toLowerCase()} "${label}"`,
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth),
+        boxShadow: style.boxShadow,
+        width: rect.width,
+        height: rect.height,
+      };
+    });
+    if (!focused) {
+      if (visited.length > 0) break;
+      continue;
+    }
+    visited.push(focused.description);
+    const hasOutline = focused.outlineStyle !== "none" && focused.outlineWidth >= 2;
+    const hasShadow = focused.boxShadow !== "none";
+    const isRendered = focused.width >= 4 && focused.height >= 4;
+    if (!(hasOutline || hasShadow) || !isRendered) missingIndicator.push(focused);
+  }
+
+  expect(visited.length, `focused controls: ${visited.join(", ")}`).toBeGreaterThan(15);
+  expect(missingIndicator, "controls without a visible focus indicator").toEqual([]);
+});
