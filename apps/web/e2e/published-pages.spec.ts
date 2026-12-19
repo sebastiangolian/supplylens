@@ -222,7 +222,7 @@ test("published GitHub Pages serves the product and completes a user-input asses
   await playgroundLink.click();
   await expect(page).toHaveURL(/#playground$/);
   await expect(
-    page.getByRole("heading", { name: /Explore evidence, not assumptions/ }),
+    page.getByRole("heading", { name: /Inspect an artifact. Follow its evidence./ }),
   ).toBeVisible();
 
   const digest = createHash("sha256").update(artifactContent, "utf8").digest("hex");
@@ -243,24 +243,32 @@ test("published GitHub Pages serves the product and completes a user-input asses
     rules: [{ id: "artifact-digest-matches-sbom", requirement: "digest.match" }],
   };
 
-  await page.getByRole("textbox", { name: "Artifact name" }).fill("pages-smoke.bin");
-  await page.getByRole("textbox", { name: "Artifact content" }).fill(artifactContent);
+  await page.getByRole("textbox", { name: /Artifact name/ }).fill("pages-smoke.bin");
   await page
-    .getByRole("textbox", { name: /Evidence JSON/ })
+    .getByRole("textbox", { name: /Or UTF-8 artifact content/ })
+    .fill(artifactContent);
+  await page
+    .getByRole("textbox", { name: /SBOM document/ })
     .fill(JSON.stringify(evidence));
-  await page.getByRole("textbox", { name: "Policy JSON" }).fill(JSON.stringify(policy));
-  await page.getByRole("button", { name: "Run local assessment" }).click();
+  await page.getByRole("textbox", { name: /Provenance document/ }).fill("");
+  await page
+    .getByRole("textbox", { name: /Policy definition/ })
+    .fill(JSON.stringify(policy));
+  await page.getByRole("button", { name: "Re-run assessment" }).click();
 
-  const result = page.locator(".playground-results");
-  await expect(result).toBeVisible();
+  const playground = page.locator("#playground");
   await expect(
-    result.getByRole("heading", { name: "Policy outcome: passed" }),
+    playground.getByRole("status").filter({ hasText: "Assessment updated." }),
+  ).toContainText("Policy outcome: passed");
+  await expect(playground.locator(".digest-card code")).toHaveText(digest);
+  await expect(playground.locator(".rule-list")).toContainText(
+    "artifact-digest-matches-sbom",
+  );
+  await expect(
+    playground.getByText(/Cryptographic verification: not_performed/),
   ).toBeVisible();
-  await expect(result).toContainText(digest);
-  await expect(result).toContainText("artifact-digest-matches-sbom");
-  await expect(result).toContainText("Cryptographic verification: not performed");
 
-  const report = result.locator("details");
+  const report = playground.locator("details.raw-report");
   await report.locator("summary").click();
   await expect(report.locator("pre")).toContainText('"execution_mode": "browser_demo"');
   await expect(report.locator("pre")).toContainText('"status": "passed"');
