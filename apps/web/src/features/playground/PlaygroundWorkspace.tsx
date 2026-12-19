@@ -8,16 +8,38 @@ import {
 import { createScenarioDocuments, type Scenario } from "./scenarios";
 import {
   assessBrowserInputWithTrace,
+  MAX_ARTIFACT_BYTES,
+  MAX_EVIDENCE_BYTES,
+  MAX_EVIDENCE_DOCUMENTS,
+  MAX_POLICY_BYTES,
+  MAX_TOTAL_EVIDENCE_BYTES,
   type BrowserAssessment,
   type ExecutionTraceEvent,
   type PolicyRule,
 } from "./engine";
 
-const MAX_ARTIFACT_BYTES = 25_000_000;
-const MAX_EVIDENCE_BYTES = 2_000_000;
-const MAX_POLICY_BYTES = 256_000;
-const MAX_EVIDENCE_DOCUMENTS = 100;
 const MAX_POLICY_RULES = 100;
+
+function formatBytes(bytes: number): string {
+  return `${bytes / (1024 * 1024)} MiB`;
+}
+
+/**
+ * Rejects oversized text before it is parsed. The cheap UTF-16 length check runs
+ * first so very large inputs are rejected without encoding them.
+ */
+function assertTextSize(
+  value: string,
+  limit: number,
+  errorCode: string,
+  description: string,
+): void {
+  if (value.length > limit || new TextEncoder().encode(value).byteLength > limit) {
+    throw new Error(
+      `${errorCode}: ${description} exceeds the ${formatBytes(limit)} size limit.`,
+    );
+  }
+}
 const DEFAULT_ARTIFACT_NAME = "payments-api-2.4.1.bin";
 const DEFAULT_ARTIFACT_TEXT = [
   "SupplyLens demo release",
@@ -173,16 +195,30 @@ export function PlaygroundWorkspace() {
     if (!artifactName.trim()) throw new Error("Enter an artifact name.");
     if (artifactName.length > 255)
       throw new Error("Artifact name must be 255 characters or fewer.");
-    const artifactBytes = artifactFile
-      ? await artifactFile.arrayBuffer()
-      : new TextEncoder().encode(artifactText);
-    if (artifactBytes.byteLength > MAX_ARTIFACT_BYTES) {
-      throw new Error("Artifact exceeds the 25 MB size limit.");
+    let artifactBytes: ArrayBuffer | Uint8Array;
+    if (artifactFile) {
+      if (artifactFile.size > MAX_ARTIFACT_BYTES) {
+        throw new Error(
+          `ARTIFACT_SIZE_LIMIT_EXCEEDED: Artifact exceeds the ${formatBytes(MAX_ARTIFACT_BYTES)} size limit.`,
+        );
+      }
+      artifactBytes = await artifactFile.arrayBuffer();
+    } else {
+      assertTextSize(
+        artifactText,
+        MAX_ARTIFACT_BYTES,
+        "ARTIFACT_SIZE_LIMIT_EXCEEDED",
+        "Artifact",
+      );
+      artifactBytes = new TextEncoder().encode(artifactText);
     }
 
-    const policyBytes = new TextEncoder().encode(policySource).byteLength;
-    if (policyBytes > MAX_POLICY_BYTES)
-      throw new Error("Policy exceeds the 256 KB size limit.");
+    assertTextSize(
+      policySource,
+      MAX_POLICY_BYTES,
+      "POLICY_SIZE_LIMIT_EXCEEDED",
+      "Policy",
+    );
     const policyValue = parseJsonObject(policySource, "Policy");
     if (!policyValue) throw new Error("A policy document is required.");
     if (
@@ -207,20 +243,33 @@ export function PlaygroundWorkspace() {
       throw new Error("Every policy rule must have a unique, non-empty id.");
     }
 
-    const evidence = [
+    const evidenceSources = [
       { id: "sbom-1", source: sbomText, label: "SBOM" },
       { id: "provenance-1", source: provenanceText, label: "Provenance" },
-    ]
-      .filter((item) => item.source.trim())
-      .map((item) => {
-        if (new TextEncoder().encode(item.source).byteLength > MAX_EVIDENCE_BYTES) {
-          throw new Error(`${item.label} exceeds the 2 MB size limit.`);
-        }
-        parseJsonObject(item.source, item.label);
-        return { id: item.id, json: item.source };
-      });
-    if (evidence.length > MAX_EVIDENCE_DOCUMENTS)
-      throw new Error("The 100-document evidence limit was exceeded.");
+    ].filter((item) => item.source.trim());
+    if (evidenceSources.length > MAX_EVIDENCE_DOCUMENTS) {
+      throw new Error(
+        `EVIDENCE_COUNT_LIMIT_EXCEEDED: The ${MAX_EVIDENCE_DOCUMENTS}-document evidence limit was exceeded.`,
+      );
+    }
+    for (const item of evidenceSources) {
+      assertTextSize(
+        item.source,
+        MAX_EVIDENCE_BYTES,
+        "EVIDENCE_SIZE_LIMIT_EXCEEDED",
+        item.label,
+      );
+    }
+    assertTextSize(
+      evidenceSources.map((item) => item.source).join(""),
+      MAX_TOTAL_EVIDENCE_BYTES,
+      "EVIDENCE_TOTAL_SIZE_LIMIT_EXCEEDED",
+      "Combined evidence",
+    );
+    const evidence = evidenceSources.map((item) => {
+      parseJsonObject(item.source, item.label);
+      return { id: item.id, json: item.source };
+    });
 
     return assessBrowserInputWithTrace({
       artifactName: artifactName.trim(),
@@ -334,7 +383,9 @@ export function PlaygroundWorkspace() {
     setTransferError("");
     try {
       if (file.size > MAX_SCENARIO_FILE_BYTES) {
-        throw new Error("Scenario file exceeds the 38 MB import limit.");
+        throw new Error(
+          `Scenario file exceeds the ${formatBytes(MAX_SCENARIO_FILE_BYTES)} import limit.`,
+        );
       }
       const source = new TextDecoder("utf-8", { fatal: true }).decode(
         await file.arrayBuffer(),
@@ -538,7 +589,9 @@ export function PlaygroundWorkspace() {
           <label className="playground-field">
             <span>
               Local artifact file{" "}
-              <span className="field-hint">Optional · max 25 MB</span>
+              <span className="field-hint">
+                Optional · max {formatBytes(MAX_ARTIFACT_BYTES)}
+              </span>
             </span>
             <input
               key={fileInputKey}
@@ -550,7 +603,9 @@ export function PlaygroundWorkspace() {
                   setBusy(false);
                   setReport(null);
                   setTrace([]);
-                  setError("Selected file exceeds the 25 MB size limit.");
+                  setError(
+                    `ARTIFACT_SIZE_LIMIT_EXCEEDED: Selected file exceeds the ${formatBytes(MAX_ARTIFACT_BYTES)} size limit.`,
+                  );
                   event.target.value = "";
                   return;
                 }
@@ -594,7 +649,10 @@ export function PlaygroundWorkspace() {
           </label>
           <label className="playground-field">
             <span>
-              SBOM document <span className="field-hint">JSON · max 2 MB</span>
+              SBOM document{" "}
+              <span className="field-hint">
+                JSON · max {formatBytes(MAX_EVIDENCE_BYTES)}
+              </span>
             </span>
             <textarea
               value={sbomText}
@@ -611,7 +669,10 @@ export function PlaygroundWorkspace() {
           </label>
           <label className="playground-field">
             <span>
-              Provenance document <span className="field-hint">JSON · max 2 MB</span>
+              Provenance document{" "}
+              <span className="field-hint">
+                JSON · max {formatBytes(MAX_EVIDENCE_BYTES)}
+              </span>
             </span>
             <textarea
               value={provenanceText}
@@ -627,8 +688,9 @@ export function PlaygroundWorkspace() {
             />
           </label>
           <p className="field-hint">
-            Maximum 100 evidence documents. The browser demo currently accepts one SBOM
-            and one provenance document per run.
+            The browser engine accepts up to {MAX_EVIDENCE_DOCUMENTS} evidence documents
+            ({formatBytes(MAX_TOTAL_EVIDENCE_BYTES)} combined); this workspace submits
+            one SBOM and one provenance document per run.
           </p>
         </section>
 
@@ -998,7 +1060,9 @@ export function PlaygroundWorkspace() {
           <label className="playground-field">
             <span>
               Policy definition{" "}
-              <span className="field-hint">Version 1 · max 256 KB</span>
+              <span className="field-hint">
+                Version 1 · max {formatBytes(MAX_POLICY_BYTES)}
+              </span>
             </span>
             <textarea
               value={policySource}

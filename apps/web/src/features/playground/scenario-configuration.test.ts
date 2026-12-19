@@ -118,19 +118,19 @@ describe("scenario configuration v1", () => {
   it("enforces existing artifact, evidence and policy byte limits", () => {
     expect(() =>
       configuration({ artifactBytes: new Uint8Array(MAX_ARTIFACT_BYTES + 1) }),
-    ).toThrow("25 MB");
+    ).toThrow("10 MiB");
     expect(() =>
       configuration({ sbomText: "x".repeat(MAX_EVIDENCE_BYTES + 1) }),
-    ).toThrow("2 MB");
+    ).toThrow("2 MiB");
     expect(() =>
       configuration({ policySource: " ".repeat(MAX_POLICY_BYTES + 1) }),
-    ).toThrow("256 KB");
+    ).toThrow("1 MiB");
   });
 
   it("enforces the complete import file size boundary", () => {
     expect(() =>
       parseScenarioConfiguration(" ".repeat(MAX_SCENARIO_FILE_BYTES + 1)),
-    ).toThrow("38 MB");
+    ).toThrow("32 MiB");
   });
 
   it("rejects duplicate evidence kinds, too many rules and non-canonical Base64", () => {
@@ -193,7 +193,7 @@ describe("scenario configuration v1", () => {
     expect(new TextEncoder().encode(multibyteEvidence).byteLength).toBeGreaterThan(
       MAX_EVIDENCE_BYTES,
     );
-    expect(() => configuration({ sbomText: multibyteEvidence })).toThrow("2 MB");
+    expect(() => configuration({ sbomText: multibyteEvidence })).toThrow("2 MiB");
   });
 
   it("accepts a scenario file exactly at the import byte limit", () => {

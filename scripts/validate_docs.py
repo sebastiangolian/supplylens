@@ -74,16 +74,15 @@ REQUIRED_HEADINGS = {
         "## 11. Acceptance criteria",
     ],
     "docs/SECURITY_RELIABILITY.md": [
-        "## 2. Threat model",
-        "## 3. Untrusted file validation and parsing",
-        "## 4. Resource limits",
-        "## 5. Malformed, unsupported and partially valid evidence",
-        "## 6. Trusted identities and trust roots",
-        "## 7. Privacy and data handling",
-        "## 8. Offline behavior and network policy",
-        "## 9. Reliability and failure recovery",
-        "## 12. Deployment and operational security",
-        "## 14. System limitations and explicit non-guarantees",
+        "## 1. Scope and security posture",
+        "## 2. Assets and adversaries",
+        "## 3. Local processing and privacy",
+        "## 4. Real and illustrative cryptographic operations",
+        "## 5. Input validation and current limits",
+        "## 6. Threat scenarios and current mitigations",
+        "## 7. CI and dependency security controls",
+        "## 8. Reporting vulnerabilities",
+        "## 9. Future security requirements",
     ],
     "docs/ROADMAP.md": [
         "## 1. Direction and delivery principles",
@@ -193,18 +192,17 @@ def validate_milestones(documents: dict[str, str]) -> None:
 def validate_limits(documents: dict[str, str]) -> None:
     security = documents["docs/SECURITY_RELIABILITY.md"]
     quality = documents["docs/QUALITY_GATES.md"]
-    expected = {
-        "100 MiB": (security, quality),
-        "10 MiB": (security, quality),
-        "50 MiB": (security, quality),
-        "100,000": (security, quality),
-        "10,000": (security, quality),
-        "500": (security, quality),
-        "250 MiB": (security, quality),
-    }
-    for value, sources in expected.items():
-        for source in sources:
-            require(value in source, f"Security and quality documents must agree on limit {value}.")
+
+    # Assert only the limits enforced by the current browser engine. Native file,
+    # API, scale and temporary-storage figures in QUALITY_GATES.md are future
+    # acceptance targets and must not be copied into the current security limits.
+    for value in ("10 MiB", "2 MiB", "1 MiB", "100"):
+        require(value in security, f"Security documentation omits current browser limit {value}.")
+
+    require(
+        "future acceptance targets" in quality.lower(),
+        "Quality gates must label unimplemented numeric requirements as future targets.",
+    )
 
 
 def validate_links(documents: dict[str, str]) -> int:

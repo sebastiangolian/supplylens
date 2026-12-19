@@ -13,3 +13,5 @@ __pycache__/
 .env.*.local
 !.env.example
 *.egg-info/
+test-results/
+playwright-report/

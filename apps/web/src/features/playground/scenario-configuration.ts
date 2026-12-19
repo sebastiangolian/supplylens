@@ -1,13 +1,21 @@
-import type { PolicyRule } from "./engine";
+import {
+  MAX_ARTIFACT_BYTES,
+  MAX_EVIDENCE_BYTES,
+  MAX_POLICY_BYTES,
+  type PolicyRule,
+} from "./engine";
 
+// Scenario files reuse the browser engine's input limits so that every imported
+// scenario can also be assessed.
+export { MAX_ARTIFACT_BYTES, MAX_EVIDENCE_BYTES, MAX_POLICY_BYTES };
 export const SCENARIO_FORMAT = "supplylens-scenario";
 export const SCENARIO_SCHEMA_VERSION = "1";
-export const MAX_ARTIFACT_BYTES = 25_000_000;
-export const MAX_EVIDENCE_BYTES = 2_000_000;
-export const MAX_POLICY_BYTES = 256_000;
 export const MAX_EVIDENCE_DOCUMENTS = 2;
 export const MAX_POLICY_RULES = 100;
-export const MAX_SCENARIO_FILE_BYTES = 38_000_000;
+// Base64 artifact (4/3 of 10 MiB) plus two JSON-escaped evidence documents and the policy.
+export const MAX_SCENARIO_FILE_BYTES = 32 * 1024 * 1024;
+
+const mebibytes = (bytes: number) => `${bytes / (1024 * 1024)} MiB`;
 
 type ArtifactContent =
   { encoding: "utf-8"; data: string } | { encoding: "base64"; data: string };
@@ -192,7 +200,9 @@ function validateEvidence(value: unknown): asserts value is Array<{
     kinds.add(item.kind);
     const size = encoder.encode(item.content).byteLength;
     if (size > MAX_EVIDENCE_BYTES) {
-      fail(`${item.kind.toUpperCase()} document exceeds the 2 MB size limit.`);
+      fail(
+        `${item.kind.toUpperCase()} document exceeds the ${mebibytes(MAX_EVIDENCE_BYTES)} size limit.`,
+      );
     }
     if (!item.content.trim()) {
       fail(`${item.kind.toUpperCase()} evidence content must not be empty.`);
@@ -226,10 +236,10 @@ export function createScenarioConfiguration(input: {
     fail("Artifact name must contain 1–255 characters.");
   }
   if (input.artifactBytes.byteLength > MAX_ARTIFACT_BYTES) {
-    fail("Artifact exceeds the 25 MB size limit.");
+    fail(`Artifact exceeds the ${mebibytes(MAX_ARTIFACT_BYTES)} size limit.`);
   }
   if (encoder.encode(input.policySource).byteLength > MAX_POLICY_BYTES) {
-    fail("Policy exceeds the 256 KB size limit.");
+    fail(`Policy exceeds the ${mebibytes(MAX_POLICY_BYTES)} size limit.`);
   }
   let policy: unknown;
   try {
@@ -275,7 +285,9 @@ export function serializeScenarioConfiguration(
 ): string {
   const serialized = `${JSON.stringify(configuration, null, 2)}\n`;
   if (encoder.encode(serialized).byteLength > MAX_SCENARIO_FILE_BYTES) {
-    fail("Exported scenario exceeds the 38 MB file limit.");
+    fail(
+      `Exported scenario exceeds the ${mebibytes(MAX_SCENARIO_FILE_BYTES)} file limit.`,
+    );
   }
   return serialized;
 }
@@ -284,7 +296,9 @@ export function parseScenarioConfiguration(
   source: string,
 ): ParsedScenarioConfiguration {
   if (encoder.encode(source).byteLength > MAX_SCENARIO_FILE_BYTES) {
-    fail("Scenario file exceeds the 38 MB import limit.");
+    fail(
+      `Scenario file exceeds the ${mebibytes(MAX_SCENARIO_FILE_BYTES)} import limit.`,
+    );
   }
   let value: unknown;
   try {
@@ -351,7 +365,7 @@ export function parseScenarioConfiguration(
     fail("Artifact encoding must be utf-8 or base64.");
   }
   if (artifactBytes.byteLength > MAX_ARTIFACT_BYTES) {
-    fail("Artifact exceeds the 25 MB size limit.");
+    fail(`Artifact exceeds the ${mebibytes(MAX_ARTIFACT_BYTES)} size limit.`);
   }
 
   validateEvidence(configuration.evidence);
@@ -362,7 +376,7 @@ export function parseScenarioConfiguration(
     configuration.evidence.find((item) => item.kind === "provenance")?.content ?? "";
   const policySource = JSON.stringify(configuration.policy);
   if (encoder.encode(policySource).byteLength > MAX_POLICY_BYTES) {
-    fail("Policy exceeds the 256 KB size limit.");
+    fail(`Policy exceeds the ${mebibytes(MAX_POLICY_BYTES)} size limit.`);
   }
 
   return {

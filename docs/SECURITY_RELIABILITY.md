@@ -1,368 +1,184 @@
-# SupplyLens — Security, Reliability and Operations
+# SupplyLens security, privacy and trust boundaries
 
-**Status:** MVP security and reliability design  
-**Related documents:** [Product specification](PRODUCT_SPEC.md), [Technical architecture](ARCHITECTURE.md), [Demo execution boundary](DEMO_PLAYGROUND.md)
+**Status:** Security description of the current implementation, with future controls explicitly marked as not implemented.  
+**Related:** [Implemented architecture](IMPLEMENTED_ARCHITECTURE.md), [playground execution boundary](DEMO_PLAYGROUND.md), [API and JSON contracts](API_CONTRACTS.md), [security policy](../SECURITY.md), [documentation index](README.md).
 
-## 1. Security objectives and principles
+## 1. Scope and security posture
 
-SupplyLens processes software artifacts and supply-chain evidence that may be malformed, misleading or malicious. The system must protect the host and the integrity of its assessment, while communicating uncertainty honestly.
+SupplyLens analyzes software-supply-chain metadata. It is not a malware scanner, vulnerability database, package sandbox, signer identity provider or universal software-safety certification service.
 
-Security objectives:
+The repository currently contains two separate execution paths:
 
-1. Never execute an artifact, evidence document, policy or embedded script as part of analysis.
-2. Bind evidence to the exact artifact bytes using a digest computed by SupplyLens whenever those bytes are available.
-3. Keep parsing, subject binding, cryptographic verification and policy evaluation as separate findings.
-4. Require explicit trust configuration for native identity/signature verification.
-5. Fail closed for trust decisions: missing or invalid trust material cannot produce a positive verification.
-6. Bound CPU, memory, disk, file count and network activity for untrusted input.
-7. Keep local artifacts, evidence and credentials private by default.
-8. Make every limitation and unsupported feature visible in machine-readable and human-readable results.
+- **Python library:** deterministic in-memory domain/application processing, supported-subset evidence adapters, digest-value normalization/correlation, declarative policy evaluation and report serialization.
+- **Static browser playground:** local artifact-byte SHA-256 using Web Crypto, supported-subset evidence parsing/correlation, constrained demo-policy evaluation and downloadable browser-demo report.
 
-SupplyLens is an evidence analyzer, not a malware scanner, vulnerability database, package sandbox or universal safety certification service.
+There is currently no hosted backend, local HTTP API, database, registry integration, file-assessment CLI, or native Sigstore verifier. The CLI exposes informational `--help`, `--version` and `info` commands only. See [implemented architecture](IMPLEMENTED_ARCHITECTURE.md).
 
-## 2. Threat model
+The threat model below distinguishes protections that exist today from controls that remain design requirements for future services. A design requirement must not be read as evidence that the corresponding control is implemented.
 
-### Assets
+## 2. Assets and adversaries
 
-- Artifact bytes and computed digests.
-- SBOMs, provenance statements, signatures and bundles.
-- Trust roots, identity/issuer constraints and local policy configuration.
-- Assessment reports and their integrity.
-- Host filesystem, CPU, memory and process availability.
-- Local API boundary and browser demo inputs.
-- User privacy, including package names, source paths and signer identities.
+### Assets in scope
 
-### Trust boundaries
+- User-selected artifact bytes and their locally computed digest in the browser.
+- User-supplied evidence JSON and policy JSON.
+- Normalized Python domain objects and processing results.
+- Assessment reports, exported JSON and repository fixtures.
+- Developer workstations, build dependencies and CI credentials/permissions.
+- Supply-chain metadata such as package names, source references, digests and claimed signer identities, which may be commercially or operationally sensitive.
 
-- **Untrusted input boundary:** artifact files, JSON documents, archives if later supported, manifests, policy files and API requests.
-- **Parser boundary:** third-party parsers and format-specific adapters.
-- **Cryptographic boundary:** Sigstore libraries, trust roots, identity constraints and any explicitly enabled network trust services.
-- **Local service boundary:** loopback API, browser origin and local filesystem.
-- **Static demo boundary:** visitor-controlled browser inputs and bundled fixtures; no backend trust authority.
-- **Output boundary:** reports, terminal output, logs, exported files and UI rendering.
+### Adversary capabilities to assume
 
-### Threat scenarios and controls
+Treat artifact contents, JSON documents, filenames, metadata, digest values, format/version labels, evidence subjects and claimed signer identities as attacker-controlled. Inputs may be malformed, oversized, contradictory, unsupported or intentionally misleading. Repository dependencies and GitHub Actions are also part of the software supply-chain attack surface.
 
-| Threat | Example | Primary controls | Residual limitation |
-|---|---|---|---|
-| Parser exploitation | Malformed JSON or parser edge case triggers a library defect | Maintained libraries, strict parsing, dependency updates, fuzz/negative tests, process isolation where warranted | A parser vulnerability may still exist |
-| Resource exhaustion | Huge file, deeply nested JSON, millions of components | Per-input and aggregate limits, timeouts, streaming, bounded concurrency | Limits may reject unusually large legitimate inputs |
-| Path traversal | Manifest references files outside selected workspace | Canonical path resolution, reject traversal and symlink escapes, explicit workspace root | Filesystem races require careful implementation |
-| Evidence substitution | Valid evidence refers to a different artifact | Compute artifact digest; bind every supported subject digest; show mismatch explicitly | Unsupported subject forms remain unknown/unsupported |
-| Forged signer claim | JSON claims a trusted identity without a valid signature | Treat identity fields as untrusted claims until native crypto verification succeeds | Trust depends on configured roots and identity policy |
-| Trust-policy confusion | Broad wildcard identity or implicit trust root | Explicit identity/issuer constraints, strict matching, visible trust profile, configuration validation | Misconfigured trust policy can still authorize the wrong signer |
-| Signature replay / wrong subject | Valid signature is presented for a different artifact | Verify signed payload and subject digest binding independently | Only supported signed formats can be checked |
-| Network downgrade | Online trust service unavailable and verifier silently accepts | Explicit network mode, required-check semantics, fail closed, record retrieval failures | Offline verification may be indeterminate if required data is absent |
-| Local API abuse | Malicious website attempts requests to local API | Loopback binding, restrictive CORS, anti-CSRF/local-origin defense, no wildcard credentialed CORS | Browser/platform origin behavior must be tested |
-| Secret leakage | Tokens or local paths appear in reports/logs | No signing keys required, redaction, no raw input logging, path minimization | User-selected report exports can still reveal chosen metadata |
-| UI injection | SBOM component name contains HTML/script | Text-only rendering, escaping, no raw HTML, output encoding | UI framework defects remain possible |
-| Supply-chain compromise | Dependency or build workflow compromised | Pin/audit dependencies, lockfiles, least-privilege CI, reproducible release process where feasible | Upstream compromise cannot be fully eliminated |
-| Misleading assessment | Passing policy is interpreted as “safe software” | Explicit scope statements, per-check results, no universal safety score | Users may still overinterpret results |
+### Current trust boundaries
 
-### Attacker assumptions
-
-Assume an attacker can fully control all supplied input files and strings, can submit repeated requests to an exposed local API, can craft unusual Unicode and path names, and can exploit any overly broad trust configuration. Do not assume input filenames, media types, claimed digests, signer identities or declared format versions are truthful.
-
-## 3. Untrusted file validation and parsing
-
-### Intake sequence
-
-1. Validate request envelope and declared input count before reading payloads.
-2. Enforce file-size and aggregate-size limits while streaming; do not rely only on declared Content-Length.
-3. Generate internal evidence IDs; do not use untrusted filenames as identifiers.
-4. Treat extension and MIME type as hints only; detect format from content and validate against the supported parser.
-5. Parse JSON with strict UTF-8 handling, bounded nesting and bounded token/string lengths.
-6. Validate required fields, types, enum values, digest syntax and version support.
-7. Normalize into internal domain types; discard or retain unsupported fields only as bounded diagnostic metadata.
-8. Apply semantic checks and artifact subject binding after parsing.
-9. Run cryptographic verification only on normalized supported inputs and explicit trust configuration.
-10. Clean temporary data in a guaranteed finalization path, including exceptions and cancellation.
-
-Never deserialize untrusted data into executable objects, import modules named by evidence, follow remote references automatically or execute policy expressions.
-
-### Archive and path handling
-
-The MVP accepts artifact bytes and standalone evidence documents. If archive inspection is added later:
-
-- reject absolute paths, parent traversal, device files and unsupported entry types;
-- cap entry count, total expanded size and compression ratio;
-- detect duplicate normalized paths;
-- avoid extracting to shared or predictable directories;
-- defend against symlink and hard-link escapes;
-- inspect content without executing package install hooks or build scripts.
-
-For local manifests, resolve every path under a caller-selected root and reject any canonical path outside it. Do not allow remote API callers to submit arbitrary server filesystem paths.
-
-## 4. Resource limits
-
-The following are proposed conservative MVP defaults. They must be configurable for trusted local workloads, but limits must never be silently disabled for network-facing API requests.
-
-| Resource | Proposed default | Enforcement |
-|---|---:|---|
-| Artifact size | 100 MiB | Streaming byte counter |
-| Evidence document size | 10 MiB each | Streaming byte counter |
-| Total evidence payload | 50 MiB | Aggregate request counter |
-| Evidence document count | 20 | Request validation |
-| JSON nesting depth | 64 | Parser/token validation |
-| JSON string length | 1 MiB | Parser/schema validation |
-| SBOM component count | 100,000 | Adapter-level count limit |
-| Provenance material/subject count | 10,000 | Adapter-level count limit |
-| Policy rule count | 500 | Policy schema validation |
-| Single assessment wall time | 60 seconds | Cooperative timeout; process isolation if required |
-| Concurrent API assessments | 2 by default | Bounded worker/semaphore |
-| Temporary disk per assessment | 250 MiB | Quota/size accounting |
-| Browser demo artifact | 10 MiB | File selection and read guard |
-| Browser demo JSON evidence | 2 MiB each | Editor/import validation |
-
-These values are starting points, not universal format limits. Benchmark representative fixtures before release, document any changed defaults and test the boundary values. A limit breach produces a structured error or explicit incomplete result; it must not truncate input and then report success.
-
-## 5. Malformed, unsupported and partially valid evidence
-
-Each evidence document is processed independently where possible. One malformed optional document should not erase valid findings from other inputs.
-
-| Condition | Result | Assessment behavior |
+| Boundary | Current behavior | Security implication |
 |---|---|---|
-| Invalid UTF-8 / malformed JSON | `error` with `MALFORMED_EVIDENCE` | Preserve other evidence results |
-| Valid JSON, invalid supported schema | `failed` or parse error with `SCHEMA_VALIDATION_FAILED` | No normalized claims from invalid sections |
-| Unknown format/version | `unsupported` | Do not guess or reinterpret |
-| Valid format with unsupported extension/predicate | `unsupported` for that feature | Retain supported independent claims with limitations |
-| Missing subject digest | `missing` | Subject binding cannot pass |
-| Digest mismatch | `failed` | Evidence is not bound to selected artifact |
-| Signature invalid | `failed` | Never downgrade to unsigned success |
-| Required trust root absent | `missing` / `unknown` | No cryptographic verified status |
-| Verifier dependency/runtime failure | `error` | Surface operational failure, not trust failure or success |
-| Optional evidence absent | `missing` | Policy decides whether required; report absence |
-| Required evidence absent | Rule `missing` and policy failure/indeterminate per explicit policy | Never default to pass |
+| Browser input | Visitor selects a local file or enters artifact text, evidence JSON and policy JSON | Treat every field as untrusted; browser validation is not a security sandbox |
+| Browser digest | Web Crypto computes SHA-256 from the selected artifact bytes | Digest computation is real; it proves byte identity only |
+| Browser evidence parser | TypeScript code parses a documented subset of JSON formats | Unsupported fields/formats cannot be assumed to have been validated |
+| Browser policy | Closed, data-only rule vocabulary | Policy text is not executable code; unsupported requirements must not become passes |
+| Python library | In-memory mappings are normalized into domain objects and findings | Python correlates supplied digest values; it does not read or hash artifact files |
+| Report/export | Browser creates a JSON report for visitor download; Python serializes normalized report data | Exported metadata may reveal details the user entered; user controls subsequent sharing |
+| Build and dependency CI | GitHub Actions validate code, dependencies, secrets and documentation | CI findings reduce risk but do not establish that the product is vulnerability-free |
 
-Reports should preserve source evidence ID, format/version, stable reason code, severity, relevant source location (when safe), and user-facing remediation. Do not dump entire untrusted documents into error messages.
+There is no current local API or remote assessment endpoint to expose to arbitrary websites. Consequently, proposed controls such as loopback binding, CORS/CSRF protection, API authentication and server-side filesystem confinement are not current runtime protections.
 
-## 6. Trusted identities and trust roots
+## 3. Local processing and privacy
 
-### Configuration model
+### Browser playground
 
-Native cryptographic verification requires an explicit, versioned trust profile containing:
+The browser workspace reads a user-selected file with the browser File API or encodes the editable artifact text as UTF-8. It computes SHA-256 with Web Crypto, parses the evidence and policy inputs, evaluates the browser engine, and offers a JSON download.
 
-- accepted trust-root source or pinned trust material reference;
-- expected signer identity constraints;
-- expected issuer constraints;
-- supported Sigstore bundle/profile version;
-- transparency verification requirement and accepted policy;
-- validity/revocation policy where supported by the selected verifier;
-- explicit offline/online mode and retrieval behavior.
+The current workspace performs assessment in the browser tab and does not upload artifact bytes, evidence JSON or policy JSON to a SupplyLens assessment backend. There is no backend. The static application itself must still be downloaded from the GitHub Pages host, and normal browser/network infrastructure is outside SupplyLens's control.
 
-The trust profile must have a stable ID and version. Reports record the profile ID/version and verifier version, but not private key material, credentials or sensitive trust-store contents.
+The current workspace keeps the inputs and result in React component state during the page session. It does not intentionally persist assessment inputs in localStorage or IndexedDB. A downloaded report is saved by the visitor and can contain artifact names, digests, evidence metadata and policy findings; review it before sharing.
 
-### Identity matching
+### Python library and CLI
 
-- Treat signer identity and issuer in an evidence document as claims until verified from the cryptographic material.
-- Prefer exact identity and issuer matching for the MVP.
-- If patterns are later supported, define anchoring, escaping, case sensitivity and wildcard semantics; reject ambiguous or overly broad patterns by default.
-- Do not infer identity trust from display name, email text or repository URL alone.
-- Show expected and observed identity/issuer values separately, with safe redaction options.
-- A valid signature from an unexpected identity or issuer is a policy failure, not a trusted signature.
+The application pipeline is an in-memory operation over caller-provided mappings and does not perform hidden file or network I/O. The domain digest type validates and normalizes supplied digest values; it does not calculate a digest from an artifact file. The current CLI is informational and does not process assessment files.
 
-### Trust-root lifecycle
+### Privacy guidance
 
-- Use maintained Sigstore verifier libraries and their documented trust-root formats; do not implement certificate path validation or cryptography from scratch.
-- Trust roots must come from an explicit local configuration or a supported, explicitly enabled trusted update mechanism.
-- Validate trust-root metadata before use and make updates auditable.
-- Do not silently fall back to system roots, arbitrary certificates or a different trust profile.
-- Pin trust profile versions in CI for reproducible assessments.
-- Expired, malformed, missing or unsupported roots produce explicit failure/unknown/unsupported findings.
-- Define a rotation and emergency replacement procedure before production use.
-- Never store private signing keys; SupplyLens is not a signing service.
+- Do not paste confidential artifacts or evidence into a browser environment unless you are authorized to process them there.
+- Treat exported reports as potentially sensitive supply-chain metadata.
+- Avoid putting secrets, access tokens, private keys or credentials into artifact metadata, evidence or policy documents.
+- Do not publish reports containing private package names, repository URLs, internal paths or signer identities without reviewing them.
+- No telemetry, analytics or remote assessment upload is part of the current playground assessment flow; this statement does not cover browser extensions, hosting logs, network intermediaries or future deployments.
 
-### Offline and online verification
+## 4. Real and illustrative cryptographic operations
 
-Offline mode uses only supplied bundle material and locally available trusted metadata. If the selected verification profile requires transparency data or trust metadata that is unavailable offline, report the check as missing/unknown/unsupported according to the profile. Never claim complete verification by skipping a required online check.
+The word “verification” must be qualified.
 
-Online verification, if introduced, must be opt-in, use an allowlisted set of endpoints, enforce timeouts and response-size limits, record retrieval metadata, and distinguish service unavailability from invalid evidence.
-
-## 7. Privacy and data handling
-
-### Default behavior
-
-- Native CLI reads local files and writes output only where the user directs.
-- The optional API binds to loopback and processes bounded request-local inputs.
-- The Pages playground computes locally in the browser; it does not upload artifact bytes or evidence.
-- No account, telemetry, analytics, API key or remote service is required for core functionality.
-- Do not persist artifacts, evidence, raw policy inputs or assessment payloads by default.
-- Do not log raw file content, tokens, private keys or full local paths.
-- Reports contain normalized claims and findings; raw input inclusion is not a default feature.
-
-### Personal and sensitive metadata
-
-Package names, repository URLs, signer identities, local paths and build metadata can reveal private project details. Minimize them in logs and exported reports, provide a redaction option for human-readable output, and document that users control any report they upload to third-party CI systems.
-
-### Retention and deletion
-
-- Temporary files are scoped to one assessment and removed on completion/failure/cancellation.
-- If cleanup fails, emit a redacted operational warning and ensure the location is discoverable for manual cleanup.
-- No persistent assessment history in MVP.
-- Browser demo inputs are memory-only; do not write to localStorage or IndexedDB by default.
-- A downloaded report is under the visitor's control and is not transmitted by SupplyLens.
-
-## 8. Offline behavior and network policy
-
-| Mode | Default network behavior | Required behavior |
+| Operation | Browser playground | Python library |
 |---|---|---|
-| Python library | No network | Complete local digest, parsing, binding and policy work |
-| CLI | No network | No hidden registry, log or trust-root fetch |
-| Local API | No outbound network | Loopback service only; local assessment |
-| GitHub Pages demo | Static assets only | Core analysis runs client-side; no backend/API dependency |
-| Native Sigstore verification | Offline using local material where supported | If required trust/transparency data is absent, report incomplete verification |
-| Future online verification | Explicit opt-in only | Endpoint allowlist, timeouts, bounded responses and auditable retrieval |
+| SHA-256 of artifact bytes | **Implemented:** Web Crypto over the local artifact bytes | **Not implemented:** accepts/normalizes a supplied digest value |
+| Evidence JSON parsing and supported-subset checks | **Implemented** for browser-supported subsets | **Implemented** by Python adapters for supported subsets |
+| Evidence subject digest comparison | **Implemented** against the browser-computed artifact SHA-256 | **Implemented** by comparing normalized digest values supplied in the in-memory payload |
+| Declarative policy evaluation | **Implemented** for the constrained demo rule set | **Implemented** for the supported Python policy model |
+| Signature cryptographic verification | **Not implemented** | **Not implemented** |
+| Certificate-chain and trust-root validation | **Not implemented** | **Not implemented** |
+| Sigstore Fulcio/Rekor verification | **Not implemented** | **Not implemented** |
+| Signer/issuer identity authentication | **Not implemented**; browser issuer identity remains unknown | **Not implemented** |
 
-The app must not silently switch between offline and online trust modes. The report records whether external retrieval was disabled, enabled and completed, or unavailable.
+The browser signature controls are illustrative UI state only. They do not perform cryptographic operations and do not influence an authentic signature-verification result. The browser report must declare `execution_mode: browser_demo` and `cryptographic_verification: not_performed`.
 
-## 9. Reliability and failure recovery
+A digest match means only that the compared digest values are equal. It does not prove who produced the evidence, whether the evidence is signed, whether a certificate is trusted, or whether the software is safe. A claimed issuer or signer identity in JSON is untrusted metadata until a real verifier authenticates it.
 
-### Failure classes
+## 5. Input validation and current limits
 
-- **Input failure:** reject the invalid request before expensive processing.
-- **Evidence-local failure:** mark that evidence failed/unsupported and continue independent documents.
-- **Artifact identity failure:** stop checks that require a reliable digest; do not fabricate one.
-- **Crypto failure:** preserve individual verification dimensions and prevent positive overall verification.
-- **Policy failure:** return a complete report with failed/missing rule explanations.
-- **Operational failure:** timeout, I/O error, resource limit or internal defect; return stable error and safe diagnostics.
-- **Cancellation:** stop work cooperatively, clean temporary data and mark incomplete results explicitly.
+The browser engine enforces the following current limits:
 
-### Recovery controls
+| Input | Current limit |
+|---|---:|
+| Artifact bytes | 10 MiB |
+| One evidence JSON document | 2 MiB |
+| Aggregate evidence JSON | 10 MiB |
+| Evidence documents | 100 |
+| Policy JSON | 1 MiB |
+| Policy rules | 100 |
 
-- Use deterministic, idempotent assessment operations over the same normalized inputs and configuration.
-- Keep output serialization separate from analysis so a report can be emitted for completed checks even if an optional adapter fails.
-- Use bounded retries only for explicitly enabled transient network calls; never retry malformed inputs as if they were transient.
-- Do not cache positive trust results across trust-profile changes.
-- Avoid a database/queue in MVP; there is no distributed job recovery requirement.
-- Add health checks for the optional API and clear diagnostics for missing dependencies.
-- Test cleanup on exceptions, timeout and cancellation.
+The playground has one SBOM field and one provenance field; each accepts a single JSON object. Oversized input is rejected before it is parsed. The limits are implementation safeguards, not guarantees against every browser resource-exhaustion scenario.
 
-### Reliability targets
+The Python application pipeline validates mapping structure, required fields, digest syntax and domain invariants, then reports validation issues and processing status. Its digest correlation operates on values supplied in memory; it does not independently establish that a supplied digest represents the bytes of a particular artifact. Do not apply the browser-specific byte limits to the Python package unless a future file/API intake layer actually enforces them.
 
-Initial release targets, measured on a documented reference environment:
+### Validation limitations
 
-| Measure | Target | Verification |
+- The format adapters support documented subsets, not every optional field or extension of the underlying standards.
+- Unsupported versions, predicates, algorithms or fields must remain unsupported/unknown rather than being guessed.
+- A valid JSON document is not necessarily a valid SBOM, provenance statement or trustworthy attestation.
+- Structural and semantic validation does not authenticate the evidence producer.
+- Matching digests do not establish signature validity or signer identity.
+- A passing policy result means only that the configured implemented rules passed; it is not a universal security judgment.
+- Browser checks and Python checks are different execution paths and do not have identical format coverage.
+
+For the exact format matrix and report semantics, see [API and JSON contracts](API_CONTRACTS.md) and [playground execution boundary](DEMO_PLAYGROUND.md).
+
+## 6. Threat scenarios and current mitigations
+
+| Threat | Current mitigation | Residual risk / limitation |
 |---|---|---|
-| Small fixture assessment | 99% of repeated runs complete within 5 seconds for 10 MiB artifact + 3 small evidence files | Benchmark suite |
-| Deterministic output | Same normalized inputs/configuration produce same canonical report excluding explicitly volatile metadata | Repeat-run test |
-| Input isolation | One malformed evidence document does not corrupt or erase other evidence findings | Integration tests |
-| Cleanup | Temporary files removed after success, failure and cancellation | Filesystem tests |
-| Error clarity | Every expected failure maps to stable code and status | Contract tests |
-| Network behavior | Default local assessment makes zero outbound requests | Network-disabled test |
-| Browser privacy | Demo assessment sends no artifact/evidence content over network | Browser request interception |
-| API availability | Health endpoint responds while service is ready; bounded overload returns controlled response | API load test |
+| Malformed JSON or wrong field types | JSON parsing, shape checks, domain validation and explicit error/unsupported outcomes | Parser/runtime defects remain possible; no formal fuzzing guarantee is implied |
+| Oversized browser inputs | Explicit byte/count limits before assessment | Browser memory/CPU use and platform limits remain; this is not process isolation |
+| Evidence refers to another artifact | Subject digest correlation and visible mismatch/unknown outcomes | A match does not authenticate the evidence producer |
+| Forged signer/issuer claim | Browser issuer identity is not treated as authenticated; cryptographic coverage is reported as not performed | No signature or certificate trust verification exists |
+| Policy attempts to execute code | Current policy is declarative and uses a closed rule vocabulary | Do not extend policy with arbitrary expression/script execution |
+| Misinterpretation of a pass | Report distinguishes browser demo mode and crypto not performed; docs explain trust boundaries | Users can still overstate what a result means |
+| Dependency vulnerability | OSV-Scanner workflow checks committed npm and uv lockfiles | Other OS packages, external services and untracked runtime dependencies are outside that scan |
+| Secret committed to repository | Gitleaks scans checkout files and available Git history | Scanner coverage is not exhaustive; revoke exposed credentials |
+| Malicious or compromised CI dependency | Workflow action references are pinned to immutable commit SHAs; CI has read-only contents permissions | Upstream action/build infrastructure compromise remains possible |
+| Sensitive report shared externally | No assessment upload path; user explicitly downloads report | User-controlled exports can disclose entered metadata |
 
-The latency target is a fixture budget, not a guarantee for large files or all cryptographic profiles.
+Controls such as archive extraction defenses, server-side quotas, process isolation, API authentication, CORS/CSRF protections, trust-root lifecycle management and network allowlists are future requirements if the corresponding capabilities are introduced. They are not claims about the current product.
 
-## 10. Accessibility and usable failure communication
+## 7. CI and dependency security controls
 
-Security findings must be accessible and understandable, not communicated only by color.
+The following controls are present in the repository workflows and configuration. They are automated checks, not a security certification.
 
-- Meet WCAG 2.2 AA as the target for the web UI.
-- Provide keyboard access for all inputs, tabs, dialogs, scenario controls and report export.
-- Use semantic headings, labels, field descriptions and accessible names.
-- Announce assessment completion and material result changes with restrained live regions.
-- Pair colors/icons with textual status labels such as `failed`, `missing` and `unsupported`.
-- Ensure visible focus, sufficient contrast, zoom/reflow and usable narrow-screen layouts.
-- Associate validation errors with their fields and provide a clear correction path.
-- Render long evidence findings in a predictable order; allow copying reason codes/details.
-- CLI output must not rely on ANSI color; provide plain-text mode and stable JSON output.
+### Dependency vulnerability scanning
 
-Accessibility checks belong in CI and browser E2E: keyboard-only primary journey, automated axe checks, contrast review and mobile/reflow coverage.
+[`.github/workflows/dependency-security.yml`](../.github/workflows/dependency-security.yml):
 
-## 11. Scalability and performance
+- Runs on pull requests, pushes to `main`, a weekly schedule and manual dispatch.
+- Uses a pinned OSV-Scanner release.
+- Scans the committed `package-lock.json` and `uv.lock`.
+- The configured report gate fails for High and Critical findings; Medium, Low and Unknown findings remain visible for review.
+- Uploads the scan report as a workflow artifact with a 14-day retention period.
 
-MVP is a single-process, single-artifact local analyzer. Avoid premature distributed services.
+### Secret scanning
 
-- Stream artifact bytes for hashing; do not buffer the complete binary by default.
-- Bound parser input and normalized collection sizes.
-- Process independent evidence documents sequentially or with a small bounded worker pool.
-- Bound API concurrency and per-assessment temporary storage.
-- Make expensive cryptographic operations measurable and cancellable where library support allows.
-- Keep the domain and policy engine pure and deterministic for cheap repeat evaluation.
-- Use content-addressed caching only as an optional future feature, with trust-profile/configuration included in cache keys and a clear invalidation strategy.
-- Introduce batch queues, persistent storage or hosted workers only after measured demand and a separate architecture decision.
+[`.github/workflows/secret-scan.yml`](../.github/workflows/secret-scan.yml):
 
-Performance improvements must not weaken validation, trust checking or report completeness.
+- Runs on pull requests, pushes to `main`, a weekly schedule and manual dispatch.
+- Checks out full available Git history.
+- Uses a pinned Gitleaks release to scan current files and Git history.
+- Redacts generated JSON reports and uploads them as workflow artifacts with a 14-day retention period.
 
-## 12. Deployment and operational security
+A detected credential must be treated as compromised: revoke or rotate it, investigate exposure and history, then clean repository history if needed. Removing a secret from the latest file alone is insufficient.
 
-### Python package and CLI
+### Application CI and dependency maintenance
 
-- Publish signed/provenanced release artifacts when project release infrastructure supports it.
-- Pin build/test dependencies and maintain a lockfile or reproducible constraints.
-- Test supported Python versions and platforms in CI.
-- Run static analysis, dependency vulnerability checks, unit/integration tests and packaging validation.
-- Avoid install-time network calls and post-install code execution beyond normal packaging mechanisms.
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs workflow validation, installs locked dependencies, executes `npm run check`, validates the built site and checks external documentation links. A separate browser job runs Playwright journeys, axe accessibility checks and responsive tests.
 
-### Optional local API
+[`.github/dependabot.yml`](../.github/dependabot.yml) configures weekly updates for the root npm workspace, uv dependencies and GitHub Actions. Dependabot opens pull requests; updates are not automatically merged by this configuration.
 
-- Bind to `127.0.0.1` / `::1` only by default.
-- Restrict CORS to the expected local UI origin; never use wildcard CORS with credentials.
-- Require an anti-CSRF/local-origin defense for browser-initiated state-changing requests.
-- Enforce body/file/time/concurrency limits.
-- Do not expose debug endpoints or stack traces.
-- Document explicit configuration required to expose beyond loopback; such exposure is outside MVP support.
+The repository also has dedicated documentation and Pages workflows. See the [development guide](DEVELOPMENT.md) for reproducing local checks.
 
-### GitHub Pages
+### What these controls do not establish
 
-- Deploy only static assets; no secrets or credentials in build output.
-- Use least-privilege GitHub Actions permissions and pinned/reviewed workflow actions.
-- Avoid third-party scripts and external dependencies in the critical demo path.
-- Test the built site under the actual Pages base path and verify no backend/API requests are required.
-- Treat fixtures as educational sample data, not a source of trust roots.
+- OSV-Scanner covers the committed npm and uv lockfiles, not every package installed on a runner or every external service.
+- Gitleaks coverage depends on the files and Git history available to the workflow and its detection rules.
+- A clean scan does not prove absence of vulnerabilities or secrets.
+- CI success does not prove cryptographic authenticity of any artifact or evidence.
+- GitHub Secret Scanning and private vulnerability reporting are controlled by repository settings. The existence of `SECURITY.md` does not prove those GitHub features are enabled.
 
-### Release and maintenance
+## 8. Reporting vulnerabilities
 
-- Maintain a supported-format/version matrix and update it deliberately.
-- Track parser and cryptographic dependency advisories.
-- Document security contact and vulnerability reporting process before public stable release.
-- Record trust-profile and report-schema compatibility changes.
-- Review dependency and trust-root updates as security-sensitive changes.
+Follow the repository [Security Policy](../SECURITY.md). Do not publish exploit details, credentials or sensitive evidence in a public issue. The preferred private-reporting route is GitHub Security → Report a vulnerability only if the repository owner has enabled it; otherwise use a private contact route published by the maintainer. The policy does not claim that private reporting or GitHub Secret Scanning is enabled.
 
-## 13. Observability without leaking data
+## 9. Future security requirements
 
-- Emit structured events for assessment start/end, duration, input counts, result summary and stable error codes.
-- Generate a per-assessment correlation ID that is not derived from sensitive input.
-- Redact paths, identities and user-provided strings by default in logs.
-- Do not log artifact bytes, full SBOMs, provenance payloads, tokens or trust-store secrets.
-- Keep debug mode opt-in and warn that diagnostics may contain additional metadata.
-- Report tool, schema, policy, adapter and verifier versions to support reproducibility.
-- Never log a "success" event if required checks were skipped or incomplete.
+If SupplyLens adds a native verifier, local API, file intake, archive parsing or online trust retrieval, the design must add and test the controls relevant to that new boundary before describing it as production-ready. At minimum, this includes bounded streaming intake, safe path handling, explicit trust profiles, maintained cryptographic libraries, fail-closed verification semantics, endpoint allowlists and timeouts for opt-in network access, and cleanup/error-path tests.
 
-## 14. System limitations and explicit non-guarantees
-
-SupplyLens cannot guarantee:
-
-- that an artifact is benign, vulnerability-free, legally compliant or safe to execute;
-- that an SBOM is complete or truthful merely because it parses;
-- that provenance claims describe the real build process merely because they are structurally valid;
-- that a trusted signer produced safe code;
-- that unsupported standards versions or predicates are correctly interpreted;
-- complete offline Sigstore verification when required trust or transparency material is absent;
-- protection against every vulnerability in the host OS, runtime or third-party parser/crypto library;
-- availability or correctness of external trust services when online verification is explicitly enabled;
-- performance for arbitrary artifact sizes beyond configured limits;
-- identical behavior across all platforms until they are explicitly tested and supported.
-
-A passing policy means only that the supplied, supported evidence satisfied the selected policy under the recorded configuration. It is not a universal trust verdict.
-
-## 15. Security and reliability release checklist
-
-- [ ] Threat model reviewed and updated for implemented features.
-- [ ] All input sizes/counts/depths/timeouts enforced in code and tested at boundaries.
-- [ ] Malformed, unsupported and partially valid fixtures produce stable findings.
-- [ ] Path traversal and symlink escape tests pass for local manifests.
-- [ ] No evidence or artifact is executed or dynamically deserialized.
-- [ ] Digest computation uses actual artifact bytes.
-- [ ] Identity and issuer checks require explicit trust configuration.
-- [ ] Trust-root update/rotation and offline behavior are documented.
-- [ ] Required cryptographic checks fail closed when trust material is absent.
-- [ ] No hidden outbound requests in default CLI/API/browser workflows.
-- [ ] Temporary files are cleaned after success, failure and cancellation.
-- [ ] Logs and reports do not disclose secrets or raw payloads by default.
-- [ ] API is loopback-only by default and has origin/request protections.
-- [ ] Browser demo reports simulated cryptographic outcomes as simulated.
-- [ ] Accessibility and responsive UI tests pass.
-- [ ] Dependency/security scans and supported-platform CI pass.
-- [ ] Public documentation states product limitations and vulnerability-reporting channel.
+Any future change to trust semantics, cryptographic coverage, data retention or network behavior should update the [architecture decision records](adr/), [implemented architecture](IMPLEMENTED_ARCHITECTURE.md), [API contracts](API_CONTRACTS.md) and this document together.

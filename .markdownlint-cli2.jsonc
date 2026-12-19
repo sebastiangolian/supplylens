@@ -5,5 +5,16 @@
     "MD032": false,
     "MD036": false,
     "MD060": false
-  }
+  },
+  "globs": [
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "research/**/*.md",
+    "docs/**/*.md"
+  ],
+  "ignores": [
+    "node_modules",
+    "apps/web/dist"
+  ]
 }

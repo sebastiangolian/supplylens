@@ -1,0 +1,54 @@
+name: Feature request
+description: Propose a capability or improvement for SupplyLens.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [product specification](https://github.com/sebastiangolian/test/blob/main/docs/PRODUCT_SPEC.md), [roadmap](https://github.com/sebastiangolian/test/blob/main/docs/ROADMAP.md) and existing issues first.
+        Do not include confidential artifacts, credentials, private keys or personal data. Do not use this form to disclose a security vulnerability; see [SECURITY.md](https://github.com/sebastiangolian/test/blob/main/SECURITY.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What user problem or workflow limitation motivates this request?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Include workarounds or alternative approaches considered.
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: Users and expected impact
+      description: Who benefits, and how would success be measured?
+    validations:
+      required: false
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Security, privacy and trust implications
+      description: Could this introduce file/network access, telemetry, data retention, cryptographic verification or a new trust boundary?
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I searched existing issues and reviewed the roadmap.
+          required: true
+        - label: This proposal does not disclose a security vulnerability or sensitive information.
+          required: true

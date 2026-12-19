@@ -1,9 +1,9 @@
 # SupplyLens — Technical Architecture
 
-**Status:** Proposed implementation architecture  
+**Status:** Proposed target architecture; not a description of all currently shipped components.  
 **Product baseline:** [Product specification](PRODUCT_SPEC.md)  
 **Decision source:** `research/OPPORTUNITY_RESEARCH.md` and `research/IDEA_COMPARISON.md`  
-**Architecture version:** 1.0
+**Architecture version:** 1.0  \n**Current implementation:** [Implemented architecture](IMPLEMENTED_ARCHITECTURE.md)  \n\n> **Important implementation boundary:** This document preserves the accepted target design. References below to FastAPI/local HTTP API, file-based assessment CLI, native Sigstore verification, filesystem adapters and cryptographic verification adapters are proposals or roadmap targets unless explicitly identified as implemented in [the current architecture reference](IMPLEMENTED_ARCHITECTURE.md). The current CLI is informational only; no HTTP API or native Sigstore verifier is shipped.
 
 ## 1. Architecture goals and constraints
 

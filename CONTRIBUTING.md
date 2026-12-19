@@ -8,6 +8,10 @@ Thank you for helping improve SupplyLens. The project is an artifact-centric sof
 2. Check the existing issues and roadmap so work stays within an agreed scope.
 3. For changes to trust boundaries, supported standards, report semantics, policy behavior or deployment architecture, propose or update an ADR before implementation.
 
+## Contributor documentation
+
+For the step-by-step setup, see [Getting started](docs/GETTING_STARTED.md). Day-to-day commands and CI reproduction are in the [development guide](docs/DEVELOPMENT.md); current runtime boundaries are in the [implemented architecture](docs/IMPLEMENTED_ARCHITECTURE.md). Public Python and JSON interfaces are documented in [API and contracts](docs/API_CONTRACTS.md). Deployment details and common failures are covered by [GitHub Pages deployment](docs/GITHUB_PAGES.md) and [troubleshooting](docs/TROUBLESHOOTING.md).
+
 ## Development environment
 
 Requirements:
@@ -71,7 +75,7 @@ To apply formatters, run `npm run format`. Focused scripts are also available in
 - Treat all supplied evidence and policies as untrusted input.
 - Do not equate parse success, evidence presence or digest matching with cryptographic authenticity.
 - Do not map `missing`, `unknown` or `unsupported` to `passed` or `verified`.
-- Browser-demo signature scenarios must remain visibly simulated. Native cryptographic verification belongs to the Python verifier path.
+- Browser-demo signature scenarios must remain visibly simulated. Native signature, certificate-chain and Sigstore verification are not implemented in the current Python or browser paths; do not describe them as available.
 - Do not add telemetry, upload workflows, implicit network access or executable policy scripts without an explicit product/architecture decision.
 
 ## Code style

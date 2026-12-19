@@ -28,16 +28,29 @@ npm run build
 npm run check
 ```
 
-The frontend uses Prettier for formatting, ESLint with the TypeScript and React Hooks recommended rules for linting, TypeScript strict mode for static checks, and Vitest for unit/component-render tests. Browser journeys run with Playwright and axe-core; CI checks keyboard navigation, the local assessment flow, digest changes, evidence mismatch, invalid input, JSON report export, external-request isolation, offline interaction and six responsive viewports. CI uploads desktop/mobile screenshots and Playwright diagnostics as `playground-browser-evidence` for 14 days. Run the browser suite locally after installing its pinned CI tooling with `npm install --no-save --package-lock=false @playwright/test@1.57.0 @axe-core/playwright@4.10.2`, then install Chromium with `npx playwright install chromium` and run `npx playwright test --config apps/web/playwright.config.ts`. The Python package uses Ruff, mypy and pytest. The production build command builds both the static frontend and the Python source distribution/wheel. To verify a repository-style Pages path, run `VITE_BASE_PATH=/supplylens-preview/ npm run build:web`; the Playwright configuration builds that production variant and serves it under `/supplylens-preview/`, checking the app journey and every generated entry/style asset URL. The deployment workflow uses `/test/` for this repository and deploys `apps/web/dist` from `main`. Before the first deployment, enable **Settings → Pages → Build and deployment → Source: GitHub Actions**; the workflow intentionally does not alter repository settings.
+The frontend uses Prettier for formatting, ESLint with the TypeScript and React Hooks recommended rules for linting, TypeScript strict mode for static checks, and Vitest for unit/component-render tests. The Python package uses Ruff, mypy and pytest. The production build command builds both the static frontend and the Python wheel/source distribution.
+
+## Browser end-to-end checks
+
+The Playwright suite is not exposed as an npm script. The CI workflow installs pinned test-only dependencies without changing the lockfile, installs Chromium, and runs the checked-in configuration. To reproduce the browser job from the repository root:
+
+```bash
+npm ci
+npm install --no-save --package-lock=false @playwright/test@1.57.0 @axe-core/playwright@4.10.2
+npx playwright install --with-deps chromium
+npx playwright test --config apps/web/playwright.config.ts
+```
+
+The suite is separate from `npm run test` and `npm run check`. It covers the product homepage (`apps/web/e2e/homepage.spec.ts`), the interactive playground journeys (`apps/web/e2e/playground.spec.ts`: input changes, digest and evidence-binding changes, invalid input, scenario JSON export/import, report export, external-request isolation and offline interaction) and keyboard/axe/responsive checks (`apps/web/e2e/accessibility.spec.ts`). On failure, CI uploads screenshots, traces and Playwright diagnostics as `homepage-browser-evidence` for 14 days.
 
 ## Product name and GitHub Pages base path
 
 The application display name and Vite base path are build-time settings:
 
-- `VITE_APP_NAME` controls the HTML document title and visible product name. Defaults to `SupplyLens`.
-- `VITE_BASE_PATH` controls the Vite public base path. Defaults to `/` for root hosting.
+- `VITE_APP_NAME` controls the document title and application display name. Its default is `SupplyLens`.
+- `VITE_BASE_PATH` controls the Vite public base path. Its default is `/` for root hosting.
 
-Copy `apps/web/.env.example` to `apps/web/.env.local` for local overrides. For a GitHub Pages project site, set `VITE_BASE_PATH` to the desired absolute path with leading and trailing slashes, for example `/your-project/`. The path is deliberately not inferred from the repository name. A custom-domain/root deployment uses `/`.
+The example values are in `apps/web/.env.example`. For local overrides, copy it to `apps/web/.env.local`. For a GitHub Pages project site, set `VITE_BASE_PATH` to the desired absolute path with leading and trailing slashes, for example `/your-project/`. The path is deliberately not inferred from the repository name. A custom-domain/root deployment uses `/`.
 
 Example:
 
@@ -45,7 +58,17 @@ Example:
 VITE_APP_NAME="SupplyLens Demo" VITE_BASE_PATH="/your-project/" npm run build:web
 ```
 
-The Vite config rejects relative paths and protocol-relative paths. The static build has no Python runtime or hosted backend dependency.
+The Vite config validates the base path. The static build has no Python runtime or hosted backend dependency.
+
+### One-time GitHub Pages owner setting
+
+Before the first Pages deployment for this repository, a repository administrator must configure the publishing source:
+
+**Settings → Pages → Build and deployment → Source → GitHub Actions**
+
+This is an owner-side prerequisite; the workflow does not enable Pages or modify repository settings. Pull-request checks build and validate the site but do not deploy it.
+
+A successful workflow deployment confirms that GitHub accepted and published the artifact. It does not by itself prove that the rendered page has been independently browser-smoke-tested.
 
 ## Scenario configuration privacy
 

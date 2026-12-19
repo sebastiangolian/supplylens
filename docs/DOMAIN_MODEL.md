@@ -1,5 +1,7 @@
 # SupplyLens domain model and assessment reports
 
+**Related:** [Implemented architecture](IMPLEMENTED_ARCHITECTURE.md), [API and JSON contracts](API_CONTRACTS.md), [Documentation index](README.md).
+
 This document describes the implemented Python domain/application core and its
 public, language-neutral JSON contracts. The report is an evidence summary, not
 a universal statement that an artifact is safe.
@@ -275,8 +277,8 @@ Public functions:
 - `assessBrowserInput(input)` runs hashing, evidence processing, policy
   evaluation and deterministic report projection.
 
-The playground accepts artifact bytes from a local file or UTF-8 text and one
-evidence object or an array of evidence objects. File bytes and evidence remain
+The playground accepts artifact bytes from a local file or UTF-8 text, one SBOM
+JSON object and one provenance JSON object. File bytes and evidence remain
 in browser memory; no upload or remote call is made.
 
 ### Supported browser evidence subset

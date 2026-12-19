@@ -1,6 +1,10 @@
 # SupplyLens repository structure
 
+**Status:** This document records intended repository boundaries and includes historical target-layout examples. For the actual checked-in runtime and current package responsibilities, see the [implemented architecture](IMPLEMENTED_ARCHITECTURE.md) and the [documentation index](README.md). In particular, do not infer from a proposed directory tree that a local API, native Sigstore verifier, file-assessment CLI or all listed adapters are implemented.
+
 ## Purpose
+
+The layout below is a boundary guide, not a guarantee that every proposed subdirectory or service exists in the current checkout.
 
 This document defines the implementation layout for the first application bootstrap. It translates the accepted product specification and ADRs into clear package boundaries without prematurely implementing the product engine.
 

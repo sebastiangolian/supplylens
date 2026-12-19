@@ -85,9 +85,11 @@ export interface BrowserAssessment {
   limitations: string[];
 }
 
-const MAX_EVIDENCE_BYTES = 2_000_000;
-const MAX_ARTIFACT_BYTES = 25_000_000;
-const MAX_EVIDENCE_DOCUMENTS = 100;
+export const MAX_EVIDENCE_BYTES = 2 * 1024 * 1024;
+export const MAX_ARTIFACT_BYTES = 10 * 1024 * 1024;
+export const MAX_TOTAL_EVIDENCE_BYTES = 10 * 1024 * 1024;
+export const MAX_POLICY_BYTES = 1024 * 1024;
+export const MAX_EVIDENCE_DOCUMENTS = 100;
 const MAX_RULES = 100;
 const SUPPORTED_KINDS = new Set<EvidenceKind>([
   "sbom",
@@ -98,6 +100,12 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const nonEmpty = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
+function utf8ByteLength(value: string): number {
+  if (value.length > MAX_TOTAL_EVIDENCE_BYTES) {
+    return MAX_TOTAL_EVIDENCE_BYTES + 1;
+  }
+  return new TextEncoder().encode(value).byteLength;
+}
 const stable = <T>(items: T[], key: (item: T) => string): T[] =>
   [...items].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
 
@@ -239,7 +247,10 @@ export function parseEvidence(
     subjectDigests: [],
     diagnostics: [code],
   });
-  if (new TextEncoder().encode(source).byteLength > MAX_EVIDENCE_BYTES) {
+  if (
+    source.length > MAX_EVIDENCE_BYTES ||
+    utf8ByteLength(source) > MAX_EVIDENCE_BYTES
+  ) {
     return fail("unknown", "error", "EVIDENCE_SIZE_LIMIT_EXCEEDED");
   }
   let parsed: unknown;
@@ -697,12 +708,24 @@ export async function assessBrowserInputWithTrace(
     ruleIds.add(rule.id);
   }
   const evidenceIds = new Set<string>();
+  let totalEvidenceBytes = 0;
   for (const item of input.evidence) {
     if (!isRecord(item) || !nonEmpty(item.id) || typeof item.json !== "string") {
       throw new Error("EVIDENCE_INPUT_INVALID");
     }
     if (evidenceIds.has(item.id)) throw new Error("EVIDENCE_ID_DUPLICATE");
     evidenceIds.add(item.id);
+    const evidenceBytes =
+      item.json.length > MAX_EVIDENCE_BYTES
+        ? MAX_EVIDENCE_BYTES + 1
+        : utf8ByteLength(item.json);
+    if (evidenceBytes > MAX_EVIDENCE_BYTES) {
+      throw new Error("EVIDENCE_SIZE_LIMIT_EXCEEDED");
+    }
+    totalEvidenceBytes += evidenceBytes;
+    if (totalEvidenceBytes > MAX_TOTAL_EVIDENCE_BYTES) {
+      throw new Error("EVIDENCE_TOTAL_SIZE_LIMIT_EXCEEDED");
+    }
   }
   record({
     stage: "input-validation",

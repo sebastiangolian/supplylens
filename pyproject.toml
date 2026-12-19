@@ -41,6 +41,9 @@ src = ["packages/supplylens/src"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["supplylens"]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
