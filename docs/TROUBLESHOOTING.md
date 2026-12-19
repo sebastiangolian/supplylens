@@ -41,7 +41,11 @@ The evidence editor accepts one JSON document or a JSON array. Check both per-do
 
 ### A digest matches but the publisher is not trusted
 
-A digest match means only that the compared SHA-256 values are equal. It does not authenticate the evidence producer. Native Sigstore, certificate-chain, transparency-log and trusted-root verification are not implemented. Browser signature controls are illustrative UI only.
+A digest match means only that the compared SHA-256 values are equal. It does not authenticate the evidence producer. Publisher authenticity requires the native Python verifier (`supplylens[sigstore]` extra) with an explicitly configured trusted root, signer identity and OIDC issuer; see [ADR 0007](adr/0007-native-sigstore-verifier.md). The browser playground does not verify signatures, and its signature controls are illustrative UI only.
+
+### The native Sigstore verifier returns `unsupported` or `missing`
+
+`SIGSTORE_VERIFIER_UNAVAILABLE` means the optional extra is not installed (`pip install "supplylens[sigstore]"`). `SIGSTORE_TRUST_CONFIGURATION_MISSING`, `SIGSTORE_TRUSTED_ROOT_UNAVAILABLE` and `SIGSTORE_TRUST_MATERIAL_INCOMPLETE` mean the trusted root file or identity/issuer policy was not supplied or lacks required keys; nothing is defaulted. `SIGSTORE_BUNDLE_*_UNSUPPORTED` means the bundle is outside the supported profile (bundle v0.2/v0.3 message signatures with a `hashedrekord` log entry).
 
 ### The issuer policy rule returns `unknown`
 

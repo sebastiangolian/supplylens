@@ -3,13 +3,13 @@
 **Status:** Describes the checked-in implementation.  
 **Related:** [Proposed target architecture](ARCHITECTURE.md), [domain model](DOMAIN_MODEL.md), [repository structure](REPOSITORY_STRUCTURE.md), [playground execution boundary](DEMO_PLAYGROUND.md).
 
-This document is the source of truth for what runs in the current repository. Diagrams and component descriptions in the older [technical architecture proposal](ARCHITECTURE.md) that mention FastAPI, a file-based assessment CLI or a native Sigstore verifier are target design, not implemented services.
+This document is the source of truth for what runs in the current repository. Diagrams and component descriptions in the older [technical architecture proposal](ARCHITECTURE.md) that mention FastAPI or a file-based assessment CLI are target design, not implemented services. The native Sigstore verifier exists as an opt-in library adapter (see below), not as a service or CLI command.
 
 ## Runtime overview
 
 SupplyLens currently has two independent execution paths:
 
-1. A Python library with immutable domain types, an in-memory application pipeline, evidence adapters, deterministic policy evaluation and versioned report serialization.
+1. A Python library with immutable domain types, an in-memory application pipeline, evidence adapters, an opt-in native Sigstore verifier, deterministic policy evaluation and versioned report serialization.
 2. A static React/TypeScript browser application with a browser-local assessment engine.
 
 There is no HTTP API, hosted backend, database, registry integration or end-to-end file-assessment CLI.
@@ -22,7 +22,11 @@ flowchart TB
     A["SPDX / CycloneDX / in-toto / SLSA adapters"]
     E["Deterministic policy engine"]
     R["Report projection and canonical JSON"]
+    S["Opt-in Sigstore verifier (sigstore-python)"]
+    T["Explicit trusted root + identity/issuer policy"]
     D --> P
+    T --> S
+    S --> R
     A --> P
     P --> E
     P --> R
@@ -55,7 +59,7 @@ The distribution is configured in the root `pyproject.toml`; importable source i
 - `supplylens.application.pipeline`: pure in-memory normalization, structural/semantic validation, digest correlation and processing-state transitions.
 - `supplylens.application.policy_engine`: deterministic evaluation of a closed set of policy requirements.
 - `supplylens.application.reporting`: report projection and canonical JSON serialization.
-- `supplylens.adapters`: supported-subset JSON format adapters.
+- `supplylens.adapters`: supported-subset JSON format adapters and `verify_sigstore_bundle`, the native Sigstore verifier (optional `supplylens[sigstore]` extra).
 - `supplylens.cli`: informational argparse entry point.
 
 The pipeline consumes normalized in-memory mappings. The Python `Digest` value validates and normalizes supplied digest values; Python does not hash artifact files in the current implementation.
@@ -109,7 +113,19 @@ The Python pipeline records deterministic processing states: `received`, `normal
 
 The Python adapters implement documented subsets of SPDX JSON 2.3, CycloneDX JSON 1.5/1.6, in-toto Statement v1 and SLSA Provenance v1. The browser playground exposes a narrower interactive subset: CycloneDX and in-toto/SLSA. It does not expose an interactive SPDX editor.
 
-A successful parse or digest match does not authenticate a publisher. Native Sigstore signature, certificate-chain, transparency-log and trusted-root verification are not implemented in the current Python or browser paths. The browser signature controls are illustrative UI state only.
+A successful parse or digest match does not authenticate a publisher. The browser signature controls are illustrative UI state only.
+
+## Native Sigstore verification
+
+`supplylens.adapters.verify_sigstore_bundle(artifact, bundle_json, config)` verifies one Sigstore bundle against the exact artifact bytes using the maintained `sigstore` (sigstore-python) library, installed with `pip install "supplylens[sigstore]"`. Its decision record is [ADR 0007](adr/0007-native-sigstore-verifier.md).
+
+- **Trust configuration:** `SigstoreVerifierConfig` takes a local Sigstore `TrustedRoot` JSON path and a `SigstoreTrustPolicy` with the exact certificate identity and OIDC issuer. Absent values yield `missing`; nothing is defaulted.
+- **Checks:** certificate chain to the configured root at the verified signing time (including signed certificate timestamps), signer identity and issuer, transparency-log inclusion proof and checkpoint, and the signature over the artifact bytes. All cryptography is delegated to the library.
+- **Supported profile:** bundle v0.2/v0.3 with a message signature and a `hashedrekord` log entry with an inclusion proof. Other media types, bundle v0.1, DSSE attestations and other entry kinds are `unsupported`.
+- **Network:** none; the library's TUF and online trust refresh are not used.
+- **Reports:** `to_verification_checks` and `cryptographic_coverage` project a result into native report checks that name the verifier version and supported profile; `verified` is possible only when every property was established.
+
+The verifier is not wired into the in-memory pipeline or the CLI, and the browser path does not use it.
 
 ## Policy and report behavior
 

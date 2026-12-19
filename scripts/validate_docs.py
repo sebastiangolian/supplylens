@@ -29,6 +29,7 @@ REQUIRED_FILES = [
             "evidence-standards-and-adapters",
             "declarative-policy-engine",
             "github-pages-playground",
+            "native-sigstore-verifier",
         ],
         start=1,
     )],
@@ -70,7 +71,7 @@ REQUIRED_HEADINGS = {
         "## 3. Browser playground: actual computation",
         "## 4. Simulated signature scenarios (design target; current controls are UI-only)",
         "## 5. Interactive playground UX",
-        "## 6. Future native verifier: cryptographic verification boundary (not implemented)",
+        "## 6. Native verifier: cryptographic verification boundary",
         "## 11. Acceptance criteria",
     ],
     "docs/SECURITY_RELIABILITY.md": [
@@ -251,7 +252,7 @@ def main() -> None:
     diagrams = validate_mermaid_presence(documents)
     print(
         "SupplyLens documentation validation passed: "
-        f"{len(REQUIRED_FILES)} required files, 6 complete ADRs, "
+        f"{len(REQUIRED_FILES)} required files, 7 complete ADRs, "
         f"9 roadmap milestones, {links} relative links and {diagrams} Mermaid diagrams."
     )
 

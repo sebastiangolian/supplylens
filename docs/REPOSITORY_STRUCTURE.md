@@ -1,6 +1,6 @@
 # SupplyLens repository structure
 
-**Status:** This document records intended repository boundaries and includes historical target-layout examples. For the actual checked-in runtime and current package responsibilities, see the [implemented architecture](IMPLEMENTED_ARCHITECTURE.md) and the [documentation index](README.md). In particular, do not infer from a proposed directory tree that a local API, native Sigstore verifier, file-assessment CLI or all listed adapters are implemented.
+**Status:** This document records intended repository boundaries and includes historical target-layout examples. For the actual checked-in runtime and current package responsibilities, see the [implemented architecture](IMPLEMENTED_ARCHITECTURE.md) and the [documentation index](README.md). In particular, do not infer from a proposed directory tree that a local API, file-assessment CLI or all listed adapters are implemented. The native Sigstore verifier is implemented as `supplylens/adapters/sigstore_verifier.py` with test-only fixtures in `fixtures/sigstore/`.
 
 ## Purpose
 
