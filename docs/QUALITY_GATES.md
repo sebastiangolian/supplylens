@@ -295,39 +295,48 @@ The individual commands are documented in [frontend development](FRONTEND_DEVELO
 
 ## 14. Current test coverage inventory and integration gaps
 
-**Snapshot:** 2026-12-17, based on the `main` tree at `07e84b5d689cd4ad751e4b575bf8832be57ff20a` (the base commit for the documentation branch). This section records files that are present on that revision; it is not a claim that every broader requirement above is implemented.
+**Snapshot:** 2026-12-19, post-integration audit for issue #10 on the `main` tree at `1d91a219eaa859ac4f23f7a777dce102027912a7` (PR #26 integrated, "SupplyLens application CI" run `50531197118` green on that commit). The audit read every test file, the root `package.json` scripts and `.github/workflows/ci.yml`; it does not reuse the pre-integration inventory from PR #42 as evidence. This section is not a claim that every broader requirement above is implemented.
 
-### Existing automated coverage on this snapshot
+### Test suites and the CI jobs that run them
 
-| Area | Existing tests / gate | What is covered |
+| Suite | Files | Command / CI job (every pull request) |
 |---|---|---|
-| Python domain and application | `packages/supplylens/tests/test_domain.py`, `test_domain_models.py`, `test_pipeline.py`, `test_policy_engine.py` | Domain invariants, assessment pipeline and policy behavior |
-| Python evidence and reports | `test_evidence_adapters.py`, `test_reporting.py`, `test_contracts.py` | Adapter, report and contract cases present in the native test suite |
-| Python package/CLI | `test_package.py` | Package and CLI smoke/contract behavior |
-| Browser assessment engine | `apps/web/src/features/playground/engine.test.ts` | SHA-256, supported evidence parsing and subject binding, malformed/unsupported evidence, policy outcomes, determinism, browser trust boundary and input limits |
-| Frontend rendering/configuration | `apps/web/src/App.test.tsx`, `apps/web/src/app-config.test.ts` | Server-rendered product/playground copy and app configuration |
-| Browser journey | `apps/web/e2e/homepage.spec.ts` | Product homepage navigation, anchor integrity, basic local playground launch/example, responsive overflow and axe checks at six viewports |
-| Blocking CI | `npm run check` in `.github/workflows/ci.yml` | Formatting, lint, type checks, Vitest/pytest and production builds |
-| Browser CI | Playwright in `.github/workflows/ci.yml` | Homepage browser suite with Chromium and accessibility checks |
+| Python domain, adapters, policy, reports, CLI, Sigstore | `packages/supplylens/tests/test_*.py` | `uv run pytest` via `npm run check` in the application quality job |
+| Browser engine unit/contract | `apps/web/src/features/playground/engine.test.ts`, `scenarios.test.ts`, `scenario-configuration.test.ts`, `report-contract.test.ts` | `npm run test:web` (Vitest) via `npm run check` |
+| Frontend render/configuration | `apps/web/src/App.test.tsx`, `apps/web/src/app-config.test.ts` | Vitest via `npm run check` |
+| Browser journeys | `apps/web/e2e/homepage.spec.ts`, `playground.spec.ts`, `accessibility.spec.ts` | `npx playwright test --config apps/web/playwright.config.ts` in the job `Product homepage browser, accessibility and responsive tests`; failure screenshots/traces uploaded as `homepage-browser-evidence` |
+| Published site smoke | `apps/web/e2e/published-pages.spec.ts` | `playwright.pages.config.ts` in `.github/workflows/pages-smoke.yml` (deployed site, not a PR gate) |
 
-The current frontend browser test is a homepage journey, not a full end-to-end contract for the later scenario-workspace workflow. The frontend engine unit tests do not substitute for testing file selection/import, scenario serialization, report download and the rendered UI as one user journey.
+### Boundary-to-test matrix
 
-### Gaps to close in the integrated playground
+"Added" marks tests introduced by the issue #10 audit because no existing test asserted the behavior. Every other row was already covered on the audited commit and received no duplicate test.
 
-The following remain unverified on this `main` snapshot and must not be reported as covered until tests are present and pass on the integrated revision:
+| Boundary | Existing coverage | Added for issue #10 |
+|---|---|---|
+| Artifact text bytes → SHA-256 → displayed digest and report subject | `engine.test.ts` (known answer, changed bytes); `playground.spec.ts` "visitor can assess…" (UI digest changes, downloaded report digest) | — |
+| Local artifact **file** → SHA-256 → digest; artifact name taken from the file; removing the file falls back to the text bytes | None: file selection and its state handling live only in `PlaygroundWorkspace.tsx` | `playground.spec.ts` "local artifact files drive the digest…" (non-UTF-8 file, digest equals Node SHA-256, remove file) |
+| Artifact file size limit (exactly 10 MiB accepted, 10 MiB + 1 byte rejected, no stale report or download) | Engine/parser limits only (`engine.test.ts`, `scenario-configuration.test.ts`); the UI file-size check was untested | Same test, at-limit and limit + 1 file selection |
+| Evidence edits → subject binding → findings and policy | `playground.spec.ts` (digest-mismatch scenario, editing the artifact after loading evidence fails bindings); `scenarios.test.ts`; `engine.test.ts` | — |
+| Policy edits → per-rule results and report policy | `engine.test.ts`, shared parity vectors; the browser journey edited the policy but asserted only that an assessment ran | Extended "visitor can assess…": one rendered rule row and the downloaded report carries the edited policy id and rule list |
+| Rejected input clears the stale report (no rule rows, raw report or report download) | `playground.spec.ts` asserted the alert text for malformed JSON only | `playground.spec.ts` "rejected policy and artifact input clears the stale report…" (duplicate rule IDs, empty artifact name) |
+| Reset to defaults restores artifact, evidence and policy | Only "Assessment updated" was asserted after reset | Same test: default artifact name, empty evidence, default policy, four rule rows, outcome `missing` |
+| Deterministic replay, ordered trace, showcase outcomes | `playground.spec.ts` "visitor journey exposes ordered transitions…"; `scenarios.test.ts` trace tests; `engine.test.ts` deterministic report | — |
+| Report serialization/download: filename, `browser_demo`, `not_performed`, digest | `playground.spec.ts` (download parsed back); offline download | — |
+| Browser report conforms to `contracts/json-schema/assessment-report-v1.schema.json` (NFR-015) | Python reports only (`test_reporting.py`, `test_contracts.py`); browser reports were never checked against the schema | `report-contract.test.ts`: every showcase scenario plus malformed/unsupported evidence validates; the validator rejects `performed` crypto in browser mode, unknown properties and an empty digest list, and fails on any schema keyword it does not implement |
+| Scenario JSON format: allowlist, versions, unknown keys, limits, Base64, round-trip into the engine | `scenario-configuration.test.ts` (exact limits and limit + 1 included) | — |
+| Scenario export from the UI: file name, top-level keys, no report/share URL | `playground.spec.ts` "scenario sharing stays file-based…" | — |
+| Successful scenario **import** in the UI restores the workspace (including a Base64 binary artifact) and reproduces the same report | None: only rejected imports were tested in the browser | "local artifact files drive the digest…": export, reset, import, identical raw report |
+| Atomic import failure leaves the workspace unchanged | `playground.spec.ts` (unsupported schema version, keyboard-opened chooser) | Extended the same test with a non-UTF-8 file, which is rejected by the UI decoder before parsing |
+| Evidence/policy negative paths and limits (malformed, unsupported, duplicate IDs, sizes, counts, rule limits) | `engine.test.ts`, `scenario-configuration.test.ts`, `scenarios.test.ts`; malformed JSON in `playground.spec.ts` | — |
+| No network, offline operation, Pages base path | `playground.spec.ts` (request interception, offline, asset paths) | — |
+| Accessibility and responsive workspace (axe, overflow at six viewports, keyboard activation, visible focus) | `accessibility.spec.ts`, `homepage.spec.ts` | — (contrast and reduced-motion assertions are tracked by issue #49, layout geometry by issue #50) |
 
-1. **Scenario JSON contract:** exact allowed keys, schema/version rejection, unknown fields, malformed JSON, invalid nested values and round-trip stability for export/import.
-2. **Scenario import UI:** valid file import, invalid-file rejection without mutating the current workspace, keyboard activation, file-size/type boundaries and accessible error announcements.
-3. **Report JSON contract and download:** exported report shape/version, required execution-mode and cryptographic-verification disclaimers, deterministic content, filename and downloaded bytes parsed back against the contract.
-4. **Full assessment journey:** changing artifact bytes changes the digest; changing evidence subject binding changes findings/policy; edited policy affects the result; execution trace and report reflect the same assessment state.
-5. **Negative and boundary paths:** malformed evidence/policy, unsupported schema/rule versions, duplicate identifiers, individual and aggregate byte limits, evidence count limits, empty and boundary-sized inputs, and state preservation after rejected input.
-6. **Privacy/network boundary:** browser workflow does not upload artifact/evidence/scenario data or issue unintended external requests.
-7. **Responsive and accessibility coverage of the actual workspace:** run keyboard, axe and overflow checks against the interactive workspace at the supported viewport matrix, not only the marketing homepage.
-8. **Workflow integration:** ensure the focused browser/contract tests are part of the blocking PR quality gates and produce sanitized diagnostics on failure.
+### Intentionally uncovered behavior
 
-PR #26 is the prerequisite integration change that carries the interactive playground and its expanded browser tests. Until that PR is merged and its checks pass on the resulting `main`, the tests on its branch are proposed coverage, not coverage of this snapshot. Do not copy or duplicate its tests blindly: after merge, compare the integrated files against this list and add only gaps that remain.
-
-PR #26 has since been merged. Its browser specs, `apps/web/e2e/playground.spec.ts` and `apps/web/e2e/accessibility.spec.ts`, now run with `apps/web/e2e/homepage.spec.ts` in the browser job of `.github/workflows/ci.yml`, and the scenario JSON contract is unit-tested in `apps/web/src/features/playground/scenario-configuration.test.ts`. The list above still has to be re-audited against the integrated `main` revision before any item is marked as covered.
+- The UI check for a scenario file above 32 MiB duplicates the byte limit already tested by `scenario-configuration.test.ts`; generating a 32 MiB browser fixture adds runtime without a new contract.
+- The evidence-count limit (100 documents) cannot be reached through the UI, which submits at most one SBOM and one provenance document; it is covered by `engine.test.ts`.
+- The Web Crypto failure message needs a browser without `crypto.subtle`; it is not reproducible in the supported Playwright configuration.
+- The signature demonstration controls are illustrative UI state; only their "simulated · not verified" labelling is asserted.
 
 ### Acceptance and evidence recording
 

@@ -334,7 +334,7 @@ These may be reconsidered after the MVP demonstrates correctness and usefulness;
 
 ## 9. Current delivery status and test-coverage dependency
 
-**Snapshot:** 2026-12-17, `main` at `27eebf4a383ad77323a42bbb7f3ea0b9d8760e59`.
+**Snapshot:** 2026-12-19, `main` at `1d91a219eaa859ac4f23f7a777dce102027912a7` (after the PR #26 integration).
 
 This is an evidence-based status note, not a replacement for the milestone exit criteria above:
 
@@ -343,19 +343,11 @@ This is an evidence-based status note, not a replacement for the milestone exit 
 | Python core and CLI baseline | Python package and tests under `packages/supplylens/tests/`; included in `npm run check` | Implemented baseline; verify each milestone's full exit criteria separately |
 | Browser assessment baseline | `apps/web/src/features/playground/engine.ts` and `engine.test.ts` | Implemented supported subset; not native signature verification |
 | Product homepage and basic demo journey | `apps/web/e2e/homepage.spec.ts` | Browser-tested, including responsive and axe checks |
-| Full interactive scenario workspace | Carried by PR #26; not present as the integrated version on this snapshot | Pending integration |
-| Scenario import/export, report download and full-workspace E2E contracts | Expanded tests carried by PR #26; not yet evidenced on this `main` snapshot | Pending integration and post-merge audit |
-| CI quality and homepage browser gates | `.github/workflows/ci.yml`, `npm run check` and Playwright homepage suite | Implemented baseline; coverage must be re-audited after playground integration |
+| Full interactive scenario workspace | Integrated by PR #26: `apps/web/src/features/playground/PlaygroundWorkspace.tsx`, `apps/web/e2e/playground.spec.ts`, `apps/web/e2e/accessibility.spec.ts` | Implemented and browser-tested on `main` |
+| Scenario import/export, report download and full-workspace E2E contracts | Post-integration audit (issue #10): boundary-to-test matrix in [QUALITY_GATES.md](QUALITY_GATES.md) section 14 | Covered; remaining intentionally uncovered behavior is listed there |
+| CI quality and browser gates | `.github/workflows/ci.yml`: `npm run check` and the Playwright homepage, playground and accessibility suites | Implemented; run on every pull request |
 | Public Pages publication | Requires repository Pages source configuration and a successful deployment | Verify independently; workflow presence alone is not publication evidence |
 
-### Issue #10 sequencing
+### Issue #10 post-integration audit
 
-Issue #10 closes the integration-test gaps for the playground; it must follow the actual integration of PR #26. The required sequence is:
-
-1. Resolve PR #26's merge conflict and integrate it through the repository's normal review/CI process.
-2. Audit the resulting `main` tree and the workflow runs for that exact merge commit.
-3. Compare the newly integrated tests with the gap inventory in [QUALITY_GATES.md](QUALITY_GATES.md), removing items that are now genuinely covered and retaining only verified gaps.
-4. Add only missing tests, wire them into blocking quality gates, and run the focused suites plus the full `npm run check` and existing browser suite.
-5. Update this roadmap and the coverage inventory with exact test paths, commands, workflow job names and passing commit/run evidence.
-
-Do not mark M7 or the playground integration-test work complete merely because PR #26 has green checks on its head branch. Completion requires merge, post-merge verification on `main`, and the documented acceptance evidence. The open PR and its branch are not substitutes for that evidence.
+PR #26 is merged, and issue #10 audited the integrated `main` tree rather than the pre-integration inventory. The audit maps every playground boundary to its existing tests, added tests only where no existing test asserted the behavior (local artifact files and their size limit, successful scenario import, stale-report clearing, reset, policy edits reaching the report, and browser report conformance to the v1 JSON Schema) and lists intentionally uncovered behavior. The matrix and the CI jobs that run each suite are in [QUALITY_GATES.md](QUALITY_GATES.md) section 14; update it whenever the test layout or workflow names change.
