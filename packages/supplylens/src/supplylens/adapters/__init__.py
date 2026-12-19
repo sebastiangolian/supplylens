@@ -13,6 +13,18 @@ from supplylens.adapters.evidence import (
     parse_slsa_provenance,
     parse_spdx,
 )
+from supplylens.adapters.sigstore_verifier import (
+    SUPPORTED_BUNDLE_MEDIA_TYPES,
+    SUPPORTED_PROFILE,
+    SigstoreCheck,
+    SigstoreCheckResult,
+    SigstoreTrustPolicy,
+    SigstoreVerificationResult,
+    SigstoreVerifierConfig,
+    cryptographic_coverage,
+    to_verification_checks,
+    verify_sigstore_bundle,
+)
 
 __all__ = [
     "AdapterDiagnostic",
@@ -26,4 +38,14 @@ __all__ = [
     "parse_intoto_statement",
     "parse_slsa_provenance",
     "parse_spdx",
+    "SUPPORTED_BUNDLE_MEDIA_TYPES",
+    "SUPPORTED_PROFILE",
+    "SigstoreCheck",
+    "SigstoreCheckResult",
+    "SigstoreTrustPolicy",
+    "SigstoreVerificationResult",
+    "SigstoreVerifierConfig",
+    "cryptographic_coverage",
+    "to_verification_checks",
+    "verify_sigstore_bundle",
 ]

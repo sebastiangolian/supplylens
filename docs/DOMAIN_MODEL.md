@@ -252,6 +252,12 @@ reporting module implements browser cryptography.
 - Report content and evidence metadata are untrusted input. Reports explain
   the checks that ran; they do not replace configured trust roots or native
   verification.
+- The optional native Sigstore verifier
+  (`supplylens.adapters.verify_sigstore_bundle`, `supplylens[sigstore]` extra)
+  is the only component that may produce a `verified` authenticity outcome. Its
+  `SigstoreVerificationResult` rejects `verified` unless every check
+  succeeded, and `to_verification_checks` projects it into `VerificationCheck`
+  values that name the verifier version and supported profile.
 
 The JSON Schemas under `contracts/json-schema/` remain authoritative. The
 example at `contracts/examples/assessment-report-empty-v1.json` is illustrative

@@ -16,11 +16,12 @@ Install the project in its development environment with `uv sync --locked --all-
 - `supplylens.application.process_assessment(payload)`: process one normalized in-memory artifact/evidence mapping and return a `ProcessingResult`.
 - `supplylens.application.transition(current, target)`: validate a permitted processing-state transition.
 - `supplylens.application.evaluate_policy(policy, context)`: evaluate a version-1 declarative `Policy` against normalized facts.
+- `supplylens.adapters.verify_sigstore_bundle(artifact, bundle_json, config)`: native Sigstore verification of exact artifact bytes with an explicit `SigstoreVerifierConfig` (trusted root path and `SigstoreTrustPolicy`); requires the optional `supplylens[sigstore]` extra and returns an immutable `SigstoreVerificationResult`. `to_verification_checks(...)` and `cryptographic_coverage(...)` project it into native report checks and coverage. See [ADR 0007](adr/0007-native-sigstore-verifier.md).
 - `supplylens.application.build_assessment_report(...)`, `canonical_json(...)`, `serialize_assessment_report(...)`, `digest_to_contract(...)` and `serialize_digest(...)`: project and serialize versioned reports/digests.
 
 The exact exported names and data members are documented in the [domain model reference](DOMAIN_MODEL.md). These are Python APIs, not stable remote endpoints. Consumers should pin a package release/version before relying on compatibility.
 
-The Python pipeline operates on in-memory mappings and supplied digest values. It does not read or hash artifact files, verify signatures or authenticate issuer identity.
+The Python pipeline operates on in-memory mappings and supplied digest values. It does not read or hash artifact files, verify signatures or authenticate issuer identity; signature verification is only performed when a caller invokes the separate Sigstore verifier.
 
 ## JSON Schema contracts
 

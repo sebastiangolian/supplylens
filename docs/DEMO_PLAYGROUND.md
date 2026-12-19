@@ -8,7 +8,7 @@
 
 SupplyLens has two execution environments with deliberately different capabilities:
 
-1. **Python package (current implementation):** provides an in-memory domain/application pipeline, supported-subset evidence adapters, digest-value normalization/correlation, deterministic policy evaluation and report serialization. It does not currently hash artifact files or implement a Sigstore verifier. The CLI currently exposes `--help`, `--version` and `info`; an operational local HTTP API is not implemented.
+1. **Python package (current implementation):** provides an in-memory domain/application pipeline, supported-subset evidence adapters, digest-value normalization/correlation, deterministic policy evaluation and report serialization. It does not currently hash artifact files. An opt-in native Sigstore verifier (`supplylens[sigstore]` extra) is available as a library function for a narrow bundle profile; see section 6. The CLI currently exposes `--help`, `--version` and `info`; an operational local HTTP API is not implemented.
 2. **Static browser execution (GitHub Pages):** performs real SHA-256 hashing with Web Crypto, supported-subset JSON checks, evidence-to-artifact digest matching and deterministic demo-policy evaluation on visitor-controlled inputs. It does not perform native Sigstore trust verification. The current signature controls are illustrative UI state only and do not participate in the assessment.
 
 The interface and report must make the execution mode visible. A result from the browser demo must never be mistaken for a native cryptographic verification.
@@ -79,7 +79,7 @@ The current CLI only provides `--version` and `info`. It does not expose an `ass
 
 The controls labelled “Show simulated signature status”, “Demo signer identity” and “Simulated bundle state” are teaching controls. Their values are not evidence documents, are not passed to the browser assessment engine, do not alter policy results, and are not included as cryptographic findings in the current report. The adjacent boundary explanation is authoritative: signature presence, signer identity and bundle state are illustrative only.
 
-No browser operation verifies a signature, certificate chain, Fulcio identity, issuer, Rekor inclusion proof, checkpoint or trusted root. The current Python package also has no implemented Sigstore verifier or verifier dependency. Therefore **native cryptographic verification is not currently available in this repository revision**; it is an architectural target, not a feature visitors can invoke today.
+No browser operation verifies a signature, certificate chain, Fulcio identity, issuer, Rekor inclusion proof, checkpoint or trusted root. Native cryptographic verification exists only in the Python library's opt-in Sigstore verifier (section 6); visitors cannot invoke it from the playground, and the playground cannot delegate to it.
 
 ## 3. Browser playground: actual computation
 
@@ -226,9 +226,9 @@ Required browser report metadata:
 
 The example is illustrative; the final JSON Schema must define the exact shape. Include the computed digest, evidence parse/validation/binding statuses, policy and per-rule explanations, scenario/simulation flags, supported-subset limitations and a timestamp only if the product accepts non-deterministic metadata. Do not include raw artifact bytes by default. Do not include secrets or claim a native verification.
 
-## 6. Future native verifier: cryptographic verification boundary (not implemented)
+## 6. Native verifier: cryptographic verification boundary
 
-The following is the intended native-verifier design, not an available feature in the current repository revision. No native Sigstore verifier, assessment CLI command or local API is implemented yet.
+The Python library implements the native verifier as `supplylens.adapters.verify_sigstore_bundle`, installed with the optional `supplylens[sigstore]` extra and described in [ADR 0007](adr/0007-native-sigstore-verifier.md). It supports Sigstore bundle v0.2/v0.3 message signatures with a `hashedrekord` log entry, requires an explicit local trusted root plus exact identity and OIDC issuer, and performs no network access. DSSE attestation bundles and statement subject binding are not implemented yet. No assessment CLI command or local API exposes the verifier. The responsibilities below remain the design contract; the implemented result exposes per-property checks (`certificate-chain`, `signer-identity`, `transparency-log`, `artifact-signature`) rather than the illustrative field names further down.
 
 ### Native verification responsibilities
 
@@ -349,7 +349,7 @@ The following are acceptance criteria for the complete playground experience. Th
 - [ ] A visitor can modify policy rules and observe updated per-rule results and explanations.
 - [ ] Missing evidence never silently passes a required rule.
 - [ ] Signature scenarios are labeled simulated and never show native cryptographic `verified`.
-- [ ] The UI clearly states that native Sigstore verification is not implemented in the current repository revision; any future verifier must be a separate, explicitly configured capability.
+- [ ] The UI clearly states that the playground does not perform Sigstore verification; native verification is a separate, explicitly configured Python capability.
 - [ ] The visitor can export the current assessment as JSON with execution mode and limitations.
 - [ ] Core demo operation requires no API key, account, backend or upload.
 - [ ] No artifact/evidence content is sent over the network during the assessment.
@@ -364,6 +364,6 @@ Remaining work must be tracked against the [roadmap](ROADMAP.md) and verified on
 
 1. Add browser E2E coverage for local artifact file selection and boundary-sized inputs; these are currently covered only by unit tests.
 2. Keep Python and browser capability differences visible; do not infer browser support from Python adapters or vice versa.
-3. Treat native artifact-file assessment, CLI assessment commands, an HTTP API and native Sigstore verification as separate future capabilities. None is implemented by this browser playground.
+3. Treat native artifact-file assessment, CLI assessment commands, an HTTP API and native Sigstore verification as separate capabilities. None is implemented by this browser playground; native Sigstore verification exists only as an opt-in Python library function.
 
 Keep the browser engine's supported subset intentionally small. Native adapter capability must not be inferred from what the demo can parse.

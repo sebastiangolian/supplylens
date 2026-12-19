@@ -10,9 +10,10 @@ SupplyLens analyzes software-supply-chain metadata. It is not a malware scanner,
 The repository currently contains two separate execution paths:
 
 - **Python library:** deterministic in-memory domain/application processing, supported-subset evidence adapters, digest-value normalization/correlation, declarative policy evaluation and report serialization.
+- **Native Sigstore verifier (opt-in):** `supplylens.adapters.verify_sigstore_bundle`, installed with the `supplylens[sigstore]` extra, verifies a supported Sigstore bundle against exact artifact bytes, an explicit local trusted root and an exact signer identity and OIDC issuer ([ADR 0007](adr/0007-native-sigstore-verifier.md)).
 - **Static browser playground:** local artifact-byte SHA-256 using Web Crypto, supported-subset evidence parsing/correlation, constrained demo-policy evaluation and downloadable browser-demo report.
 
-There is currently no hosted backend, local HTTP API, database, registry integration, file-assessment CLI, or native Sigstore verifier. The CLI exposes informational `--help`, `--version` and `info` commands only. See [implemented architecture](IMPLEMENTED_ARCHITECTURE.md).
+There is currently no hosted backend, local HTTP API, database, registry integration, or file-assessment CLI, and the native Sigstore verifier has no CLI command. The CLI exposes informational `--help`, `--version` and `info` commands only. See [implemented architecture](IMPLEMENTED_ARCHITECTURE.md).
 
 The threat model below distinguishes protections that exist today from controls that remain design requirements for future services. A design requirement must not be read as evidence that the corresponding control is implemented.
 
@@ -77,14 +78,23 @@ The word “verification” must be qualified.
 | Evidence JSON parsing and supported-subset checks | **Implemented** for browser-supported subsets | **Implemented** by Python adapters for supported subsets |
 | Evidence subject digest comparison | **Implemented** against the browser-computed artifact SHA-256 | **Implemented** by comparing normalized digest values supplied in the in-memory payload |
 | Declarative policy evaluation | **Implemented** for the constrained demo rule set | **Implemented** for the supported Python policy model |
-| Signature cryptographic verification | **Not implemented** | **Not implemented** |
-| Certificate-chain and trust-root validation | **Not implemented** | **Not implemented** |
-| Sigstore Fulcio/Rekor verification | **Not implemented** | **Not implemented** |
-| Signer/issuer identity authentication | **Not implemented**; browser issuer identity remains unknown | **Not implemented** |
+| Signature cryptographic verification | **Not implemented** | **Implemented (opt-in extra)** by sigstore-python for the supported bundle profile over the exact supplied artifact bytes |
+| Certificate-chain and trust-root validation | **Not implemented** | **Implemented (opt-in extra)** against an explicitly configured local trusted root; no default or production root |
+| Sigstore Fulcio/Rekor verification | **Not implemented** | **Implemented (opt-in extra):** Fulcio chain and SCT, Rekor inclusion proof and checkpoint, signed time |
+| Signer/issuer identity authentication | **Not implemented**; browser issuer identity remains unknown | **Implemented (opt-in extra)** as an exact match of the configured certificate identity and OIDC issuer |
 
 The browser signature controls are illustrative UI state only. They do not perform cryptographic operations and do not influence an authentic signature-verification result. The browser report must declare `execution_mode: browser_demo` and `cryptographic_verification: not_performed`.
 
 A digest match means only that the compared digest values are equal. It does not prove who produced the evidence, whether the evidence is signed, whether a certificate is trusted, or whether the software is safe. A claimed issuer or signer identity in JSON is untrusted metadata until a real verifier authenticates it.
+
+### Native Sigstore verifier trust model
+
+- **Trust configuration:** the caller supplies a local Sigstore `TrustedRoot` JSON file and an exact identity and OIDC issuer. Missing configuration yields `missing`; trust is never defaulted, and the repository contains no production trust root. Operators are responsible for obtaining and rotating the trusted root.
+- **Network behavior:** none. The verifier reads only the configured file and the supplied bytes; it does not use TUF, refresh trust metadata or query Rekor.
+- **Supported profile:** bundle v0.2/v0.3 with a message signature and a `hashedrekord` entry with an inclusion proof. Bundle v0.1, DSSE attestations, unknown media types and other entry kinds are `unsupported`.
+- **Fail-closed semantics:** only a result in which the library established every property is `verified`; library failures are `failed` or `error`, and properties that cannot be attributed remain `unknown`. Bundles and trusted roots are limited to 1 MiB.
+- **Report provenance:** native report checks name the verifier library and version and the supported profile; `cryptographic_verification` is `performed`, `partial` or `not_performed`.
+- **Limitations:** a verified signature authenticates the configured identity's signature over these bytes at the verified time; it does not prove the software is safe or that the identity is trustworthy.
 
 ## 5. Input validation and current limits
 
@@ -179,6 +189,6 @@ Follow the repository [Security Policy](../SECURITY.md). Do not publish exploit 
 
 ## 9. Future security requirements
 
-If SupplyLens adds a native verifier, local API, file intake, archive parsing or online trust retrieval, the design must add and test the controls relevant to that new boundary before describing it as production-ready. At minimum, this includes bounded streaming intake, safe path handling, explicit trust profiles, maintained cryptographic libraries, fail-closed verification semantics, endpoint allowlists and timeouts for opt-in network access, and cleanup/error-path tests.
+If SupplyLens extends the native verifier (for example with online trust retrieval or new profiles), or adds a local API, file intake, archive parsing or online trust retrieval, the design must add and test the controls relevant to that new boundary before describing it as production-ready. At minimum, this includes bounded streaming intake, safe path handling, explicit trust profiles, maintained cryptographic libraries, fail-closed verification semantics, endpoint allowlists and timeouts for opt-in network access, and cleanup/error-path tests.
 
 Any future change to trust semantics, cryptographic coverage, data retention or network behavior should update the [architecture decision records](adr/), [implemented architecture](IMPLEMENTED_ARCHITECTURE.md), [API contracts](API_CONTRACTS.md) and this document together.

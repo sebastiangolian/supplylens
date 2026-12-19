@@ -121,6 +121,8 @@ Milestones are ordered by dependency, not by calendar estimate. A milestone is c
 
 **Objective:** verify supported signatures and attestations using maintained native libraries and explicit trust policy.
 
+**Status:** message-signature bundles are implemented by the opt-in `supplylens[sigstore]` verifier ([ADR 0007](adr/0007-native-sigstore-verifier.md)); DSSE attestation verification and CLI exposure remain open.
+
 **Implementation scope**
 - Select supported Sigstore bundle/signature profiles and pin the verifier library/version.
 - Define a trust configuration model for expected signer identity, issuer and applicable trust roots.
